@@ -42,7 +42,7 @@ public class ProfitReportService {
         if (revenue == null) revenue = BigDecimal.ZERO;
         resp.setPaidRevenue(revenue);
 
-        // B: Giá vốn nguyên liệu tiêu hao của các đơn trong kỳ
+        // B: Giá vốn nguyên liệu tiêu hao của các đơn trong kỳ + Tổn thất hao hụt/hư hỏng qua kiểm kê âm
         String cogsSql = "SELECT COALESCE(SUM(oic.total_cost), 0) " +
                          "FROM order_ingredient_consumptions oic " +
                          "JOIN orders o ON o.id = oic.order_id " +
@@ -50,10 +50,21 @@ public class ProfitReportService {
         BigDecimal materialCost = jdbcTemplate.queryForObject(cogsSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (materialCost == null) materialCost = BigDecimal.ZERO;
-        resp.setMaterialCost(materialCost);
+
+        // B2: Chi phí tổn thất nguyên liệu hư hỏng, ôi thiu hoặc hao hụt kiểm kê (StockAdjustment âm)
+        String spoilageSql = "SELECT COALESCE(SUM(ABS(sa.quantity_change) * i.avg_unit_cost), 0) " +
+                             "FROM stock_adjustments sa " +
+                             "JOIN ingredients i ON i.id = sa.ingredient_id " +
+                             "WHERE sa.quantity_change < 0 AND sa.created_at >= ? AND sa.created_at < ?";
+        BigDecimal spoilageCost = jdbcTemplate.queryForObject(spoilageSql, BigDecimal.class,
+                Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
+        if (spoilageCost == null) spoilageCost = BigDecimal.ZERO;
+
+        BigDecimal totalMaterialCost = materialCost.add(spoilageCost);
+        resp.setMaterialCost(totalMaterialCost);
 
         // Lợi nhuận gộp = A - B
-        BigDecimal grossProfit = revenue.subtract(materialCost);
+        BigDecimal grossProfit = revenue.subtract(totalMaterialCost);
         resp.setGrossProfit(grossProfit);
         if (revenue.compareTo(BigDecimal.ZERO) > 0) {
             double margin = grossProfit.multiply(BigDecimal.valueOf(100))
@@ -170,9 +181,15 @@ public class ProfitReportService {
                     "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
-            // Giá vốn
+            // Giá vốn nguyên liệu bán được + tổn thất hao hụt kiểm kê âm tháng này
             BigDecimal mat = jdbcTemplate.queryForObject(
                     "SELECT COALESCE(SUM(oic.total_cost), 0) FROM order_ingredient_consumptions oic JOIN orders o ON o.id = oic.order_id WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ?",
+                    BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
+
+            BigDecimal spoilage = jdbcTemplate.queryForObject(
+                    "SELECT COALESCE(SUM(ABS(sa.quantity_change) * i.avg_unit_cost), 0) " +
+                    "FROM stock_adjustments sa JOIN ingredients i ON i.id = sa.ingredient_id " +
+                    "WHERE sa.quantity_change < 0 AND sa.created_at >= ? AND sa.created_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             // Lương đã chốt tháng này
@@ -186,7 +203,7 @@ public class ProfitReportService {
                     BigDecimal.class, Date.valueOf(monthStart), Date.valueOf(monthEnd));
 
             rev = rev != null ? rev : BigDecimal.ZERO;
-            mat = mat != null ? mat : BigDecimal.ZERO;
+            mat = (mat != null ? mat : BigDecimal.ZERO).add(spoilage != null ? spoilage : BigDecimal.ZERO);
             pay = pay != null ? pay : BigDecimal.ZERO;
             exp = exp != null ? exp : BigDecimal.ZERO;
 

@@ -24,16 +24,20 @@ public class ReservationExpiryScheduler {
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository statusHistoryRepository;
     private final StockReservationService reservationService;
+    private final com.banquethub.modules.vouchers.service.VoucherService voucherService;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public ReservationExpiryScheduler(
             OrderRepository orderRepository,
             OrderStatusHistoryRepository statusHistoryRepository,
-            StockReservationService reservationService, org.springframework.jdbc.core.JdbcTemplate jdbc
+            StockReservationService reservationService,
+            com.banquethub.modules.vouchers.service.VoucherService voucherService,
+            org.springframework.jdbc.core.JdbcTemplate jdbc
     ) {
         this.orderRepository = orderRepository;
         this.statusHistoryRepository = statusHistoryRepository;
         this.reservationService = reservationService;
+        this.voucherService = voucherService;
         this.jdbc = jdbc;
     }
 
@@ -76,6 +80,7 @@ public class ReservationExpiryScheduler {
 
             // Expire reservation
             reservationService.expireReservationForOrder(order.getId());
+            voucherService.rollbackVoucherUsage(order);
             jdbc.update("UPDATE payment_transactions SET status='EXPIRED', updated_at=now() WHERE order_id=? AND status='PENDING'", order.getId());
             log.info("Đã hủy và giải phóng tồn kho cho đơn hàng {} ({})", order.getOrderCode(), order.getId());
         }

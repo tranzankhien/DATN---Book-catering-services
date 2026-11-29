@@ -46,6 +46,8 @@ public class MenuService {
     @Transactional(readOnly = true)
     public List<MenuResponse> getActiveMenus() {
         return menuRepository.findByStatusOrderByCreatedAtDesc(MenuStatus.ACTIVE).stream()
+                .filter(menu -> menu.getMenuItems().stream()
+                        .allMatch(item -> item.getDish() != null && item.getDish().getStatus() == DishStatus.ACTIVE))
                 .map(MenuResponse::fromEntity)
                 .toList();
     }
@@ -57,6 +59,11 @@ public class MenuService {
         if (menu.getStatus() != MenuStatus.ACTIVE) {
             throw new ResourceNotFoundException("Thực đơn này hiện đang tạm ẩn hoặc ngừng phục vụ.");
         }
+        boolean hasInactiveDish = menu.getMenuItems().stream()
+                .anyMatch(item -> item.getDish() == null || item.getDish().getStatus() != DishStatus.ACTIVE);
+        if (hasInactiveDish) {
+            throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
+        }
         return MenuResponse.fromEntity(menu);
     }
 
@@ -66,6 +73,11 @@ public class MenuService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thực đơn với mã: " + code));
         if (menu.getStatus() != MenuStatus.ACTIVE) {
             throw new ResourceNotFoundException("Thực đơn này hiện đang tạm ẩn hoặc ngừng phục vụ.");
+        }
+        boolean hasInactiveDish = menu.getMenuItems().stream()
+                .anyMatch(item -> item.getDish() == null || item.getDish().getStatus() != DishStatus.ACTIVE);
+        if (hasInactiveDish) {
+            throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
         }
         return MenuResponse.fromEntity(menu);
     }
@@ -153,6 +165,16 @@ public class MenuService {
     public MenuResponse updateMenuStatus(Long id, MenuStatus status) {
         Menu menu = menuRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thực đơn với ID: " + id));
+
+        if (status == MenuStatus.ACTIVE) {
+            for (MenuItem item : menu.getMenuItems()) {
+                if (item.getDish() == null || item.getDish().getStatus() != DishStatus.ACTIVE) {
+                    throw new BusinessValidationException("Không thể kích hoạt thực đơn vì món '" +
+                            (item.getDish() != null ? item.getDish().getName() : "Không xác định") +
+                            "' hiện đang ngừng phục vụ.");
+                }
+            }
+        }
 
         menu.setStatus(status);
         Menu saved = menuRepository.save(menu);

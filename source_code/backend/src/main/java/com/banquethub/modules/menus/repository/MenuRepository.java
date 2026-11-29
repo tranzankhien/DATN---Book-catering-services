@@ -16,6 +16,9 @@ public interface MenuRepository extends JpaRepository<Menu, Long>, JpaSpecificat
 
     List<Menu> findByStatusOrderByCreatedAtDesc(MenuStatus status);
 
+    @Query("SELECT DISTINCT m FROM Menu m JOIN m.menuItems item WHERE item.dish.id = :dishId AND m.status = :status")
+    List<Menu> findMenusByDishIdAndStatus(@Param("dishId") Long dishId, @Param("status") MenuStatus status);
+
     Optional<Menu> findByCodeIgnoreCase(String code);
 
     boolean existsByCodeIgnoreCase(String code);

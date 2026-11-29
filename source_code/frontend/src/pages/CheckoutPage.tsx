@@ -365,8 +365,10 @@ export const CheckoutPage: React.FC = () => {
       showToast('Vui lòng chọn ngày tổ chức tiệc', 'error');
       return;
     }
-    if (eventDate < todayStr) {
-      showToast('Ngày diễn ra tiệc không được ở trong quá khứ. Vui lòng chọn từ hôm nay trở đi.', 'error');
+    const chosenDateTime = new Date(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
+    const minLeadTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    if (chosenDateTime < minLeadTime) {
+      showToast('Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu 24 giờ để nhà hàng chuẩn bị chu đáo.', 'error');
       return;
     }
     if (!eventLocation.trim()) {
@@ -375,6 +377,13 @@ export const CheckoutPage: React.FC = () => {
     }
     if (!guestCount || Number(guestCount) <= 0) {
       showToast('Vui lòng nhập số lượng khách dự kiến hợp lệ (từ 1 người)', 'error');
+      return;
+    }
+    const numGuests = Number(guestCount);
+    const minGuests = tableCount * 4;
+    const maxGuests = tableCount * 15;
+    if (numGuests < minGuests || numGuests > maxGuests) {
+      showToast(`Số lượng khách (${numGuests} khách) không phù hợp với quy mô ${tableCount} bàn. Quy chuẩn từ ${minGuests} đến ${maxGuests} khách (tiêu chuẩn 10 khách/bàn).`, 'error');
       return;
     }
     if (previewLoading) {

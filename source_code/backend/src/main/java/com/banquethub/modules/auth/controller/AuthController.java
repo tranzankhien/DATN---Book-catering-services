@@ -59,6 +59,20 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
     }
 
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Gửi yêu cầu quên mật khẩu và nhận mã OTP 6 số qua email")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody com.banquethub.modules.auth.dto.ForgotPasswordRequest request) {
+        String msg = authService.forgotPassword(request);
+        return ResponseEntity.ok(ApiResponse.ok(msg, null));
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Đặt lại mật khẩu mới qua mã OTP")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody com.banquethub.modules.auth.dto.ResetPasswordRequest request) {
+        String msg = authService.resetPassword(request);
+        return ResponseEntity.ok(ApiResponse.ok(msg, null));
+    }
+
     @GetMapping("/me")
     @Operation(summary = "Lấy thông tin tài khoản đang đăng nhập")
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(

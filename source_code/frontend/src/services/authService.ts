@@ -38,4 +38,14 @@ export const authService = {
     const res = await apiClient.get<ApiResponse<UserDto>>('/auth/me');
     return res.data.data;
   },
+
+  async forgotPassword(email: string): Promise<string> {
+    const res = await apiClient.post<ApiResponse<void>>('/auth/forgot-password', { email });
+    return res.data.message;
+  },
+
+  async resetPassword(payload: { email: string; code: string; newPassword: string }): Promise<string> {
+    const res = await apiClient.post<ApiResponse<void>>('/auth/reset-password', payload);
+    return res.data.message;
+  },
 };

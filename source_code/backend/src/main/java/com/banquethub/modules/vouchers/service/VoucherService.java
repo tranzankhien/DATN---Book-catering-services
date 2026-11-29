@@ -13,6 +13,8 @@ import com.banquethub.modules.vouchers.entity.Voucher;
 import com.banquethub.modules.vouchers.entity.VoucherUsage;
 import com.banquethub.modules.vouchers.repository.VoucherRepository;
 import com.banquethub.modules.vouchers.repository.VoucherUsageRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,8 @@ import java.util.List;
 
 @Service
 public class VoucherService {
+
+    private static final Logger log = LoggerFactory.getLogger(VoucherService.class);
 
     private final VoucherRepository voucherRepository;
     private final VoucherUsageRepository voucherUsageRepository;
@@ -84,18 +88,29 @@ public class VoucherService {
         if (voucher.getDiscountType() == DiscountType.FIXED) {
             discount = voucher.getDiscountValue();
         } else if (voucher.getDiscountType() == DiscountType.PERCENTAGE) {
+            // Làm tròn chiết khấu theo % về số nguyên VND (scale = 0)
             discount = orderAmount.multiply(voucher.getDiscountValue())
-                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    .divide(BigDecimal.valueOf(100), 0, RoundingMode.FLOOR);
             if (voucher.getMaxDiscountAmount() != null && discount.compareTo(voucher.getMaxDiscountAmount()) > 0) {
                 discount = voucher.getMaxDiscountAmount();
             }
         }
 
-        if (discount.compareTo(orderAmount) > 0) {
-            discount = orderAmount;
+        // Đảm bảo chiết khấu luôn là số nguyên VND
+        discount = discount.setScale(0, RoundingMode.FLOOR);
+
+        // Quy tắc SePay: Tổng thanh toán phải là số nguyên VND dương (> 0).
+        // Nhà hàng yêu cầu số tiền thanh toán tối thiểu qua cổng SePay là 1,000 VND.
+        BigDecimal minPayable = BigDecimal.valueOf(1000);
+        BigDecimal maxAllowedDiscount = orderAmount.compareTo(minPayable) > 0
+                ? orderAmount.subtract(minPayable).setScale(0, RoundingMode.FLOOR)
+                : BigDecimal.ZERO;
+
+        if (discount.compareTo(maxAllowedDiscount) > 0) {
+            discount = maxAllowedDiscount;
         }
 
-        BigDecimal finalAmount = orderAmount.subtract(discount);
+        BigDecimal finalAmount = orderAmount.subtract(discount).setScale(0, RoundingMode.FLOOR);
         return VoucherValidationResponse.success(voucher.getCode(), voucher.getName(), discount, finalAmount);
     }
 
@@ -103,19 +118,48 @@ public class VoucherService {
     public void recordVoucherUsage(String code, User user, Order order, BigDecimal discountAmount) {
         if (code == null || code.trim().isEmpty()) return;
 
-        Voucher voucher = voucherRepository.findByCodeIgnoreCase(code.trim().toUpperCase())
+        // Khóa bi quan Voucher để chống race condition vượt usageLimit khi nhiều đơn cùng đặt đồng thời
+        Voucher voucher = voucherRepository.findByCodeIgnoreCaseForUpdate(code.trim().toUpperCase())
                 .orElse(null);
         if (voucher == null) return;
+
+        if (voucher.getUsageLimit() != null && voucher.getUsedCount() >= voucher.getUsageLimit()) {
+            throw new BusinessValidationException("Mã giảm giá '" + voucher.getCode() + "' đã hết lượt sử dụng trên toàn hệ thống.");
+        }
+
+        if (user != null && voucher.getLimitPerUser() != null && voucher.getLimitPerUser() > 0) {
+            long usedByUser = voucherUsageRepository.countByVoucherIdAndUserId(voucher.getId(), user.getId());
+            if (usedByUser >= voucher.getLimitPerUser()) {
+                throw new BusinessValidationException("Tài khoản của bạn đã sử dụng hết lượt cho mã giảm giá '" + voucher.getCode() + "'.");
+            }
+        }
 
         VoucherUsage usage = new VoucherUsage();
         usage.setVoucher(voucher);
         usage.setUser(user);
         usage.setOrder(order);
-        usage.setDiscountAmount(discountAmount != null ? discountAmount : BigDecimal.ZERO);
+        usage.setDiscountAmount(discountAmount != null ? discountAmount.setScale(0, RoundingMode.FLOOR) : BigDecimal.ZERO);
         voucherUsageRepository.save(usage);
 
         voucher.setUsedCount(voucher.getUsedCount() + 1);
         voucherRepository.save(voucher);
+        log.info("Đã ghi nhận sử dụng voucher [{}] cho đơn hàng #{} (Lượt {}/{})",
+                voucher.getCode(), order.getId(), voucher.getUsedCount(), voucher.getUsageLimit());
+    }
+
+    @Transactional
+    public void rollbackVoucherUsage(Order order) {
+        if (order == null || order.getId() == null) return;
+        voucherUsageRepository.findByOrderId(order.getId()).ifPresent(usage -> {
+            Voucher voucher = voucherRepository.findByCodeIgnoreCaseForUpdate(usage.getVoucher().getCode()).orElse(null);
+            if (voucher != null) {
+                voucher.setUsedCount(Math.max(0, voucher.getUsedCount() - 1));
+                voucherRepository.save(voucher);
+            }
+            voucherUsageRepository.delete(usage);
+            log.info("Đã hoàn lại lượt sử dụng voucher [{}] cho đơn hàng #{} (Do đơn bị Hủy hoặc Hết hạn)",
+                    usage.getVoucher().getCode(), order.getId());
+        });
     }
 
     // =========================================================================

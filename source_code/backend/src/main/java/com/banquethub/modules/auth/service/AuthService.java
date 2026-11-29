@@ -314,4 +314,102 @@ public class AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin tài khoản hiện tại"));
         return UserResponse.fromEntity(user);
     }
+
+    private void sendPasswordResetEmail(String toEmail, String fullName, String code) {
+        log.info("Khởi tạo gửi email đặt lại mật khẩu tới: [{}], OTP code: [{}]", toEmail, code);
+        if (mailSender == null) {
+            log.warn("JavaMailSender chưa được cấu hình. Bỏ qua gửi SMTP thực tế.");
+            return;
+        }
+
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                jakarta.mail.internet.MimeMessage message = mailSender.createMimeMessage();
+                org.springframework.mail.javamail.MimeMessageHelper helper =
+                        new org.springframework.mail.javamail.MimeMessageHelper(message, true, "UTF-8");
+
+                String from = (mailFrom != null && !mailFrom.isBlank()) ? mailFrom : "vuhoainammmm2k3@gmail.com";
+                helper.setFrom(from, "BanquetHub - Ẩm Thực Yến Tiệc");
+                helper.setTo(toEmail);
+
+                String timeStr = java.time.LocalTime.now(VN_ZONE).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+                helper.setSubject(String.format("[BanquetHub] Đặt lại mật khẩu - Mã OTP: %s (Lúc %s)", code, timeStr));
+
+                helper.setPriority(1);
+                message.addHeader("X-Priority", "1");
+                message.addHeader("X-MSMail-Priority", "High");
+                message.addHeader("Importance", "High");
+
+                String safeName = (fullName != null && !fullName.isBlank()) ? org.springframework.web.util.HtmlUtils.htmlEscape(fullName) : "Quý khách";
+                String html = String.format("""
+                    <!doctype html>
+                    <html lang="vi">
+                    <head><meta charset="utf-8" /></head>
+                    <body style="margin: 0; padding: 20px; font-family: sans-serif; background-color: #fafaf9; color: #1c1917;">
+                        <div style="max-width: 560px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 12px; border: 1px solid #e7e5e4;">
+                            <h2 style="color: #b45309; margin-top: 0;">BanquetHub - Yêu cầu đặt lại mật khẩu</h2>
+                            <p>Kính chào <strong>%s</strong>,</p>
+                            <p>Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Vui lòng sử dụng mã xác thực OTP 6 số dưới đây để hoàn tất đặt lại mật khẩu:</p>
+                            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 16px; text-align: center; margin: 24px 0;">
+                                <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #b45309;">%s</span>
+                                <div style="font-size: 12px; color: #78716c; margin-top: 8px;">Hiệu lực trong vòng 15 phút</div>
+                            </div>
+                            <p style="font-size: 13px; color: #78716c;">Nếu bạn không yêu cầu thay đổi mật khẩu, vui lòng bỏ qua email này hoặc liên hệ hỗ trợ để bảo vệ tài khoản.</p>
+                        </div>
+                    </body>
+                    </html>
+                    """, safeName, code);
+
+                helper.setText(html, true);
+                mailSender.send(message);
+                log.info("Đã gửi email đặt lại mật khẩu thành công tới: [{}]", toEmail);
+            } catch (Exception e) {
+                log.error("Lỗi khi gửi email đặt lại mật khẩu tới [{}]: {}", toEmail, e.getMessage(), e);
+            }
+        });
+    }
+
+    @Transactional
+    public String forgotPassword(com.banquethub.modules.auth.dto.ForgotPasswordRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        java.util.Optional<User> userOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            if (user.isActive()) {
+                String code = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
+                user.setVerificationCode(code);
+                user.setVerificationExpiresAt(java.time.OffsetDateTime.now(VN_ZONE).plusMinutes(15));
+                userRepository.save(user);
+                sendPasswordResetEmail(user.getEmail(), user.getFullName(), code);
+            }
+        }
+        return "Nếu địa chỉ email tồn tại trên hệ thống, mã xác thực OTP 6 số đã được gửi. Vui lòng kiểm tra hộp thư đến (Inbox) hoặc Spam.";
+    }
+
+    @Transactional
+    public String resetPassword(com.banquethub.modules.auth.dto.ResetPasswordRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email này."));
+
+        if (!user.isActive()) {
+            throw new BadCredentialsException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        }
+
+        if (user.getVerificationCode() == null || !user.getVerificationCode().equals(request.getCode().trim())) {
+            throw new BadCredentialsException("Mã xác thực OTP không chính xác.");
+        }
+
+        if (user.getVerificationExpiresAt() != null && java.time.OffsetDateTime.now(VN_ZONE).isAfter(user.getVerificationExpiresAt())) {
+            throw new BadCredentialsException("Mã xác thực OTP đã hết hạn. Vui lòng yêu cầu gửi lại mã mới.");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword().trim()));
+        user.setVerificationCode(null);
+        user.setVerificationExpiresAt(null);
+        user.setEmailVerified(true);
+        userRepository.save(user);
+
+        return "Đặt lại mật khẩu thành công! Quý khách có thể đăng nhập ngay với mật khẩu mới.";
+    }
 }

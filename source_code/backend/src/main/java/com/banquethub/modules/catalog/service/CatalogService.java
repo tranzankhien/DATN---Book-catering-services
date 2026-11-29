@@ -23,6 +23,9 @@ import com.banquethub.modules.catalog.repository.IngredientRepository;
 import com.banquethub.modules.catalog.repository.RecipeItemRepository;
 import com.banquethub.modules.inventory.repository.StockMovementRepository;
 import com.banquethub.modules.inventory.repository.StockReceiptItemRepository;
+import com.banquethub.modules.menus.entity.Menu;
+import com.banquethub.modules.menus.entity.MenuStatus;
+import com.banquethub.modules.menus.repository.MenuRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -47,6 +50,7 @@ public class CatalogService {
     private final RecipeItemRepository recipeItemRepository;
     private final StockReceiptItemRepository stockReceiptItemRepository;
     private final StockMovementRepository stockMovementRepository;
+    private final MenuRepository menuRepository;
 
     public CatalogService(
             DishCategoryRepository categoryRepository,
@@ -54,7 +58,8 @@ public class CatalogService {
             DishRepository dishRepository,
             RecipeItemRepository recipeItemRepository,
             StockReceiptItemRepository stockReceiptItemRepository,
-            StockMovementRepository stockMovementRepository
+            StockMovementRepository stockMovementRepository,
+            MenuRepository menuRepository
     ) {
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
@@ -62,6 +67,7 @@ public class CatalogService {
         this.recipeItemRepository = recipeItemRepository;
         this.stockReceiptItemRepository = stockReceiptItemRepository;
         this.stockMovementRepository = stockMovementRepository;
+        this.menuRepository = menuRepository;
     }
 
     // =====================================================================
@@ -306,6 +312,17 @@ public class CatalogService {
         }
         dish.setStatus(status);
         Dish saved = dishRepository.save(dish);
+
+        // Nếu món ăn chuyển sang trạng thái ngừng phục vụ / ẩn (không phải ACTIVE),
+        // tự động chuyển các Thực đơn mẫu (Set Menu) đang ACTIVE chứa món này sang HIDDEN
+        if (status != DishStatus.ACTIVE) {
+            List<Menu> activeMenus = menuRepository.findMenusByDishIdAndStatus(id, MenuStatus.ACTIVE);
+            for (Menu activeMenu : activeMenus) {
+                activeMenu.setStatus(MenuStatus.HIDDEN);
+                menuRepository.save(activeMenu);
+            }
+        }
+
         return DishDetailResponse.fromEntity(saved);
     }
 

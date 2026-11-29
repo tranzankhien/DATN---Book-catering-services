@@ -165,11 +165,22 @@ public class OrderService {
         if (request.getEventDateTime() == null || request.getEventDateTime().isBefore(now)) {
             throw new BusinessValidationException("Thời gian tổ chức tiệc phải là thời điểm trong tương lai.");
         }
+        if (request.getEventDateTime().isBefore(now.plusHours(24))) {
+            throw new BusinessValidationException("Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu 24 giờ để nhà hàng chuẩn bị thực đơn và nhân sự chu đáo.");
+        }
         if (request.getTableCount() == null || request.getTableCount() <= 0) {
             throw new BusinessValidationException("Số lượng bàn tiệc phải từ 1 trở lên.");
         }
         if (request.getTableCount() > 500) {
             throw new BusinessValidationException("Số lượng bàn tiệc không được vượt quá 500 bàn.");
+        }
+
+        int minGuests = request.getTableCount() * 4;
+        int maxGuests = request.getTableCount() * 15;
+        if (request.getGuestCount() < minGuests || request.getGuestCount() > maxGuests) {
+            throw new BusinessValidationException(String.format(
+                    "Số lượng khách (%d khách) không phù hợp với quy mô %d bàn tiệc. Quy chuẩn nhà hàng từ %d đến %d khách (tiêu chuẩn 10 khách/bàn).",
+                    request.getGuestCount(), request.getTableCount(), minGuests, maxGuests));
         }
 
         List<CreateOrderItemRequest> itemRequests = request.getItems();
@@ -491,6 +502,7 @@ public class OrderService {
                     );
                     statusHistoryRepository.save(history);
                     reservationService.expireReservationForOrder(order.getId());
+                    voucherService.rollbackVoucherUsage(order);
                 }
                 return new CancelExecutionResult(true, null);
             }
@@ -518,6 +530,7 @@ public class OrderService {
 
             // Immediately release reserved stock (BR-08)
             reservationService.releaseReservationForOrder(order.getId());
+            voucherService.rollbackVoucherUsage(order);
 
             Order saved = orderRepository.save(order);
             OrderResponse resp = OrderResponse.fromEntity(saved);
