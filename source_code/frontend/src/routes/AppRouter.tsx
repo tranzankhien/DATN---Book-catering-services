@@ -11,7 +11,10 @@ import { HomePage } from '../pages/HomePage';
 import { CatalogPage } from '../pages/CatalogPage';
 import { DishDetailPage } from '../pages/DishDetailPage';
 import { LoginPage } from '../pages/LoginPage';
+import { InternalLoginPage } from '../pages/InternalLoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
+import { MySavedMenusPage } from '../pages/MySavedMenusPage';
+import { AdminBookingSettingsPage } from '../pages/admin/AdminBookingSettingsPage';
 
 // Phase 3 Customer Pages
 import { MenusPage } from '../pages/MenusPage';
@@ -71,6 +74,10 @@ export const AppRouter: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Internal Operations Login (Admin & Employee) */}
+        <Route path="/internal/login" element={<InternalLoginPage />} />
+        <Route path="/admin/login" element={<InternalLoginPage />} />
+
         {/* Public & Customer Portal */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -115,6 +122,14 @@ export const AppRouter: React.FC = () => {
             element={
               <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
                 <OrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-menus"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+                <MySavedMenusPage />
               </ProtectedRoute>
             }
           />
@@ -186,6 +201,7 @@ export const AppRouter: React.FC = () => {
           <Route path="menus" element={<AdminMenusPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="orders/:id" element={<AdminOrderDetailPage />} />
+          <Route path="booking-settings" element={<AdminBookingSettingsPage />} />
           <Route path="vouchers" element={<AdminVouchersPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="employees" element={<AdminEmployeesPage />} />

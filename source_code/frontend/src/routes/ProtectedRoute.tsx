@@ -23,7 +23,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />;
+    const isInternalPath =
+      location.pathname.startsWith('/admin') ||
+      location.pathname.startsWith('/employee') ||
+      (allowedRoles &&
+        allowedRoles.length > 0 &&
+        !allowedRoles.includes('ROLE_USER'));
+    const targetLogin = isInternalPath ? '/internal/login' : '/login';
+    return <Navigate to={targetLogin} state={{ from: `${location.pathname}${location.search}` }} replace />;
   }
 
   if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {

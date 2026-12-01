@@ -23,6 +23,7 @@ import { userService, type ChangePasswordPayload, type UpdateProfilePayload } fr
 import type { Role, UserDto } from '../services/types';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { extractErrorMessage } from '../services/apiClient';
 
 export const UserProfilePage: React.FC = () => {
   const { user, refreshProfile } = useAuth();
@@ -62,13 +63,21 @@ export const UserProfilePage: React.FC = () => {
       showToast('Họ và tên không được để trống.', 'error');
       return;
     }
+    const cleanPhone = profileForm.phone?.trim() || '';
+    if (cleanPhone && !/^(0|\+84)[0-9]{8,10}$/.test(cleanPhone)) {
+      showToast('Số điện thoại không đúng định dạng Việt Nam (VD: 0912345678 hoặc +84912345678).', 'error');
+      return;
+    }
     try {
       setProfileLoading(true);
-      await userService.updateProfile(profileForm);
+      await userService.updateProfile({
+        fullName: profileForm.fullName.trim(),
+        phone: cleanPhone || undefined,
+      });
       await refreshProfile();
       showToast('Đã cập nhật thông tin cá nhân thành công!', 'success');
-    } catch (err: any) {
-      showToast(err?.response?.data?.message || 'Không thể cập nhật thông tin cá nhân.', 'error');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể cập nhật thông tin cá nhân.'), 'error');
     } finally {
       setProfileLoading(false);
     }
@@ -102,8 +111,8 @@ export const UserProfilePage: React.FC = () => {
         newPassword: '',
         confirmPassword: '',
       });
-    } catch (err: any) {
-      showToast(err?.response?.data?.message || 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.', 'error');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.'), 'error');
     } finally {
       setPasswordLoading(false);
     }

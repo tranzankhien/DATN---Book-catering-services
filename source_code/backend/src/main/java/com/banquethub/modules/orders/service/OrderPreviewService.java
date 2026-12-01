@@ -41,17 +41,21 @@ public class OrderPreviewService {
     private final MenuRepository menuRepository;
     private final IngredientRepository ingredientRepository;
     private final StockReservationRepository reservationRepository;
+    private final BookingSettingsService bookingSettingsService;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public OrderPreviewService(
             DishRepository dishRepository,
             MenuRepository menuRepository,
             IngredientRepository ingredientRepository,
-            StockReservationRepository reservationRepository
+            StockReservationRepository reservationRepository,
+            BookingSettingsService bookingSettingsService
     ) {
         this.dishRepository = dishRepository;
         this.menuRepository = menuRepository;
         this.ingredientRepository = ingredientRepository;
         this.reservationRepository = reservationRepository;
+        this.bookingSettingsService = bookingSettingsService;
     }
 
     @Transactional(readOnly = true)
@@ -171,8 +175,18 @@ public class OrderPreviewService {
 
         // Query stock availability for demanded ingredients
         List<IngredientDemandPreview> demandPreviews = new ArrayList<>();
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+
+        if (request.getEventDateTime() != null && bookingSettingsService != null) {
+            try {
+                bookingSettingsService.validateEventDateTimeAndCapacity(request.getEventDateTime(), now, false);
+            } catch (BusinessValidationException ex) {
+                canProceed = false;
+                validationMessages.add(ex.getMessage());
+            }
+        }
+
         if (!totalDemandMap.isEmpty()) {
-            OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
             List<Long> ingIds = new ArrayList<>(totalDemandMap.keySet());
             List<Ingredient> ingredients = ingredientRepository.findAllById(ingIds);
             Map<Long, Ingredient> ingredientMap = ingredients.stream()

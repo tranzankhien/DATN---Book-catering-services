@@ -31,6 +31,7 @@ import {
   TrendingUp,
   PieChart,
   Activity,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -79,7 +80,7 @@ export const AdminLayout: React.FC = () => {
   const handleLogout = () => {
     logout();
     showToast('Đã đăng xuất khỏi phiên Quản trị viên an toàn.', 'info');
-    navigate('/login', { replace: true, state: {} });
+    navigate('/internal/login', { replace: true, state: {} });
   };
 
   return (
@@ -395,6 +396,30 @@ export const AdminLayout: React.FC = () => {
                     {!isOpen && (
                       <div className="pointer-events-none absolute left-full ml-2.5 z-50 hidden rounded-lg bg-stone-900 border border-stone-700 px-2.5 py-1 text-xs font-semibold text-white shadow-xl whitespace-nowrap group-hover:block">
                         Đơn đặt tiệc
+                      </div>
+                    )}
+                  </NavLink>
+
+                  <NavLink
+                    to="/admin/booking-settings"
+                    className={({ isActive }) =>
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                        isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
+                      } ${
+                        isActive
+                          ? 'bg-amber-700 text-white shadow-sm'
+                          : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                      }`
+                    }
+                    title={!isOpen ? 'Cấu hình nhận tiệc' : undefined}
+                  >
+                    <SlidersHorizontal className="h-4 w-4 shrink-0 text-amber-300 group-hover:scale-110 transition-transform" />
+                    {isOpen && (
+                      <span className="whitespace-nowrap truncate">Cấu hình nhận tiệc</span>
+                    )}
+                    {!isOpen && (
+                      <div className="pointer-events-none absolute left-full ml-2.5 z-50 hidden rounded-lg bg-stone-900 border border-stone-700 px-2.5 py-1 text-xs font-semibold text-white shadow-xl whitespace-nowrap group-hover:block">
+                        Cấu hình nhận tiệc
                       </div>
                     )}
                   </NavLink>

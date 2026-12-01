@@ -18,10 +18,13 @@ import {
   ChevronRight,
   ShoppingBag,
   X,
+  BookmarkCheck,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { aiMenuService } from '../services/aiMenuService';
+import { savedMenuService } from '../services/savedMenuService';
 import type {
   AiMenuRecommendationRequestPayload,
   AiMenuRecommendationResponse,
@@ -43,9 +46,55 @@ const EVENT_TYPE_OPTIONS = [
 ];
 
 export const AiMenuPage: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  // Save AI suggestion modal state (ISS-03)
+  const [savingTarget, setSavingTarget] = useState<MenuSuggestionDto | null>(null);
+  const [saveTitle, setSaveTitle] = useState('');
+  const [saveNote, setSaveNote] = useState('');
+  const [savingAiMenu, setSavingAiMenu] = useState(false);
+
+  const openSaveAiModal = (suggestion: MenuSuggestionDto) => {
+    if (!isAuthenticated || user?.role !== 'ROLE_USER') {
+      showToast('Vui lòng đăng nhập tài khoản khách hàng để lưu thực đơn.', 'info');
+      navigate('/login?redirect=/ai-menu');
+      return;
+    }
+    setSavingTarget(suggestion);
+    setSaveTitle(suggestion.name || `Thực đơn AI (${eventType})`);
+    setSaveNote(suggestion.reason || '');
+  };
+
+  const handleConfirmSaveAiMenu = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!savingTarget) return;
+    if (!saveTitle.trim()) {
+      showToast('Vui lòng nhập tên thực đơn.', 'error');
+      return;
+    }
+    try {
+      setSavingAiMenu(true);
+      await savedMenuService.createSavedMenu({
+        name: saveTitle.trim(),
+        note: saveNote.trim() || null,
+        defaultTableCount: savingTarget.tableCount || tableCount,
+        defaultGuestCount: (savingTarget.tableCount || tableCount) * guestsPerTable,
+        source: 'AI_RECOMMENDATION',
+        items: savingTarget.items.map((it) => ({
+          dishId: it.dishId,
+          quantityPerTable: it.quantityPerTable || 1,
+        })),
+      });
+      showToast('Đã lưu thực đơn gợi ý vào danh sách thực đơn của tôi!', 'success');
+      setSavingTarget(null);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể lưu thực đơn.'), 'error');
+    } finally {
+      setSavingAiMenu(false);
+    }
+  };
 
   // Form State
   const [requestText, setRequestText] = useState('');
@@ -803,15 +852,25 @@ export const AiMenuPage: React.FC = () => {
                           </p>
                         </div>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleSelectMenuAndCustomize(suggestion)}
-                          className="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
-                        >
-                          <Utensils className="h-4 w-4" />
-                          <span>Chọn thực đơn này & Tùy biến</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectMenuAndCustomize(suggestion)}
+                            className="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
+                          >
+                            <Utensils className="h-4 w-4" />
+                            <span>Chọn thực đơn này & Tùy biến</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openSaveAiModal(suggestion)}
+                            className="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold transition-colors cursor-pointer"
+                          >
+                            <BookmarkCheck className="h-3.5 w-3.5 text-amber-700" />
+                            <span>Lưu vào thực đơn của tôi</span>
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -820,6 +879,64 @@ export const AiMenuPage: React.FC = () => {
             </div>
           )}
         </section>
+      )}
+
+      {savingTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                <BookmarkCheck className="h-5 w-5 text-amber-700" />
+                <span>Lưu thực đơn gợi ý AI</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSavingTarget(null)}
+                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmSaveAiMenu} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Tên thực đơn *</label>
+                <input
+                  type="text"
+                  required
+                  value={saveTitle}
+                  onChange={(e) => setSaveTitle(e.target.value)}
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Ghi chú</label>
+                <textarea
+                  rows={2}
+                  value={saveNote}
+                  onChange={(e) => setSaveNote(e.target.value)}
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSavingTarget(null)}
+                  className="rounded-xl px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingAiMenu}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 px-5 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+                >
+                  {savingAiMenu ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                  <span>Lưu thực đơn</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

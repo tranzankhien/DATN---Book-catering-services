@@ -277,6 +277,18 @@ public class AuthService {
     }
 
     @Transactional
+    public AuthResponse loginCustomer(LoginRequest request) {
+        request.setPortal("CUSTOMER");
+        return login(request);
+    }
+
+    @Transactional
+    public AuthResponse loginInternal(LoginRequest request) {
+        request.setPortal("INTERNAL");
+        return login(request);
+    }
+
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
@@ -288,6 +300,17 @@ public class AuthService {
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new BadCredentialsException("Email hoặc mật khẩu không chính xác");
+        }
+
+        if ("CUSTOMER".equalsIgnoreCase(request.getPortal()) && user.getRole() != Role.ROLE_USER) {
+            throw new com.banquethub.common.exception.PortalAccessDeniedException(
+                    "Tài khoản nội bộ (Quản trị viên / Nhân viên) không đăng nhập tại cổng Khách hàng. Vui lòng truy cập Cổng đăng nhập nội bộ (/internal/login)."
+            );
+        }
+        if ("INTERNAL".equalsIgnoreCase(request.getPortal()) && user.getRole() == Role.ROLE_USER) {
+            throw new com.banquethub.common.exception.PortalAccessDeniedException(
+                    "Tài khoản Khách hàng không có quyền truy cập Cổng nội bộ. Vui lòng đăng nhập tại trang Khách hàng (/login)."
+            );
         }
 
         if (!user.isEmailVerified()) {

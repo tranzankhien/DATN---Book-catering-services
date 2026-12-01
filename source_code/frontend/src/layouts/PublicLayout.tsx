@@ -14,6 +14,7 @@ import {
   Sparkles,
   CalendarCheck,
   Receipt,
+  BookmarkCheck,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -40,10 +41,11 @@ export const PublicLayout: React.FC = () => {
   }, []);
 
   const handleLogout = () => {
+    const isInternal = user?.role === 'ROLE_ADMIN' || user?.role === 'ROLE_EMPLOYEE';
     setUserDropdownOpen(false);
     logout();
     showToast('Đã đăng xuất khỏi tài khoản an toàn.', 'info');
-    navigate('/login', { replace: true, state: {} });
+    navigate(isInternal ? '/internal/login' : '/login', { replace: true, state: {} });
   };
 
   const getRoleLabel = (role?: string) => {
@@ -238,6 +240,17 @@ export const PublicLayout: React.FC = () => {
                       <Award className="h-4 w-4 text-amber-800" />
                       <span>Đơn đặt tiệc của tôi</span>
                     </Link>
+
+                    {user.role === 'ROLE_USER' && (
+                      <Link
+                        to="/my-menus"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                      >
+                        <BookmarkCheck className="h-4 w-4 text-amber-800" />
+                        <span>Thực đơn đã lưu</span>
+                      </Link>
+                    )}
 
                     <Link
                       to="/profile"

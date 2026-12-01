@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,5 +53,16 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
             @Param("userId") Long userId,
             @Param("status") OrderStatus status,
             Pageable pageable
+    );
+
+    @Query("SELECT COUNT(o) FROM Order o WHERE " +
+           "o.eventDateTime >= :start AND o.eventDateTime < :end " +
+           "AND o.orderStatus IN :statuses " +
+           "AND (o.orderStatus <> com.banquethub.modules.orders.entity.OrderStatus.PENDING_PAYMENT OR o.paymentExpiresAt > :now)")
+    long countActiveOrdersInWindow(
+            @Param("start") OffsetDateTime start,
+            @Param("end") OffsetDateTime end,
+            @Param("statuses") Collection<OrderStatus> statuses,
+            @Param("now") OffsetDateTime now
     );
 }

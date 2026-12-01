@@ -74,7 +74,7 @@ class Phase4IntegrationTest {
         JsonNode order = body(mvc.perform(post("/api/v1/orders").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of(
                         "customerName", "Phase Four", "customerPhone", "0912345678", "customerEmail", "payment-test@example.test",
-                        "eventDateTime", OffsetDateTime.now().plusDays(7).toString(), "tableCount", 5, "guestCount", 50,
+                        "eventDateTime", OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString(), "tableCount", 5, "guestCount", 50,
                         "eventLocation", "Test Hall", "items", List.of(Map.of("dishId", dish, "quantityPerTable", 1))))))).path("data");
         return new Fixture(order.path("id").asLong(), ingredient, dish, token, order.path("totalAmount").decimalValue());
     }
@@ -82,7 +82,7 @@ class Phase4IntegrationTest {
         Fixture f = fixture();
         Map<String,Object> payload = Map.of(
             "customerName", "Map Test", "customerPhone", "0912345678", "customerEmail", "map@example.test",
-            "eventDateTime", OffsetDateTime.now().plusDays(7).toString(), "tableCount", 1, "guestCount", 10,
+            "eventDateTime", OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString(), "tableCount", 1, "guestCount", 10,
             "eventLocation", "Chương Mỹ, Hà Nội", "eventLatitude", new BigDecimal("20.913456"),
             "eventLongitude", new BigDecimal("105.697890"), "items", List.of(Map.of("dishId", f.dish, "quantityPerTable", 1)));
         JsonNode order = body(mvc.perform(post("/api/v1/orders").header("Authorization", "Bearer " + f.token)
@@ -216,6 +216,7 @@ class Phase4IntegrationTest {
         Fixture f = fixture(); JsonNode a = create(f);
         String email = "phase4-" + UUID.randomUUID() + "@example.test";
         body(mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("email", email, "password", "User@123", "fullName", "Other User", "phone", "0912345678")))));
+        db.update("UPDATE users SET email_verified = TRUE, verification_code = NULL WHERE email = ?", email);
         String other = token(email, "User@123");
         mvc.perform(post("/api/v1/payments/sepay/create").header("Authorization", "Bearer " + other).contentType(MediaType.APPLICATION_JSON).content("{\"orderId\":" + f.order + "}")).andExpect(status().is4xxClientError());
         mvc.perform(get("/api/v1/orders/" + f.order + "/payment-status").header("Authorization", "Bearer " + other)).andExpect(status().is4xxClientError());

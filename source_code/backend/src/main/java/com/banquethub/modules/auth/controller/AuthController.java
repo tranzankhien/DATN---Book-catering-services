@@ -59,6 +59,20 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
     }
 
+    @PostMapping("/customer/login")
+    @Operation(summary = "Đăng nhập cổng Khách hàng (chỉ cho phép ROLE_USER)")
+    public ResponseEntity<ApiResponse<AuthResponse>> loginCustomer(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.loginCustomer(request);
+        return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
+    }
+
+    @PostMapping("/internal/login")
+    @Operation(summary = "Đăng nhập cổng Nội bộ (chỉ cho phép ROLE_ADMIN và ROLE_EMPLOYEE)")
+    public ResponseEntity<ApiResponse<AuthResponse>> loginInternal(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.loginInternal(request);
+        return ResponseEntity.ok(ApiResponse.ok("Đăng nhập cổng nội bộ thành công", response));
+    }
+
     @PostMapping("/forgot-password")
     @Operation(summary = "Gửi yêu cầu quên mật khẩu và nhận mã OTP 6 số qua email")
     public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody com.banquethub.modules.auth.dto.ForgotPasswordRequest request) {

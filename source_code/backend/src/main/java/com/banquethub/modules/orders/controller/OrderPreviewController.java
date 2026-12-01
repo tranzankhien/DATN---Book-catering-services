@@ -1,12 +1,16 @@
 package com.banquethub.modules.orders.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.modules.orders.dto.BookingAvailabilityResponse;
+import com.banquethub.modules.orders.dto.BookingSettingsDto;
 import com.banquethub.modules.orders.dto.OrderPreviewRequest;
 import com.banquethub.modules.orders.dto.OrderPreviewResponse;
+import com.banquethub.modules.orders.service.BookingSettingsService;
 import com.banquethub.modules.orders.service.OrderPreviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,15 +20,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Preview Thực Đơn & Đơn Tiệc", description = "APIs tính giá và kiểm tra tồn khả dụng theo thời gian thực (không giữ kho)")
 public class OrderPreviewController {
 
     private final OrderPreviewService previewService;
+    private final BookingSettingsService bookingSettingsService;
 
-    public OrderPreviewController(OrderPreviewService previewService) {
+    public OrderPreviewController(OrderPreviewService previewService, BookingSettingsService bookingSettingsService) {
         this.previewService = previewService;
+        this.bookingSettingsService = bookingSettingsService;
     }
 
     @PostMapping("/menus/preview")
@@ -52,5 +60,20 @@ public class OrderPreviewController {
     public ResponseEntity<ApiResponse<OrderPreviewResponse>> previewOrder(@Valid @RequestBody OrderPreviewRequest request) {
         OrderPreviewResponse response = previewService.previewOrder(request);
         return ResponseEntity.ok(ApiResponse.ok("Tính toán kiểm tra đơn tiệc thành công", response));
+    }
+
+    @GetMapping("/orders/booking-availability")
+    @Operation(summary = "Kiểm tra năng lực tiếp nhận đơn và các ca phục vụ theo ngày tổ chức")
+    public ResponseEntity<ApiResponse<BookingAvailabilityResponse>> getBookingAvailability(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    ) {
+        BookingAvailabilityResponse response = bookingSettingsService.getAvailabilityForDate(date);
+        return ResponseEntity.ok(ApiResponse.ok("Kiểm tra lịch tiếp nhận đặt tiệc thành công", response));
+    }
+
+    @GetMapping("/orders/booking-settings")
+    @Operation(summary = "Lấy thông tin cấu hình khung giờ và quy tắc tiếp nhận đặt tiệc công khai")
+    public ResponseEntity<ApiResponse<BookingSettingsDto>> getPublicBookingSettings() {
+        return ResponseEntity.ok(ApiResponse.ok(bookingSettingsService.getSettings()));
     }
 }

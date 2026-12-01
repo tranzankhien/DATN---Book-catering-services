@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 public class OrderPreviewRequest {
@@ -17,6 +18,8 @@ public class OrderPreviewRequest {
 
     @Valid
     private List<OrderPreviewItemRequest> items;
+
+    private OffsetDateTime eventDateTime;
 
     public OrderPreviewRequest() {}
 
@@ -48,5 +51,13 @@ public class OrderPreviewRequest {
 
     public void setItems(List<OrderPreviewItemRequest> items) {
         this.items = items;
+    }
+
+    public OffsetDateTime getEventDateTime() {
+        return eventDateTime;
+    }
+
+    public void setEventDateTime(OffsetDateTime eventDateTime) {
+        this.eventDateTime = eventDateTime;
     }
 }

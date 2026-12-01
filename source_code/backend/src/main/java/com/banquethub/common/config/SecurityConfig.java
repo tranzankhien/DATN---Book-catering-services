@@ -85,7 +85,7 @@ public class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/verify-email", "/api/v1/auth/resend-verification", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/customer/login", "/api/v1/auth/internal/login", "/api/v1/auth/verify-email", "/api/v1/auth/resend-verification", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/payments/sepay/ipn").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/reference/**").permitAll()
@@ -93,12 +93,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/menus/*/preview").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/menus/preview").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/orders/preview").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/orders/booking-availability", "/api/v1/orders/booking-settings").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/ai/chat").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/vouchers/apply").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/v1/employee/**").hasAnyAuthority("ROLE_EMPLOYEE", "ROLE_ADMIN")
+                        .requestMatchers("/api/v1/customer/**").hasAuthority("ROLE_USER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

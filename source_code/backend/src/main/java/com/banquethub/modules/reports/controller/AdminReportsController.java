@@ -1,6 +1,7 @@
 package com.banquethub.modules.reports.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.modules.reports.dto.*;
 import com.banquethub.modules.reports.service.*;
 import org.springframework.data.domain.Page;
@@ -58,6 +59,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         RevenueSummaryResponse summary = revenueReportService.getRevenueSummary(start, end);
         return ResponseEntity.ok(ApiResponse.success(summary, "Tải tổng hợp doanh thu thành công"));
     }
@@ -69,6 +71,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.minusDays(29);
+        validateDateRange(start, end);
         List<TimeSeriesPoint> trend = revenueReportService.getRevenueTrend(start, end);
         return ResponseEntity.ok(ApiResponse.success(trend, "Tải xu hướng doanh thu thành công"));
     }
@@ -109,6 +112,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         InventoryReportResponse data = inventoryReportService.getInventoryOverview(start, end);
         return ResponseEntity.ok(ApiResponse.success(data, "Tải báo cáo kho thành công"));
     }
@@ -171,6 +175,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         ProfitReportResponse data = profitReportService.getProfitReport(start, end);
         return ResponseEntity.ok(ApiResponse.success(data, "Tải báo cáo lợi nhuận ước tính thành công"));
     }
@@ -201,6 +206,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         CashFlowReportResponse data = cashFlowReportService.getCashFlowReport(start, end);
         return ResponseEntity.ok(ApiResponse.success(data, "Tải báo cáo dòng tiền thành công"));
     }
@@ -231,5 +237,11 @@ public class AdminReportsController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
                 .body(csvData);
+    }
+
+    private void validateDateRange(LocalDate start, LocalDate end) {
+        if (start != null && end != null && start.isAfter(end)) {
+            throw new BusinessValidationException("Ngày bắt đầu báo cáo (" + start + ") không được lớn hơn ngày kết thúc (" + end + ").");
+        }
     }
 }

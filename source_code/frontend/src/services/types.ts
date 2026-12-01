@@ -497,6 +497,7 @@ export interface CreateOrderPayload {
 export interface OrderPreviewPayload {
   menuId?: number;
   tableCount: number;
+  eventDateTime?: string;
   items?: CreateOrderItemPayload[];
 }
 
@@ -1098,5 +1099,123 @@ export interface VoucherValidationResponse {
   discountAmount: number;
   finalAmount?: number;
 }
+
+// ==========================================
+// Phase 8: Booking Settings & Saved Menus
+// ==========================================
+
+export interface ServiceSlotDto {
+  code: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  enabled: boolean;
+}
+
+export interface BookingSettingsDto {
+  dailyLimitEnabled: boolean;
+  maxOrdersPerDay: number;
+  slotLimitEnabled: boolean;
+  maxOrdersPerSlot: number;
+  countedStatuses: string[];
+  serviceHoursEnabled: boolean;
+  serviceStartTime: string;
+  serviceEndTime: string;
+  serviceSlots: ServiceSlotDto[];
+  minLeadTimeHours: number;
+  updatedBy?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface UpdateBookingSettingsRequest {
+  dailyLimitEnabled: boolean;
+  maxOrdersPerDay: number;
+  slotLimitEnabled: boolean;
+  maxOrdersPerSlot: number;
+  countedStatuses: string[];
+  serviceHoursEnabled: boolean;
+  serviceStartTime: string;
+  serviceEndTime: string;
+  serviceSlots: ServiceSlotDto[];
+  minLeadTimeHours: number;
+}
+
+export interface SlotAvailabilityDto {
+  code: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  enabled: boolean;
+  bookedCount: number;
+  maxCount?: number | null;
+  remainingCount: number;
+  full: boolean;
+  message?: string | null;
+}
+
+export interface BookingAvailabilityResponse {
+  date: string;
+  dailyLimitEnabled: boolean;
+  maxOrdersPerDay: number;
+  dailyBookedCount: number;
+  dailyRemainingCount: number;
+  dateFull: boolean;
+  slotLimitEnabled: boolean;
+  maxOrdersPerSlot: number;
+  serviceHoursEnabled: boolean;
+  serviceStartTime: string;
+  serviceEndTime: string;
+  minLeadTimeHours: number;
+  slots: SlotAvailabilityDto[];
+}
+
+export interface SavedMenuItemRequest {
+  dishId: number;
+  quantityPerTable: number;
+}
+
+export interface UpsertSavedMenuRequest {
+  name: string;
+  note?: string | null;
+  defaultTableCount?: number | null;
+  defaultGuestCount?: number | null;
+  source?: 'MANUAL' | 'AI_RECOMMENDATION';
+  items: SavedMenuItemRequest[];
+}
+
+export interface SavedMenuItemResponse {
+  id: number;
+  dishId: number;
+  dishCode: string;
+  dishName: string;
+  categoryName?: string | null;
+  dishImageUrl?: string | null;
+  currentUnitPrice: number;
+  quantityPerTable: number;
+  lineTotalPerTable: number;
+  dishStatus: DishStatus;
+  available: boolean;
+  displayOrder: number;
+}
+
+export interface SavedMenuResponse {
+  id: number;
+  userId?: number;
+  name: string;
+  note?: string | null;
+  defaultTableCount?: number | null;
+  defaultGuestCount?: number | null;
+  source: string;
+  activePricePerTable: number;
+  estimatedTotalAmount: number;
+  itemsCount: number;
+  activeItemsCount: number;
+  hasHiddenDishes: boolean;
+  warnings: string[];
+  items: SavedMenuItemResponse[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 
 

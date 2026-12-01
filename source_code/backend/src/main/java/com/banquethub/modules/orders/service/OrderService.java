@@ -72,6 +72,7 @@ public class OrderService {
     private final SePayConfig sePayConfig;
     private final com.banquethub.modules.payments.repository.PaymentTransactionRepository paymentTransactions;
     private final VoucherService voucherService;
+    private final BookingSettingsService bookingSettingsService;
 
     public OrderService(
             OrderRepository orderRepository,
@@ -83,6 +84,22 @@ public class OrderService {
             com.banquethub.modules.payments.repository.PaymentTransactionRepository paymentTransactions,
             VoucherService voucherService
     ) {
+        this(orderRepository, statusHistoryRepository, dishRepository, menuRepository, reservationService,
+                transactionManager, sePayConfig, paymentTransactions, voucherService, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public OrderService(
+            OrderRepository orderRepository,
+            OrderStatusHistoryRepository statusHistoryRepository,
+            DishRepository dishRepository,
+            MenuRepository menuRepository,
+            StockReservationService reservationService,
+            PlatformTransactionManager transactionManager, SePayConfig sePayConfig,
+            com.banquethub.modules.payments.repository.PaymentTransactionRepository paymentTransactions,
+            VoucherService voucherService,
+            BookingSettingsService bookingSettingsService
+    ) {
         this.orderRepository = orderRepository;
         this.statusHistoryRepository = statusHistoryRepository;
         this.dishRepository = dishRepository;
@@ -92,6 +109,7 @@ public class OrderService {
         this.sePayConfig = sePayConfig;
         this.paymentTransactions = paymentTransactions;
         this.voucherService = voucherService;
+        this.bookingSettingsService = bookingSettingsService;
     }
 
     public OrderResponse createOrder(CreateOrderRequest request, User currentUser) {
@@ -161,12 +179,16 @@ public class OrderService {
             menuNameSnapshot = selectedMenu.getName();
         }
 
-        // 2. Validate Event Time & Table Count
-        if (request.getEventDateTime() == null || request.getEventDateTime().isBefore(now)) {
-            throw new BusinessValidationException("Thời gian tổ chức tiệc phải là thời điểm trong tương lai.");
-        }
-        if (request.getEventDateTime().isBefore(now.plusHours(24))) {
-            throw new BusinessValidationException("Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu 24 giờ để nhà hàng chuẩn bị thực đơn và nhân sự chu đáo.");
+        // 2. Validate Event Time, Service Hours, Capacity & Table Count
+        if (bookingSettingsService != null) {
+            bookingSettingsService.validateEventDateTimeAndCapacity(request.getEventDateTime(), now, true);
+        } else {
+            if (request.getEventDateTime() == null || request.getEventDateTime().isBefore(now)) {
+                throw new BusinessValidationException("Thời gian tổ chức tiệc phải là thời điểm trong tương lai.");
+            }
+            if (request.getEventDateTime().isBefore(now.plusHours(24))) {
+                throw new BusinessValidationException("Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu 24 giờ để nhà hàng chuẩn bị thực đơn và nhân sự chu đáo.");
+            }
         }
         if (request.getTableCount() == null || request.getTableCount() <= 0) {
             throw new BusinessValidationException("Số lượng bàn tiệc phải từ 1 trở lên.");

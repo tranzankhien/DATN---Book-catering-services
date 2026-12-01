@@ -69,6 +69,20 @@ public class PayrollPeriodService {
     }
 
     public PayrollPeriodDto createPeriod(CreatePayrollPeriodRequest request, String adminName) {
+        if (request.year() == null || request.year() < 2000 || request.year() > 2100) {
+            throw new BusinessValidationException("Năm kỳ lương không hợp lệ (2000 - 2100).");
+        }
+        if (request.month() == null || request.month() < 1 || request.month() > 12) {
+            throw new BusinessValidationException("Tháng kỳ lương không hợp lệ (1 - 12).");
+        }
+        YearMonth requestedYm = YearMonth.of(request.year(), request.month());
+        if (requestedYm.isAfter(YearMonth.now(VN_ZONE))) {
+            throw new BusinessValidationException(String.format(
+                    "Không thể khởi tạo kỳ tính lương cho tháng trong tương lai (%02d/%d).",
+                    request.month(), request.year()
+            ));
+        }
+
         if (request.standardWorkdays() == null || request.standardWorkdays().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessValidationException("Số ngày công chuẩn phải lớn hơn 0.");
         }

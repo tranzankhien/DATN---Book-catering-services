@@ -26,6 +26,8 @@ import java.util.stream.Collectors;
 @Transactional
 public class AttendanceService {
 
+    private static final java.time.ZoneId VN_ZONE = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+
     private final AttendanceRepository attendanceRepository;
     private final EmployeeRepository employeeRepository;
     private final PayrollPeriodRepository payrollPeriodRepository;
@@ -42,6 +44,7 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<AttendanceDto> getAttendanceByMonth(int year, int month, Long employeeId) {
+        validateYearMonth(year, month);
         YearMonth ym = YearMonth.of(year, month);
         LocalDate start = ym.atDay(1);
         LocalDate end = ym.atEndOfMonth();
@@ -58,6 +61,7 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public CompanyAttendanceSummaryDto getMonthlySummary(int year, int month) {
+        validateYearMonth(year, month);
         YearMonth ym = YearMonth.of(year, month);
         LocalDate start = ym.atDay(1);
         LocalDate end = ym.atEndOfMonth();
@@ -142,6 +146,17 @@ public class AttendanceService {
     }
 
     public AttendanceDto recordOrUpdateAttendance(Long employeeId, LocalDate workDate, RecordAttendanceRequest request, String adminName) {
+        if (workDate == null) {
+            throw new BusinessValidationException("Ngày chấm công không được để trống.");
+        }
+        LocalDate today = LocalDate.now(VN_ZONE);
+        if (workDate.isAfter(today)) {
+            throw new BusinessValidationException(String.format(
+                    "Không thể chấm công cho ngày trong tương lai (%s). Chỉ được phép ghi nhận công từ ngày hôm nay (%s) trở về trước.",
+                    workDate, today
+            ));
+        }
+
         // 1. Check if period for this month is already finalized/closed
         checkPeriodNotFinalized(workDate.getYear(), workDate.getMonthValue());
 
@@ -179,6 +194,21 @@ public class AttendanceService {
             results.add(recordOrUpdateAttendance(item.employeeId(), item.workDate(), singleReq, adminName));
         }
         return results;
+    }
+
+    private void validateYearMonth(int year, int month) {
+        if (year < 2000 || year > 2100) {
+            throw new BusinessValidationException("Năm không hợp lệ (chấp nhận từ 2000 đến 2100).");
+        }
+        if (month < 1 || month > 12) {
+            throw new BusinessValidationException("Tháng không hợp lệ (chấp nhận từ 1 đến 12).");
+        }
+        if (YearMonth.of(year, month).isAfter(YearMonth.now(VN_ZONE))) {
+            throw new BusinessValidationException(String.format(
+                    "Không thể xem hoặc chấm công cho tháng trong tương lai (%02d/%d).",
+                    month, year
+            ));
+        }
     }
 
     private void checkPeriodNotFinalized(int year, int month) {

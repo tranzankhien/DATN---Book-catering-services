@@ -12,7 +12,6 @@ import {
   EyeOff,
   Sparkles,
   CheckCircle2,
-  Briefcase,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -21,7 +20,7 @@ import { extractErrorMessage } from '../services/apiClient';
 import { Logo } from '../components/ui/Logo';
 
 export const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { loginCustomer } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -57,7 +56,7 @@ export const LoginPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const authRes = await login({ email: email.trim(), password });
+      const authRes = await loginCustomer({ email: email.trim(), password });
 
       if (authRes.emailVerificationRequired) {
         showToast('Tài khoản chưa được xác thực email. Hệ thống đã gửi mã OTP mới tới email của bạn!', 'info');
@@ -68,29 +67,10 @@ export const LoginPage: React.FC = () => {
       const loggedInUser = authRes.user;
       showToast(`Kính chào ${loggedInUser.fullName}! Đăng nhập thành công.`, 'success');
 
-      const getTargetRouteForUser = (role: string, path?: string | null): string => {
-        if (role === 'ROLE_ADMIN') {
-          if (path && path.startsWith('/admin') && !path.startsWith('/admin/login')) {
-            return path;
-          }
-          return '/admin/catalog';
-        }
-
-        if (role === 'ROLE_EMPLOYEE') {
-          if (path && path.startsWith('/employee')) {
-            return path;
-          }
-          return '/employee/attendance';
-        }
-
-        // Customer / User
-        if (path && !path.startsWith('/admin') && !path.startsWith('/employee')) {
-          return path;
-        }
-        return '/dishes';
-      };
-
-      const targetRoute = getTargetRouteForUser(loggedInUser.role, fromPath);
+      const targetRoute =
+        fromPath && !fromPath.startsWith('/admin') && !fromPath.startsWith('/employee')
+          ? fromPath
+          : '/dishes';
       navigate(targetRoute, { replace: true });
     } catch (err) {
       const msg = extractErrorMessage(err, 'Email hoặc mật khẩu không chính xác.');
@@ -305,45 +285,46 @@ export const LoginPage: React.FC = () => {
                 </button>
               </form>
 
-              {/* Quick Demo Fill Buttons */}
+              {/* Quick Demo Fill Buttons — Customer Only */}
               <div className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 space-y-2">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">
-                  Tài khoản trải nghiệm mẫu:
+                  Tài khoản khách hàng trải nghiệm mẫu:
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fillDemoAccount('admin@banquethub.vn', 'Admin@123')}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-amber-500 transition-colors cursor-pointer shadow-xs"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5 text-amber-700 shrink-0" />
-                    <span className="truncate">Tài khoản quản lý</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemoAccount('employee@banquethub.vn', 'Employee@123')}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-blue-500 transition-colors cursor-pointer shadow-xs"
-                  >
-                    <Briefcase className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                    <span className="truncate">Tài khoản nhân viên</span>
-                  </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => fillDemoAccount('user@banquethub.vn', 'User@123')}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-emerald-500 transition-colors cursor-pointer shadow-xs"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-amber-600 transition-colors cursor-pointer shadow-xs"
                   >
                     <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                    <span className="truncate">Tài khoản khách hàng</span>
+                    <span className="truncate">Khách hàng (user@banquethub.vn)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fillDemoAccount('khachvip@banquethub.vn', 'User@123')}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-amber-600 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                    <span className="truncate">Khách VIP (khachvip@banquethub.vn)</span>
                   </button>
                 </div>
               </div>
 
-              <p className="text-center text-xs text-stone-500">
-                Chưa có tài khoản thành viên?{' '}
-                <Link to="/register" className="font-semibold text-amber-700 hover:underline">
-                  Đăng ký tài khoản mới
-                </Link>
-              </p>
+              <div className="space-y-2 pt-1 text-center text-xs text-stone-500">
+                <p>
+                  Chưa có tài khoản thành viên?{' '}
+                  <Link to="/register" className="font-semibold text-amber-700 hover:underline">
+                    Đăng ký tài khoản mới
+                  </Link>
+                </p>
+                <p className="pt-2 border-t border-stone-100 text-[11px] text-stone-400">
+                  Dành cho Quản trị viên &amp; Nhân sự vận hành:{' '}
+                  <Link to="/internal/login" className="font-semibold text-stone-600 hover:text-amber-700 hover:underline inline-flex items-center gap-1">
+                    <ShieldCheck className="h-3 w-3" />
+                    <span>Đăng nhập cổng nội bộ</span>
+                  </Link>
+                </p>
+              </div>
             </>
           )}
 

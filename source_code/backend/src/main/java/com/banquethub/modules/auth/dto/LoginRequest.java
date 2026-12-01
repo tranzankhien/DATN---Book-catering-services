@@ -12,6 +12,8 @@ public class LoginRequest {
     @NotBlank(message = "Mật khẩu không được để trống")
     private String password;
 
+    private String portal;
+
     public LoginRequest() {
     }
 
@@ -29,5 +31,13 @@ public class LoginRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getPortal() {
+        return portal;
+    }
+
+    public void setPortal(String portal) {
+        this.portal = portal;
     }
 }

@@ -36,6 +36,9 @@ class Phase1IntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
     @Test
     @Order(1)
     @DisplayName("1. Health check endpoint trả kết quả UP và kết nối PostgreSQL thành công")
@@ -105,10 +108,23 @@ class Phase1IntegrationTest {
                         .content(registerPayload))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.data.emailVerificationRequired").value(true))
                 .andExpect(jsonPath("$.data.user.email").value("tung.tran.test@banquethub.vn"))
                 .andExpect(jsonPath("$.data.user.role").value("ROLE_USER"))
                 .andReturn();
+
+        String verificationCode = jdbcTemplate.queryForObject(
+                "SELECT verification_code FROM users WHERE email = 'tung.tran.test@banquethub.vn'",
+                String.class
+        );
+        mockMvc.perform(post("/api/v1/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(java.util.Map.of(
+                                "email", "tung.tran.test@banquethub.vn",
+                                "code", verificationCode
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty());
 
         String loginPayload = """
                 {

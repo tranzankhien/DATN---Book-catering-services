@@ -31,9 +31,24 @@ import { Pagination, usePagination } from '../../components/common/Pagination';
 export const AdminAttendancePage: React.FC = () => {
   const { showToast } = useToast();
 
-  const today = new Date();
-  const [year, setYear] = useState<number>(today.getFullYear());
-  const [month, setMonth] = useState<number>(today.getMonth() + 1);
+  const nowVn = useMemo(() => {
+    return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
+  }, []);
+  const todayYear = nowVn.getFullYear();
+  const todayMonth = nowVn.getMonth() + 1;
+  const todayDay = nowVn.getDate();
+
+  const [year, setYear] = useState<number>(todayYear);
+  const [month, setMonth] = useState<number>(todayMonth);
+
+  const isCurrentOrFutureMonth = year > todayYear || (year === todayYear && month >= todayMonth);
+
+  const isFutureDay = (day: number): boolean => {
+    if (year > todayYear) return true;
+    if (year === todayYear && month > todayMonth) return true;
+    if (year === todayYear && month === todayMonth && day > todayDay) return true;
+    return false;
+  };
 
   const [loading, setLoading] = useState<boolean>(true);
   const [summaryData, setSummaryData] = useState<CompanyAttendanceSummaryDto | null>(null);
@@ -113,6 +128,10 @@ export const AdminAttendancePage: React.FC = () => {
   };
 
   const handleNextMonth = () => {
+    if (isCurrentOrFutureMonth) {
+      showToast('Không thể chuyển sang tháng trong tương lai.', 'info');
+      return;
+    }
     if (month === 12) {
       setYear((y) => y + 1);
       setMonth(1);
@@ -125,6 +144,10 @@ export const AdminAttendancePage: React.FC = () => {
     employee: AttendanceMonthlySummaryDto,
     day: number
   ) => {
+    if (isFutureDay(day)) {
+      showToast('Chưa đến ngày làm việc này, không thể chấm công trước tương lai.', 'info');
+      return;
+    }
     if (isPeriodLocked) {
       showToast('Kỳ lương của tháng này đã chốt sổ. Không thể sửa chấm công.', 'info');
       return;
@@ -242,8 +265,9 @@ export const AdminAttendancePage: React.FC = () => {
 
           <button
             onClick={handleNextMonth}
-            className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition-colors shadow-2xs cursor-pointer"
-            title="Tháng sau"
+            disabled={isCurrentOrFutureMonth}
+            className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition-colors shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+            title={isCurrentOrFutureMonth ? 'Không thể xem tháng trong tương lai' : 'Tháng sau'}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -331,13 +355,16 @@ export const AdminAttendancePage: React.FC = () => {
                     const isWeekend = dateObj.getDay() === 0; // Sunday
                     const isSat = dateObj.getDay() === 6;
                     const isToday =
-                      day === today.getDate() && month === today.getMonth() + 1 && year === today.getFullYear();
+                      day === todayDay && month === todayMonth && year === todayYear;
+                    const futureDay = isFutureDay(day);
                     return (
                       <th
                         key={day}
                         className={`py-2 px-1 text-center min-w-7.5 border-l border-stone-100 ${
                           isToday
                             ? 'bg-amber-100 text-amber-900 font-extrabold'
+                            : futureDay
+                            ? 'bg-stone-100/70 text-stone-400'
                             : isWeekend
                             ? 'bg-rose-50/70 text-rose-700'
                             : isSat
@@ -372,18 +399,23 @@ export const AdminAttendancePage: React.FC = () => {
 
                     {daysArray.map((day) => {
                       const status = emp.dailyRecords?.[day]?.attendanceStatus || emp.dailyStatusMap?.[day];
-                      const dateObj = new Date(year, month - 1, day);
                       const isToday =
-                        day === today.getDate() && month === today.getMonth() + 1 && year === today.getFullYear();
+                        day === todayDay && month === todayMonth && year === todayYear;
+                      const futureDay = isFutureDay(day);
                       return (
                         <td
                           key={day}
                           onClick={() => openCellEdit(emp, day)}
-                          className={`py-1.5 px-1 text-center border-l border-stone-100 cursor-pointer hover:bg-amber-100/40 transition-colors ${
-                            isToday ? 'bg-amber-50/40' : ''
+                          title={futureDay ? 'Chưa đến ngày làm việc' : undefined}
+                          className={`py-1.5 px-1 text-center border-l border-stone-100 transition-colors ${
+                            futureDay
+                              ? 'bg-stone-100/70 text-stone-300 cursor-not-allowed'
+                              : isToday
+                              ? 'bg-amber-50/40 cursor-pointer hover:bg-amber-100/40'
+                              : 'cursor-pointer hover:bg-amber-100/40'
                           }`}
                         >
-                          {getStatusBadge(status)}
+                          {futureDay ? <span className="text-stone-300 text-[10px] select-none">•</span> : getStatusBadge(status)}
                         </td>
                       );
                     })}

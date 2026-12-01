@@ -8,6 +8,8 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<AuthResponse>;
+  loginCustomer: (payload: LoginPayload) => Promise<AuthResponse>;
+  loginInternal: (payload: LoginPayload) => Promise<AuthResponse>;
   register: (payload: RegisterPayload) => Promise<AuthResponse>;
   verifyEmail: (payload: VerifyEmailPayload) => Promise<AuthResponse>;
   logout: () => void;
@@ -66,6 +68,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return authRes;
   }, []);
 
+  const loginCustomer = useCallback(async (payload: LoginPayload): Promise<AuthResponse> => {
+    const authRes = await authService.loginCustomer(payload);
+    if (!authRes.emailVerificationRequired && authRes.accessToken) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, authRes.accessToken);
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(authRes.user));
+      setUser(authRes.user);
+    }
+    return authRes;
+  }, []);
+
+  const loginInternal = useCallback(async (payload: LoginPayload): Promise<AuthResponse> => {
+    const authRes = await authService.loginInternal(payload);
+    if (!authRes.emailVerificationRequired && authRes.accessToken) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, authRes.accessToken);
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(authRes.user));
+      setUser(authRes.user);
+    }
+    return authRes;
+  }, []);
+
   const register = useCallback(async (payload: RegisterPayload): Promise<AuthResponse> => {
     const authRes = await authService.register(payload);
     // Strict: Do NOT store session or authenticate user if email verification is required
@@ -98,6 +120,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: Boolean(user),
         isLoading,
         login,
+        loginCustomer,
+        loginInternal,
         register,
         verifyEmail,
         logout,

@@ -48,10 +48,14 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
     totalItems,
   } = usePagination(periods, 9);
 
+  const nowVn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
+  const todayYear = nowVn.getFullYear();
+  const todayMonth = nowVn.getMonth() + 1;
+
   // Create Period Modal
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
-  const [createYear, setCreateYear] = useState<number>(new Date().getFullYear());
-  const [createMonth, setCreateMonth] = useState<number>(new Date().getMonth() + 1);
+  const [createYear, setCreateYear] = useState<number>(todayYear);
+  const [createMonth, setCreateMonth] = useState<number>(todayMonth);
   const [createStandardDays, setCreateStandardDays] = useState<string>('26.0');
   const [createNote, setCreateNote] = useState<string>('');
   const [creating, setCreating] = useState<boolean>(false);
@@ -103,6 +107,10 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
 
   const handleCreatePeriod = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (createYear > todayYear || (createYear === todayYear && createMonth > todayMonth)) {
+      showToast('Không thể tạo kỳ tính lương cho tháng trong tương lai.', 'error');
+      return;
+    }
     const daysNum = Number(createStandardDays);
     if (isNaN(daysNum) || daysNum <= 0 || daysNum > 31) {
       showToast('Số công chuẩn phải từ 1 đến 31 ngày', 'error');
@@ -533,6 +541,8 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
                     <label className="block text-xs font-semibold text-stone-700 mb-1">Năm</label>
                     <input
                       type="number"
+                      min="2000"
+                      max={todayYear}
                       required
                       value={createYear}
                       onChange={(e) => setCreateYear(Number(e.target.value))}
@@ -545,7 +555,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
                     <input
                       type="number"
                       min="1"
-                      max="12"
+                      max={createYear >= todayYear ? todayMonth : 12}
                       required
                       value={createMonth}
                       onChange={(e) => setCreateMonth(Number(e.target.value))}

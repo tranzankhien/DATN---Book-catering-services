@@ -2,6 +2,7 @@ package com.banquethub.modules.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class RegisterRequest {
@@ -19,6 +20,7 @@ public class RegisterRequest {
     @Size(min = 6, max = 100, message = "Mật khẩu phải từ 6 đến 100 ký tự")
     private String password;
 
+    @Pattern(regexp = "^$|^(0|\\+84)[0-9]{9,10}$", message = "Số điện thoại không đúng định dạng Việt Nam (10-11 số)")
     @Size(max = 25, message = "Số điện thoại không vượt quá 25 ký tự")
     private String phone;
 

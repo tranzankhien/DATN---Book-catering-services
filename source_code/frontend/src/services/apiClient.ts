@@ -22,6 +22,32 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+function mapHttpStatusToVietnamese(status?: number): string | null {
+  switch (status) {
+    case 400:
+      return 'Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại thông tin.';
+    case 401:
+      return 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.';
+    case 403:
+      return 'Bạn không có quyền thực hiện thao tác này.';
+    case 404:
+      return 'Không tìm thấy dữ liệu được yêu cầu.';
+    case 409:
+      return 'Dữ liệu đang xung đột với trạng thái hiện tại. Vui lòng tải lại trang.';
+    case 413:
+      return 'Tệp tải lên vượt quá dung lượng cho phép.';
+    case 429:
+      return 'Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.';
+    case 500:
+    case 502:
+    case 503:
+    case 504:
+      return 'Hệ thống máy chủ đang bận hoặc gặp sự cố tạm thời. Vui lòng thử lại sau.';
+    default:
+      return null;
+  }
+}
+
 export function extractErrorMessage(error: unknown, fallback = 'Đã xảy ra lỗi khi kết nối máy chủ.'): string {
   if (axios.isAxiosError(error)) {
     const axiosErr = error as AxiosError<ApiErrorResponse>;
@@ -30,15 +56,25 @@ export function extractErrorMessage(error: unknown, fallback = 'Đã xảy ra l�
       const firstFieldMsg = Object.values(data.validationErrors)[0];
       if (firstFieldMsg) return firstFieldMsg;
     }
-    if (data?.message) {
+    if (data?.message && data.message.trim().length > 0) {
       return data.message;
     }
-    if (axiosErr.code === 'ERR_NETWORK') {
-      return 'Không thể kết nối tới Backend API. Vui lòng kiểm tra server Spring Boot.';
+    if (axiosErr.code === 'ECONNABORTED') {
+      return 'Yêu cầu quá thời gian phản hồi. Vui lòng thử lại.';
     }
+    if (axiosErr.code === 'ERR_NETWORK') {
+      return 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng.';
+    }
+    const statusMsg = mapHttpStatusToVietnamese(axiosErr.response?.status);
+    if (statusMsg) return statusMsg;
+    return fallback;
   }
   if (error instanceof Error) {
-    return error.message;
+    const msg = error.message || '';
+    if (msg.startsWith('Request failed with status code') || msg === 'Network Error') {
+      return fallback;
+    }
+    return msg || fallback;
   }
   return fallback;
 }

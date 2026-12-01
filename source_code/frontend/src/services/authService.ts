@@ -34,6 +34,16 @@ export const authService = {
     return res.data.data;
   },
 
+  async loginCustomer(payload: LoginPayload): Promise<AuthResponse> {
+    const res = await apiClient.post<ApiResponse<AuthResponse>>('/auth/customer/login', payload);
+    return res.data.data;
+  },
+
+  async loginInternal(payload: LoginPayload): Promise<AuthResponse> {
+    const res = await apiClient.post<ApiResponse<AuthResponse>>('/auth/internal/login', payload);
+    return res.data.data;
+  },
+
   async getCurrentUser(): Promise<UserDto> {
     const res = await apiClient.get<ApiResponse<UserDto>>('/auth/me');
     return res.data.data;

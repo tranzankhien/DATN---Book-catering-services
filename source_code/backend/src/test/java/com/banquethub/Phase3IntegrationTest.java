@@ -89,6 +89,19 @@ class Phase3IntegrationTest {
     @Autowired
     private ReservationExpiryScheduler expiryScheduler;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @org.junit.jupiter.api.BeforeEach
+    void disablePhase8BookingLimitsForLegacyTests() {
+        jdbcTemplate.update("UPDATE catering_booking_settings SET daily_limit_enabled = FALSE, service_hours_enabled = FALSE WHERE id = 1");
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void restorePhase8BookingLimitsAfterLegacyTests() {
+        jdbcTemplate.update("UPDATE catering_booking_settings SET daily_limit_enabled = TRUE, service_hours_enabled = TRUE WHERE id = 1");
+    }
+
     private static Long createdMenuId;
     private static Long userAOrderId;
     private static Long userBOrderId;
@@ -168,6 +181,8 @@ class Phase3IntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(regPayload))
                 .andExpect(status().isCreated());
+
+        jdbcTemplate.update("UPDATE users SET email_verified = TRUE, verification_code = NULL WHERE email = ?", uniqueEmail);
 
         String loginPayload = String.format("""
                 {

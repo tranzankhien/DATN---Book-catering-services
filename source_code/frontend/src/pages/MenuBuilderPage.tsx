@@ -17,10 +17,15 @@ import {
   ChefHat,
   Layers,
   ExternalLink,
+  BookmarkCheck,
+  Loader2,
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { menuService } from '../services/menuService';
 import { orderService } from '../services/orderService';
+import { savedMenuService } from '../services/savedMenuService';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import type {
   CategoryDto,
   DishSummaryDto,
@@ -42,7 +47,18 @@ const STORAGE_KEY = 'banquethub_builder_draft';
 export const MenuBuilderPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const menuIdParam = searchParams.get('menuId');
+  const savedMenuIdParam = searchParams.get('savedMenuId');
+
+  // Saved Menu State (ISS-03)
+  const [editingSavedMenuId, setEditingSavedMenuId] = useState<number | null>(null);
+  const [savedMenuWarning, setSavedMenuWarning] = useState<string | null>(null);
+  const [saveModalOpen, setSaveModalOpen] = useState<boolean>(false);
+  const [saveName, setSaveName] = useState<string>('');
+  const [saveNote, setSaveNote] = useState<string>('');
+  const [savingMenu, setSavingMenu] = useState<boolean>(false);
 
   // Catalog State
   const [categories, setCategories] = useState<CategoryDto[]>([]);
@@ -78,6 +94,43 @@ export const MenuBuilderPage: React.FC = () => {
       if (loadSeqRef.current !== seq) return;
       setCategories(cats);
       setDishes(dishList);
+
+      if (savedMenuIdParam) {
+        try {
+          const sm = await savedMenuService.getSavedMenu(Number(savedMenuIdParam));
+          if (loadSeqRef.current !== seq) return;
+          const loadedItems: SelectedDishItem[] = [];
+          for (const it of sm.items) {
+            const matchedDish = dishList.find((d) => d.id === it.dishId);
+            if (matchedDish) {
+              loadedItems.push({
+                dish: matchedDish,
+                quantityPerTable: it.quantityPerTable || 1,
+              });
+            }
+          }
+          setEditingSavedMenuId(sm.id);
+          setSaveName(sm.name);
+          setSaveNote(sm.note || '');
+          if (sm.defaultTableCount) setTableCount(sm.defaultTableCount);
+          if (sm.defaultGuestCount) setGuestCount(sm.defaultGuestCount);
+          if (sm.hasHiddenDishes) {
+            setSavedMenuWarning(
+              `Thực đơn "${sm.name}" có món ăn hiện đang tạm ngừng phục vụ nên đã được tự động bỏ qua.`
+            );
+          } else {
+            setSavedMenuWarning(null);
+          }
+          setSelectedItems(loadedItems);
+          setCatalogLoading(false);
+          setIsRestored(true);
+          return;
+        } catch (e) {
+          if (loadSeqRef.current === seq) {
+            showToast(extractErrorMessage(e, 'Không thể tải thực đơn đã lưu.'), 'error');
+          }
+        }
+      }
 
       if (menuIdParam) {
         // Load template menu
@@ -160,7 +213,58 @@ export const MenuBuilderPage: React.FC = () => {
 
   useEffect(() => {
     loadCatalogAndDraft();
-  }, [menuIdParam]);
+  }, [menuIdParam, savedMenuIdParam]);
+
+  const handleOpenSaveModal = () => {
+    if (!isAuthenticated || user?.role !== 'ROLE_USER') {
+      showToast('Vui lòng đăng nhập tài khoản khách hàng để lưu thực đơn cá nhân.', 'info');
+      navigate('/login?redirect=/menu-builder');
+      return;
+    }
+    if (selectedItems.length === 0) {
+      showToast('Vui lòng chọn ít nhất 1 món trước khi lưu thực đơn.', 'error');
+      return;
+    }
+    if (!saveName.trim()) {
+      setSaveName(`Thực đơn tự chọn (${selectedItems.length} món)`);
+    }
+    setSaveModalOpen(true);
+  };
+
+  const handleSaveMenuSubmit = async (e: React.FormEvent, asNew = false) => {
+    e.preventDefault();
+    if (!saveName.trim()) {
+      showToast('Vui lòng nhập tên thực đơn.', 'error');
+      return;
+    }
+    try {
+      setSavingMenu(true);
+      const payload = {
+        name: saveName.trim(),
+        note: saveNote.trim() || null,
+        defaultTableCount: tableCount,
+        defaultGuestCount: tableCount * 10,
+        source: 'MANUAL' as const,
+        items: selectedItems.map((it) => ({
+          dishId: it.dish.id,
+          quantityPerTable: it.quantityPerTable,
+        })),
+      };
+      if (editingSavedMenuId && !asNew) {
+        await savedMenuService.updateSavedMenu(editingSavedMenuId, payload);
+        showToast('Đã cập nhật thực đơn đã lưu!', 'success');
+      } else {
+        const created = await savedMenuService.createSavedMenu(payload);
+        setEditingSavedMenuId(created.id);
+        showToast('Đã lưu thực đơn vào tài khoản của bạn!', 'success');
+      }
+      setSaveModalOpen(false);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể lưu thực đơn.'), 'error');
+    } finally {
+      setSavingMenu(false);
+    }
+  };
 
   // Save draft to sessionStorage whenever selectedItems, tableCount, or guestCount change
   useEffect(() => {
@@ -772,21 +876,48 @@ export const MenuBuilderPage: React.FC = () => {
               </div>
             )}
 
-            {/* Action Checkout Button */}
-            <button
-              type="button"
-              disabled={selectedItems.length === 0}
-              onClick={handleProceedToCheckout}
-              className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm font-bold py-3.5 shadow-xs transition-all ${
-                selectedItems.length === 0
-                  ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
-                  : 'bg-amber-700 hover:bg-amber-800 text-white cursor-pointer shadow-sm'
-              }`}
-            >
-              <Calendar className="h-4 w-4" />
-              <span>Tiếp tục đặt tiệc</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            {/* Action Checkout & Save Buttons */}
+            <div className="space-y-2.5">
+              {savedMenuWarning && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex items-start gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>{savedMenuWarning}</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={selectedItems.length === 0}
+                onClick={handleProceedToCheckout}
+                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm font-bold py-3.5 shadow-xs transition-all ${
+                  selectedItems.length === 0
+                    ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
+                    : 'bg-amber-700 hover:bg-amber-800 text-white cursor-pointer shadow-sm'
+                }`}
+              >
+                <Calendar className="h-4 w-4" />
+                <span>Tiếp tục đặt tiệc</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={selectedItems.length === 0}
+                  onClick={handleOpenSaveModal}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 disabled:opacity-40 py-2.5 text-xs font-semibold text-stone-800 transition-colors cursor-pointer"
+                >
+                  <BookmarkCheck className="h-4 w-4 text-amber-700" />
+                  <span>{editingSavedMenuId ? 'Cập nhật / Lưu' : 'Lưu thực đơn'}</span>
+                </button>
+                <Link
+                  to="/my-menus"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 py-2.5 text-xs font-semibold text-stone-700 transition-colors"
+                >
+                  <span>Thực đơn đã lưu</span>
+                </Link>
+              </div>
+            </div>
 
             <div className="rounded-xl bg-stone-50 border border-stone-100 p-3 text-[11px] text-stone-500 space-y-1">
               <div className="font-semibold text-stone-700 flex items-center gap-1.5">
@@ -800,6 +931,77 @@ export const MenuBuilderPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Save Custom Menu Modal (ISS-03) */}
+      {saveModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                <BookmarkCheck className="h-5 w-5 text-amber-700" />
+                <span>Lưu thực đơn cá nhân</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSaveModalOpen(false)}
+                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={(e) => handleSaveMenuSubmit(e, false)} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Tên thực đơn *</label>
+                <input
+                  type="text"
+                  required
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
+                  placeholder="Ví dụ: Tiệc thôi nôi bé An"
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Ghi chú (không bắt buộc)</label>
+                <textarea
+                  rows={2}
+                  value={saveNote}
+                  onChange={(e) => setSaveNote(e.target.value)}
+                  placeholder="Ghi chú khẩu vị, đối tượng khách mời..."
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-600 focus:outline-none"
+                />
+              </div>
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(false)}
+                  className="rounded-xl px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                {editingSavedMenuId && (
+                  <button
+                    type="button"
+                    disabled={savingMenu}
+                    onClick={(e) => handleSaveMenuSubmit(e as unknown as React.FormEvent, true)}
+                    className="rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-800 cursor-pointer"
+                  >
+                    Lưu thành bản mới
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={savingMenu}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 px-5 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+                >
+                  {savingMenu ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                  <span>{editingSavedMenuId ? 'Cập nhật' : 'Lưu thực đơn'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

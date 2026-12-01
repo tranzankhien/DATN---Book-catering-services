@@ -29,10 +29,14 @@ import { menuService } from '../services/menuService';
 import { catalogService } from '../services/catalogService';
 import { orderService } from '../services/orderService';
 import { voucherService } from '../services/voucherService';
+import { bookingSettingsService } from '../services/bookingSettingsService';
+import { savedMenuService } from '../services/savedMenuService';
 import type {
+  BookingAvailabilityResponse,
   CreateOrderItemPayload,
   CreateOrderPayload,
   OrderPreviewResponseDto,
+  SlotAvailabilityDto,
   VoucherValidationResponse,
 } from '../services/types';
 import { formatVnd, formatQuantity } from '../hooks/useFormatters';
@@ -73,6 +77,7 @@ export const CheckoutPage: React.FC = () => {
   const { showToast } = useToast();
 
   const menuIdParam = searchParams.get('menuId');
+  const savedMenuIdParam = searchParams.get('savedMenuId');
   const tablesParam = searchParams.get('tables');
   const guestsParam = searchParams.get('guests');
 
@@ -94,7 +99,7 @@ export const CheckoutPage: React.FC = () => {
       if (!isNaN(g) && g > 0) return g;
     }
     // Only read from sessionStorage builder draft if this is NOT a predefined sample menu order
-    if (!menuIdParam) {
+    if (!menuIdParam && !savedMenuIdParam) {
       try {
         const saved = sessionStorage.getItem('banquethub_builder_draft');
         if (saved) {
@@ -142,6 +147,38 @@ export const CheckoutPage: React.FC = () => {
   const [voucherLoading, setVoucherLoading] = useState<boolean>(false);
   const [voucherError, setVoucherError] = useState<string | null>(null);
 
+  // Phase 8: Booking Availability & Saved Menu Warning
+  const [availability, setAvailability] = useState<BookingAvailabilityResponse | null>(null);
+  const [availabilityLoading, setAvailabilityLoading] = useState<boolean>(false);
+  const [savedMenuNotice, setSavedMenuNotice] = useState<string | null>(null);
+
+  const selectedTimeSlotIssue = useMemo(() => {
+    if (!availability) return null;
+    if (availability.dailyLimitEnabled && availability.dateFull) {
+      return `Ngày ${availability.date} đã nhận đủ ${availability.maxOrdersPerDay} đơn tiệc tối đa. Vui lòng chọn ngày khác.`;
+    }
+    if (availability.serviceHoursEnabled && eventTime) {
+      if (eventTime < availability.serviceStartTime || eventTime > availability.serviceEndTime) {
+        return `Giờ đón khách (${eventTime}) nằm ngoài khung giờ phục vụ (${availability.serviceStartTime} – ${availability.serviceEndTime}).`;
+      }
+      if (availability.slots.length > 0) {
+        const matched = availability.slots.find((s) => {
+          const inSlot =
+            eventTime >= s.startTime &&
+            (eventTime < s.endTime || (eventTime === s.endTime && s.endTime === availability.serviceEndTime));
+          return inSlot;
+        });
+        if (!matched || !matched.enabled) {
+          return `Khung giờ ${eventTime} không nằm trong ca phục vụ đang mở.`;
+        }
+        if (availability.slotLimitEnabled && matched.full) {
+          return `${matched.name} (${matched.startTime}–${matched.endTime}) đã kín lịch (${matched.maxCount} đơn). Vui lòng chọn ca khác.`;
+        }
+      }
+    }
+    return null;
+  }, [availability, eventTime]);
+
   // Preview chỉ được coi là hợp lệ khi thành công, khớp chính xác số bàn hiện tại và không có lỗi
   const isPreviewSynchronized = Boolean(
     preview &&
@@ -153,7 +190,8 @@ export const CheckoutPage: React.FC = () => {
   const canSubmit = Boolean(
     !submitting &&
     isPreviewSynchronized &&
-    preview?.canProceed
+    preview?.canProceed &&
+    !selectedTimeSlotIssue
   );
 
   const subtotalAmount = preview?.totalAmount || 0;
@@ -179,6 +217,26 @@ export const CheckoutPage: React.FC = () => {
     setEventDate(`${yyyy}-${mm}-${dd}`);
   }, []);
 
+  // Fetch daily & slot booking availability whenever eventDate changes
+  useEffect(() => {
+    if (!eventDate) return;
+    let active = true;
+    (async () => {
+      try {
+        setAvailabilityLoading(true);
+        const res = await bookingSettingsService.getBookingAvailability(eventDate);
+        if (active) setAvailability(res);
+      } catch {
+        if (active) setAvailability(null);
+      } finally {
+        if (active) setAvailabilityLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [eventDate]);
+
   // Load items from menu or sessionStorage
   useEffect(() => {
     let mounted = true;
@@ -186,6 +244,43 @@ export const CheckoutPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
+
+        if (savedMenuIdParam) {
+          const savedMenu = await savedMenuService.getSavedMenu(Number(savedMenuIdParam));
+          if (!mounted) return;
+          const activeItems: CreateOrderItemPayload[] = savedMenu.items
+            .filter((it) => it.available && it.dishStatus === 'ACTIVE')
+            .map((it) => ({
+              dishId: it.dishId,
+              quantityPerTable: it.quantityPerTable,
+            }));
+          if (activeItems.length === 0) {
+            setError('Thực đơn đã lưu này hiện không còn món nào đang phục vụ. Vui lòng chọn món khác.');
+            return;
+          }
+          const initialTables = tablesParam
+            ? Math.max(1, parseInt(tablesParam) || 1)
+            : savedMenu.defaultTableCount || tableCount;
+          const initialGuests = guestsParam
+            ? Math.max(1, parseInt(guestsParam) || 10)
+            : savedMenu.defaultGuestCount || initialTables * 10;
+          setTableCount(initialTables);
+          setGuestCount(initialGuests);
+          setItems(activeItems);
+          if (savedMenu.hasHiddenDishes) {
+            setSavedMenuNotice(
+              `Một số món trong "${savedMenu.name}" hiện đang tạm ngừng phục vụ nên đã được tự động loại khỏi đơn đặt tiệc.`
+            );
+          } else {
+            setSavedMenuNotice(`Đang đặt tiệc từ thực đơn đã lưu: "${savedMenu.name}".`);
+          }
+          const prev = await orderService.previewOrder({
+            tableCount: initialTables,
+            items: activeItems,
+          });
+          if (mounted) setPreview(prev);
+          return;
+        }
 
         if (menuIdParam) {
           const menu = await menuService.getMenuById(Number(menuIdParam));
@@ -244,7 +339,7 @@ export const CheckoutPage: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [menuIdParam]);
+  }, [menuIdParam, savedMenuIdParam]);
 
   const handleTableCountChange = async (newCount: number, retry = false) => {
     const validCount = Math.max(1, newCount);
@@ -365,10 +460,15 @@ export const CheckoutPage: React.FC = () => {
       showToast('Vui lòng chọn ngày tổ chức tiệc', 'error');
       return;
     }
+    if (selectedTimeSlotIssue) {
+      showToast(selectedTimeSlotIssue, 'error');
+      return;
+    }
+    const minHours = availability?.minLeadTimeHours ?? 24;
     const chosenDateTime = new Date(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
-    const minLeadTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const minLeadTime = new Date(Date.now() + minHours * 60 * 60 * 1000);
     if (chosenDateTime < minLeadTime) {
-      showToast('Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu 24 giờ để nhà hàng chuẩn bị chu đáo.', 'error');
+      showToast(`Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu ${minHours} giờ để nhà hàng chuẩn bị chu đáo.`, 'error');
       return;
     }
     if (!eventLocation.trim()) {
@@ -681,12 +781,36 @@ export const CheckoutPage: React.FC = () => {
 
             {/* Event Time & Scale Card */}
             <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-5">
-              <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
-                <Calendar className="h-4 w-4 text-amber-700" />
-                <h3 className="font-bold text-base text-stone-900 tracking-tight">
-                  Thời gian & Quy mô buổi tiệc
-                </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-amber-700" />
+                  <h3 className="font-bold text-base text-stone-900 tracking-tight">
+                    Thời gian & Quy mô buổi tiệc
+                  </h3>
+                </div>
+                {availability?.dailyLimitEnabled && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+                      availability.dateFull
+                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    }`}
+                  >
+                    {availabilityLoading
+                      ? 'Đang kiểm tra lịch...'
+                      : availability.dateFull
+                      ? `Ngày này đã kín lịch (${availability.dailyBookedCount}/${availability.maxOrdersPerDay} đơn)`
+                      : `Còn nhận ${availability.dailyRemainingCount}/${availability.maxOrdersPerDay} đơn trong ngày`}
+                  </span>
+                )}
               </div>
+
+              {savedMenuNotice && (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <Info className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>{savedMenuNotice}</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -714,8 +838,81 @@ export const CheckoutPage: React.FC = () => {
                     onChange={(e) => setEventTime(e.target.value)}
                     className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
                   />
+                  {availability?.serviceHoursEnabled && (
+                    <p className="text-[11px] text-stone-500">
+                      Giờ phục vụ: <strong>{availability.serviceStartTime} – {availability.serviceEndTime}</strong> • Đặt trước tối thiểu {availability.minLeadTimeHours}h
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {/* Service Slot Quick Picker (ISS-01 & ISS-02) */}
+              {availability && availability.slots.length > 0 && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Chọn nhanh ca phục vụ khả dụng
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {availability.slots.map((slot: SlotAvailabilityDto) => {
+                      const isDisabled = !slot.enabled || (availability.slotLimitEnabled && slot.full);
+                      const isSelected =
+                        eventTime >= slot.startTime &&
+                        (eventTime < slot.endTime || (eventTime === slot.endTime && slot.endTime === availability.serviceEndTime));
+                      return (
+                        <button
+                          key={slot.code}
+                          type="button"
+                          disabled={isDisabled}
+                          onClick={() => {
+                            const defaultPick = slot.code === 'EVENING' && '18:00' >= slot.startTime && '18:00' < slot.endTime
+                              ? '18:00'
+                              : slot.startTime;
+                            setEventTime(defaultPick);
+                          }}
+                          className={`rounded-xl border p-2.5 text-left transition-colors ${
+                            isDisabled
+                              ? 'border-stone-200 bg-stone-100/70 text-stone-400 cursor-not-allowed'
+                              : isSelected
+                              ? 'border-amber-600 bg-amber-50 text-amber-950 ring-1 ring-amber-600 cursor-pointer'
+                              : 'border-stone-200 bg-white hover:border-amber-400 text-stone-800 cursor-pointer'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold">{slot.name}</span>
+                            <span
+                              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                                !slot.enabled
+                                  ? 'bg-stone-200 text-stone-600'
+                                  : slot.full
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              {!slot.enabled
+                                ? 'Tạm ngưng'
+                                : availability.slotLimitEnabled
+                                ? slot.full
+                                  ? 'Đã kín ca'
+                                  : `Còn ${slot.remainingCount}`
+                                : 'Mở nhận'}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-stone-500 mt-0.5 tabular-nums">
+                            {slot.startTime} – {slot.endTime}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {selectedTimeSlotIssue && (
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+                  <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                  <span>{selectedTimeSlotIssue}</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">

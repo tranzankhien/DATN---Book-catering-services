@@ -55,11 +55,11 @@ class Phase6HrPayrollIntegrationTest {
     @AfterEach
     void cleanupTestData() {
         // Clean up any test entities created during test execution
-        db.update("DELETE FROM salary_payments WHERE payroll_id IN (SELECT id FROM payrolls WHERE employee_code_snapshot LIKE 'TEST-%' OR payroll_period_id IN (SELECT id FROM payroll_periods WHERE year >= 2090))");
-        db.update("DELETE FROM payrolls WHERE employee_code_snapshot LIKE 'TEST-%' OR payroll_period_id IN (SELECT id FROM payroll_periods WHERE year >= 2090)");
-        db.update("DELETE FROM payroll_adjustments WHERE payroll_period_id IN (SELECT id FROM payroll_periods WHERE year >= 2090) OR employee_id IN (SELECT id FROM employees WHERE employee_code LIKE 'TEST-%')");
+        db.update("DELETE FROM salary_payments WHERE payroll_id IN (SELECT id FROM payrolls WHERE employee_code_snapshot LIKE 'TEST-%' OR payroll_period_id IN (SELECT id FROM payroll_periods WHERE (year BETWEEN 2021 AND 2024 OR year >= 2090)))");
+        db.update("DELETE FROM payrolls WHERE employee_code_snapshot LIKE 'TEST-%' OR payroll_period_id IN (SELECT id FROM payroll_periods WHERE (year BETWEEN 2021 AND 2024 OR year >= 2090))");
+        db.update("DELETE FROM payroll_adjustments WHERE payroll_period_id IN (SELECT id FROM payroll_periods WHERE (year BETWEEN 2021 AND 2024 OR year >= 2090)) OR employee_id IN (SELECT id FROM employees WHERE employee_code LIKE 'TEST-%')");
         db.update("DELETE FROM attendances WHERE employee_id IN (SELECT id FROM employees WHERE employee_code LIKE 'TEST-%')");
-        db.update("DELETE FROM payroll_periods WHERE year >= 2090");
+        db.update("DELETE FROM payroll_periods WHERE (year BETWEEN 2021 AND 2024 OR year >= 2090)");
         db.update("DELETE FROM employees WHERE employee_code LIKE 'TEST-%'");
         db.update("DELETE FROM users WHERE email LIKE 'test_p6_%@banquethub.vn'");
     }
@@ -126,7 +126,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-DUP-01";
         CreateEmployeeRequest req = new CreateEmployeeRequest(
                 code, null, "Nhân Viên Trùng Mã 1", "0987654321", null,
-                "Thu ngân", LocalDate.of(2025, 1, 1), new BigDecimal("8000000"), null
+                "Thu ngân", LocalDate.of(2020, 1, 1), new BigDecimal("8000000"), null
         );
 
         mvc.perform(post("/api/v1/admin/employees")
@@ -155,7 +155,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-LINK-01";
         CreateEmployeeRequest req = new CreateEmployeeRequest(
                 code, linkedUserId, "Trùng User", "0987654321", null,
-                "Tạp vụ", LocalDate.of(2025, 1, 1), new BigDecimal("6000000"), null
+                "Tạp vụ", LocalDate.of(2020, 1, 1), new BigDecimal("6000000"), null
         );
 
         mvc.perform(post("/api/v1/admin/employees")
@@ -172,7 +172,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-INACT-" + UUID.randomUUID().toString().substring(0, 6);
         CreateEmployeeRequest req = new CreateEmployeeRequest(
                 code, null, "Nhân Viên Sắp Nghỉ", "0987654321", null,
-                "Phụ bếp", LocalDate.of(2025, 1, 1), new BigDecimal("7000000"), null
+                "Phụ bếp", LocalDate.of(2020, 1, 1), new BigDecimal("7000000"), null
         );
 
         String createRes = mvc.perform(post("/api/v1/admin/employees")
@@ -221,7 +221,7 @@ class Phase6HrPayrollIntegrationTest {
         long empId = createTestEmployee(token, code);
 
         // TC-06: PRESENT (1.0)
-        String res1 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-03-01")
+        String res1 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-03-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Đi làm đủ"))))
@@ -230,7 +230,7 @@ class Phase6HrPayrollIntegrationTest {
         assertThat(json.readTree(res1).path("data").path("workUnits").asDouble()).isEqualTo(1.0);
 
         // TC-07: HALF_DAY (0.5)
-        String res2 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-03-02")
+        String res2 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-03-02")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.HALF_DAY, "Nửa ngày"))))
@@ -239,7 +239,7 @@ class Phase6HrPayrollIntegrationTest {
         assertThat(json.readTree(res2).path("data").path("workUnits").asDouble()).isEqualTo(0.5);
 
         // TC-08: ABSENT (0.0)
-        String res3 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-03-03")
+        String res3 = mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-03-03")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.ABSENT, "Nghỉ không phép"))))
@@ -257,7 +257,7 @@ class Phase6HrPayrollIntegrationTest {
 
         // 20 full days (days 1..20)
         for (int d = 1; d <= 20; d++) {
-            String date = String.format("2095-04-%02d", d);
+            String date = String.format("2021-04-%02d", d);
             mvc.perform(put("/api/v1/admin/attendance/" + empId + "/" + date)
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -267,7 +267,7 @@ class Phase6HrPayrollIntegrationTest {
 
         // 2 half days (days 21, 22)
         for (int d = 21; d <= 22; d++) {
-            String date = String.format("2095-04-%02d", d);
+            String date = String.format("2021-04-%02d", d);
             mvc.perform(put("/api/v1/admin/attendance/" + empId + "/" + date)
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -275,7 +275,7 @@ class Phase6HrPayrollIntegrationTest {
                     .andExpect(status().isOk());
         }
 
-        String summaryRes = mvc.perform(get("/api/v1/admin/attendance/summary?year=2095&month=4")
+        String summaryRes = mvc.perform(get("/api/v1/admin/attendance/summary?year=2021&month=4")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -295,24 +295,24 @@ class Phase6HrPayrollIntegrationTest {
         long empId = createTestEmployee(token, code);
 
         // Day 1: initially PRESENT
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-05-10")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-05-10")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Ban đầu đi làm"))))
                 .andExpect(status().isOk());
 
         // Update to HALF_DAY
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-05-10")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-05-10")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.HALF_DAY, "Chuyển nửa ngày"))))
                 .andExpect(status().isOk());
 
         // Verify only 1 record exists in DB for this date
-        Integer count = db.queryForObject("SELECT count(*) FROM attendances WHERE employee_id = ? AND work_date = '2095-05-10'", Integer.class, empId);
+        Integer count = db.queryForObject("SELECT count(*) FROM attendances WHERE employee_id = ? AND work_date = '2021-05-10'", Integer.class, empId);
         assertThat(count).isEqualTo(1);
 
-        Double units = db.queryForObject("SELECT work_units FROM attendances WHERE employee_id = ? AND work_date = '2095-05-10'", Double.class, empId);
+        Double units = db.queryForObject("SELECT work_units FROM attendances WHERE employee_id = ? AND work_date = '2021-05-10'", Double.class, empId);
         assertThat(units).isEqualTo(0.5);
     }
 
@@ -323,14 +323,14 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-UNREC-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        // Record only 1 day in a 30-day month (April 2095)
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-04-01")
+        // Record only 1 day in a 30-day month (April 2021)
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-04-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
                 .andExpect(status().isOk());
 
-        String summaryRes = mvc.perform(get("/api/v1/admin/attendance/summary?year=2095&month=4")
+        String summaryRes = mvc.perform(get("/api/v1/admin/attendance/summary?year=2021&month=4")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -348,11 +348,11 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-LOCK-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        // Create period 2095-06
-        long periodId = createPayrollPeriod(token, 2095, 6, new BigDecimal("26.0"));
+        // Create period 2021-06
+        long periodId = createPayrollPeriod(token, 2021, 6, new BigDecimal("26.0"));
 
         // Record attendance
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-06-01")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-06-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
@@ -362,7 +362,7 @@ class Phase6HrPayrollIntegrationTest {
         finalizePeriodWithPreview(periodId, token).andExpect(status().isOk());
 
         // Attempt to edit attendance in finalized month must be rejected
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-06-02")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-06-02")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
@@ -376,20 +376,20 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-TZ-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-07-15")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-07-15")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
                 .andExpect(status().isOk());
 
-        String res = mvc.perform(get("/api/v1/admin/attendance?year=2095&month=7&employeeId=" + empId)
+        String res = mvc.perform(get("/api/v1/admin/attendance?year=2021&month=7&employeeId=" + empId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
         JsonNode list = json.readTree(res).path("data");
         assertThat(list.size()).isGreaterThanOrEqualTo(1);
-        assertThat(list.get(0).path("workDate").asText()).isEqualTo("2095-07-15");
+        assertThat(list.get(0).path("workDate").asText()).isEqualTo("2021-07-15");
     }
 
     // =========================================================================
@@ -440,10 +440,10 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-NEG-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        long periodId = createPayrollPeriod(token, 2095, 8, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2021, 8, new BigDecimal("26.0"));
 
         // Add 1 work day -> 9M * 1 / 26 = 346,154đ
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2095-08-01")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2021-08-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
@@ -487,7 +487,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-NO-DUP-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        long periodId = createPayrollPeriod(token, 2095, 9, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2021, 9, new BigDecimal("26.0"));
 
         CreatePayrollAdjustmentRequest adj1 = new CreatePayrollAdjustmentRequest(
                 empId, periodId, AdjustmentType.ALLOWANCE, "Thưởng 1", new BigDecimal("300000"), null
@@ -516,11 +516,11 @@ class Phase6HrPayrollIntegrationTest {
         long empId = createTestEmployee(token, code);
 
         // Standard workdays 20
-        long periodId = createPayrollPeriod(token, 2095, 10, new BigDecimal("20.0"));
+        long periodId = createPayrollPeriod(token, 2021, 10, new BigDecimal("20.0"));
 
         // Record 22 days
         for (int d = 1; d <= 22; d++) {
-            mvc.perform(put(String.format("/api/v1/admin/attendance/%d/2095-10-%02d", empId, d))
+            mvc.perform(put(String.format("/api/v1/admin/attendance/%d/2021-10-%02d", empId, d))
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
@@ -553,7 +553,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-22: Admin creates new payroll period")
     void tc22_createPayrollPeriod() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2096, 1, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 1, new BigDecimal("26.0"));
         assertThat(periodId).isGreaterThan(0);
     }
 
@@ -561,9 +561,9 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-23: Cannot create duplicate period for same year and month")
     void tc23_duplicatePeriodRejected() throws Exception {
         String token = adminToken();
-        createPayrollPeriod(token, 2096, 2, new BigDecimal("26.0"));
+        createPayrollPeriod(token, 2022, 2, new BigDecimal("26.0"));
 
-        CreatePayrollPeriodRequest dup = new CreatePayrollPeriodRequest(2096, 2, new BigDecimal("26.0"), null);
+        CreatePayrollPeriodRequest dup = new CreatePayrollPeriodRequest(2022, 2, new BigDecimal("26.0"), null);
         mvc.perform(post("/api/v1/admin/payroll-periods")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -575,7 +575,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-24: Previewing payroll does not persist official payroll records")
     void tc24_previewDoesNotPersistPayroll() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2096, 3, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 3, new BigDecimal("26.0"));
 
         // Call preview
         mvc.perform(get("/api/v1/admin/payroll-periods/" + periodId + "/preview")
@@ -594,11 +594,11 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-SNAP-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        long periodId = createPayrollPeriod(token, 2096, 4, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 4, new BigDecimal("26.0"));
 
         // Record 24 work days
         for (int d = 1; d <= 24; d++) {
-            mvc.perform(put(String.format("/api/v1/admin/attendance/%d/2096-04-%02d", empId, d))
+            mvc.perform(put(String.format("/api/v1/admin/attendance/%d/2022-04-%02d", empId, d))
                             .header("Authorization", "Bearer " + token)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, null))))
@@ -639,7 +639,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-26: Second finalization of already finalized period is rejected")
     void tc26_doubleFinalizationRejected() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2096, 5, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 5, new BigDecimal("26.0"));
 
         finalizePeriodWithPreview(periodId, token).andExpect(status().isOk());
 
@@ -654,7 +654,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-SALMOD-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        long periodId = createPayrollPeriod(token, 2096, 6, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 6, new BigDecimal("26.0"));
 
         // Finalize period with base salary 9.000.000
         finalizePeriodWithPreview(periodId, token).andExpect(status().isOk());
@@ -662,7 +662,7 @@ class Phase6HrPayrollIntegrationTest {
         // Now update employee base salary to 12.000.000
         UpdateEmployeeRequest updateReq = new UpdateEmployeeRequest(
                 null, "Nhân Viên Test", "0987654321", null, "Bếp trưởng",
-                LocalDate.of(2025, 1, 1), new BigDecimal("12000000"), EmployeeStatus.ACTIVE, null
+                LocalDate.of(2020, 1, 1), new BigDecimal("12000000"), EmployeeStatus.ACTIVE, null
         );
         mvc.perform(put("/api/v1/admin/employees/" + empId)
                         .header("Authorization", "Bearer " + token)
@@ -688,7 +688,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-MODREJ-" + UUID.randomUUID().toString().substring(0, 6);
         long empId = createTestEmployee(token, code);
 
-        long periodId = createPayrollPeriod(token, 2096, 7, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 7, new BigDecimal("26.0"));
 
         finalizePeriodWithPreview(periodId, token).andExpect(status().isOk());
 
@@ -707,7 +707,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-29: Concurrent finalization requests are safe and do not create duplicate payrolls")
     void tc29_concurrentFinalizationSafety() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2096, 8, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2022, 8, new BigDecimal("26.0"));
 
         String prevRes = mvc.perform(get("/api/v1/admin/payroll-periods/" + periodId + "/preview")
                         .header("Authorization", "Bearer " + token))
@@ -758,7 +758,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-30: Admin marks finalized payroll as paid in full")
     void tc30_markPayrollPaid() throws Exception {
         String token = adminToken();
-        long payrollId = createAndFinalizeSinglePayroll(token, 2097, 1);
+        long payrollId = createAndFinalizeSinglePayroll(token, 2023, 1);
 
         RecordSalaryPaymentRequest payReq = new RecordSalaryPaymentRequest(
                 LocalDate.now(), PaymentMethod.CASH, "Thanh toán lương tiền mặt"
@@ -796,7 +796,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-32: Cannot pay the same payroll twice (double payment rejected)")
     void tc32_doublePaymentRejected() throws Exception {
         String token = adminToken();
-        long payrollId = createAndFinalizeSinglePayroll(token, 2097, 2);
+        long payrollId = createAndFinalizeSinglePayroll(token, 2023, 2);
 
         RecordSalaryPaymentRequest payReq = new RecordSalaryPaymentRequest(
                 LocalDate.now(), PaymentMethod.BANK_TRANSFER, "Chuyển khoản"
@@ -821,7 +821,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-33: Concurrent payment requests result in only 1 recorded payment")
     void tc33_concurrentPaymentSafety() throws Exception {
         String token = adminToken();
-        long payrollId = createAndFinalizeSinglePayroll(token, 2097, 3);
+        long payrollId = createAndFinalizeSinglePayroll(token, 2023, 3);
 
         int threads = 4;
         ExecutorService executor = Executors.newFixedThreadPool(threads);
@@ -859,7 +859,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-34, TC-35: PAID record captures amount, date, method without calling real banks")
     void tc34_35_paymentRecordMetadata() throws Exception {
         String token = adminToken();
-        long payrollId = createAndFinalizeSinglePayroll(token, 2097, 4);
+        long payrollId = createAndFinalizeSinglePayroll(token, 2023, 4);
 
         LocalDate payDate = LocalDate.now();
         RecordSalaryPaymentRequest payReq = new RecordSalaryPaymentRequest(
@@ -889,14 +889,14 @@ class Phase6HrPayrollIntegrationTest {
         assertThat(targetEmpId).isNotNull();
 
         // Record attendance for month 5 so salary > 0
-        String dateStr = "2097-05-02";
+        String dateStr = "2023-05-02";
         mvc.perform(put("/api/v1/admin/attendance/" + targetEmpId + "/" + dateStr)
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Chấm công test tháng 5"))))
                 .andExpect(status().isOk());
 
-        long periodId = createPayrollPeriod(token, 2097, 5, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2023, 5, new BigDecimal("26.0"));
 
         // Finalize period
         String finRes = finalizePeriodWithPreview(periodId, token).andExpect(status().isOk())
@@ -914,7 +914,7 @@ class Phase6HrPayrollIntegrationTest {
                 .andExpect(status().isOk());
 
         // Summary check
-        String sumRes = mvc.perform(get("/api/v1/admin/payrolls/summary?year=2097&month=5")
+        String sumRes = mvc.perform(get("/api/v1/admin/payrolls/summary?year=2023&month=5")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -949,11 +949,11 @@ class Phase6HrPayrollIntegrationTest {
         String aToken = adminToken();
         String eToken = employeeToken();
 
-        // Admin creates a separate employee and payroll for year 2098
+        // Admin creates a separate employee and payroll for year 2024
         String code = "TEST-OTHER-" + UUID.randomUUID().toString().substring(0, 6);
         long otherEmpId = createTestEmployee(aToken, code);
 
-        long periodId = createPayrollPeriod(aToken, 2098, 1, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(aToken, 2024, 1, new BigDecimal("26.0"));
         String finRes = finalizePeriodWithPreview(periodId, aToken).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
@@ -1027,7 +1027,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-43: Future payment date is rejected with 400 Bad Request")
     void tc43_futurePaymentDateBlocked() throws Exception {
         String token = adminToken();
-        long payrollId = createAndFinalizeSinglePayroll(token, 2097, 8);
+        long payrollId = createAndFinalizeSinglePayroll(token, 2023, 8);
 
         LocalDate futureDate = LocalDate.now().plusDays(2);
         RecordSalaryPaymentRequest payReq = new RecordSalaryPaymentRequest(
@@ -1045,7 +1045,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-44: Nested /admin/payroll-periods/{id}/adjustments supports 'reason' alias and returns list")
     void tc44_nestedPeriodAdjustmentsEndpointAndReasonField() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2097, 9, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2023, 9, new BigDecimal("26.0"));
 
         Long empId = db.queryForObject("SELECT id FROM employees ORDER BY id ASC LIMIT 1", Long.class);
 
@@ -1089,18 +1089,18 @@ class Phase6HrPayrollIntegrationTest {
         long empId2 = createTestEmployee(token, code2);
 
         // Record attendance for both so net salary > 0
-        mvc.perform(put("/api/v1/admin/attendance/" + empId1 + "/2097-10-01")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId1 + "/2023-10-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Công test 1"))))
                 .andExpect(status().isOk());
-        mvc.perform(put("/api/v1/admin/attendance/" + empId2 + "/2097-10-01")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId2 + "/2023-10-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Công test 2"))))
                 .andExpect(status().isOk());
 
-        long periodId = createPayrollPeriod(token, 2097, 10, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2023, 10, new BigDecimal("26.0"));
 
         String finRes = finalizePeriodWithPreview(periodId, token).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -1160,7 +1160,7 @@ class Phase6HrPayrollIntegrationTest {
         String code = "TEST-HIRE-" + UUID.randomUUID().toString().substring(0, 6);
         CreateEmployeeRequest req = new CreateEmployeeRequest(
                 code, null, "Nhân Viên " + code, "0912345678", null,
-                "Nhân viên kho", LocalDate.of(2025, 6, 1), new BigDecimal("10000000"), null
+                "Nhân viên kho", LocalDate.of(2020, 6, 1), new BigDecimal("10000000"), null
         );
         String res = mvc.perform(post("/api/v1/admin/employees")
                         .header("Authorization", "Bearer " + token)
@@ -1170,15 +1170,15 @@ class Phase6HrPayrollIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         long empId = json.readTree(res).path("data").path("id").asLong();
 
-        // Attempt attendance before hire date (2025-05-31 < 2025-06-01)
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2025-05-31")
+        // Attempt attendance before hire date (2020-05-31 < 2020-06-01)
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2020-05-31")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Chấm sớm"))))
                 .andExpect(status().isBadRequest());
 
         // Valid attendance on or after hire date should succeed
-        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2025-06-01")
+        mvc.perform(put("/api/v1/admin/attendance/" + empId + "/2020-06-01")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new RecordAttendanceRequest(AttendanceStatus.PRESENT, "Ngày đầu đi làm"))))
@@ -1189,7 +1189,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-47: Finalize rejects when expectedTotalNetSalary or expectedEmployeeCount does not match preview")
     void tc47_finalizeWithMismatchedExpectedSalaryFails() throws Exception {
         String token = adminToken();
-        int year = 2098;
+        int year = 2024;
         int month = 1;
         long periodId = createPayrollPeriod(token, year, month, new BigDecimal("26.0"));
 
@@ -1232,7 +1232,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-48: Payroll adjustment audit tracking records updatedBy and audit note history")
     void tc48_adjustmentAuditTracking() throws Exception {
         String token = adminToken();
-        long periodId = createPayrollPeriod(token, 2098, 2, new BigDecimal("26.0"));
+        long periodId = createPayrollPeriod(token, 2024, 2, new BigDecimal("26.0"));
         Long empId = db.queryForObject("SELECT id FROM employees ORDER BY id ASC LIMIT 1", Long.class);
 
         // Create adjustment
@@ -1284,7 +1284,7 @@ class Phase6HrPayrollIntegrationTest {
     @DisplayName("TC-49: Finalize rejects when itemized line values change even if total net and employee count are identical")
     void tc49_finalizeFailsIfLineItemsChangedEvenIfTotalNetAndCountMatch() throws Exception {
         String token = adminToken();
-        int year = 2098;
+        int year = 2024;
         int month = 3;
         long periodId = createPayrollPeriod(token, year, month, new BigDecimal("26.0"));
 
@@ -1365,7 +1365,7 @@ class Phase6HrPayrollIntegrationTest {
     private long createTestEmployee(String token, String code) throws Exception {
         CreateEmployeeRequest req = new CreateEmployeeRequest(
                 code, null, "Nhân Viên " + code, "0912345678", null,
-                "Nhân viên bếp", LocalDate.of(2025, 1, 1), new BigDecimal("9000000"), null
+                "Nhân viên bếp", LocalDate.of(2020, 1, 1), new BigDecimal("9000000"), null
         );
         String res = mvc.perform(post("/api/v1/admin/employees")
                         .header("Authorization", "Bearer " + token)
@@ -1434,3 +1434,4 @@ class Phase6HrPayrollIntegrationTest {
         return null;
     }
 }
+
