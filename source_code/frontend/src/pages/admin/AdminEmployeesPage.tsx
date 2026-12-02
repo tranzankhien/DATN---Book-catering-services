@@ -152,6 +152,10 @@ export const AdminEmployeesPage: React.FC = () => {
       showToast('Vui lòng điền đầy đủ họ tên, chức vụ và ngày vào làm', 'error');
       return;
     }
+    if (formData.phone.trim() && !/^(0|\+84)[0-9]{8,10}$/.test(formData.phone.trim())) {
+      showToast('Số điện thoại nhân viên không đúng định dạng Việt Nam (VD: 0912345678).', 'error');
+      return;
+    }
 
     const salaryNum = Number(formData.baseSalary.replace(/[^0-9]/g, ''));
     if (isNaN(salaryNum) || salaryNum < 0) {

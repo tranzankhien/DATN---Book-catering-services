@@ -20,9 +20,24 @@ import { extractErrorMessage } from '../../services/apiClient';
 export const EmployeeMyAttendancePage: React.FC = () => {
   const { showToast } = useToast();
 
-  const today = new Date();
-  const [year, setYear] = useState<number>(today.getFullYear());
-  const [month, setMonth] = useState<number>(today.getMonth() + 1);
+  const nowVn = useMemo(() => {
+    return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
+  }, []);
+  const todayYear = nowVn.getFullYear();
+  const todayMonth = nowVn.getMonth() + 1;
+  const todayDay = nowVn.getDate();
+
+  const [year, setYear] = useState<number>(todayYear);
+  const [month, setMonth] = useState<number>(todayMonth);
+
+  const isCurrentOrFutureMonth = year > todayYear || (year === todayYear && month >= todayMonth);
+
+  const isFutureDay = (day: number): boolean => {
+    if (year > todayYear) return true;
+    if (year === todayYear && month > todayMonth) return true;
+    if (year === todayYear && month === todayMonth && day > todayDay) return true;
+    return false;
+  };
 
   const [summary, setSummary] = useState<AttendanceMonthlySummaryDto | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -63,6 +78,10 @@ export const EmployeeMyAttendancePage: React.FC = () => {
   };
 
   const handleNextMonth = () => {
+    if (isCurrentOrFutureMonth) {
+      showToast('Không thể xem lịch chấm công của tháng trong tương lai.', 'info');
+      return;
+    }
     if (month === 12) {
       setYear((y) => y + 1);
       setMonth(1);
@@ -120,8 +139,9 @@ export const EmployeeMyAttendancePage: React.FC = () => {
 
           <button
             onClick={handleNextMonth}
-            className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition-colors shadow-2xs cursor-pointer"
-            title="Tháng sau"
+            disabled={isCurrentOrFutureMonth}
+            className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition-colors shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+            title={isCurrentOrFutureMonth ? 'Không thể xem tháng trong tương lai' : 'Tháng sau'}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -246,9 +266,10 @@ export const EmployeeMyAttendancePage: React.FC = () => {
                 const isSunday = dateObj.getDay() === 0;
                 const isSaturday = dateObj.getDay() === 6;
                 const isToday =
-                  day === today.getDate() &&
-                  month === today.getMonth() + 1 &&
-                  year === today.getFullYear();
+                  day === todayDay &&
+                  month === todayMonth &&
+                  year === todayYear;
+                const futureDay = isFutureDay(day);
 
                 const status = summary.dailyRecords?.[day]?.attendanceStatus || summary.dailyStatusMap?.[day];
                 const note = summary.dailyRecords?.[day]?.note || summary.dailyNoteMap?.[day];
@@ -256,8 +277,11 @@ export const EmployeeMyAttendancePage: React.FC = () => {
                 return (
                   <div
                     key={`day-${day}`}
+                    title={futureDay ? 'Chưa đến ngày làm việc' : undefined}
                     className={`min-h-24 sm:min-h-28 p-2 flex flex-col justify-between transition-colors ${
-                      isToday
+                      futureDay
+                        ? 'bg-stone-50/80 opacity-60'
+                        : isToday
                         ? 'bg-amber-50/60 ring-2 ring-inset ring-amber-600/40'
                         : isSunday || isSaturday
                         ? 'bg-stone-50/30'

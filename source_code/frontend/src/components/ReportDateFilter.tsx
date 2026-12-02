@@ -30,6 +30,7 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
   showExport = true,
 }) => {
   const [activePreset, setActivePreset] = useState<PresetKey>('THIS_MONTH');
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
   const formatDate = (date: Date): string => {
     const y = date.getFullYear();
@@ -84,6 +85,7 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
     }
 
     if (s && e) {
+      setRangeError(null);
       onChange({ startDate: s, endDate: e });
     }
   };
@@ -160,9 +162,16 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
           <input
             type="date"
             value={startDate}
+            max={endDate || undefined}
             onChange={(e) => {
+              const nextStart = e.target.value;
               setActivePreset('CUSTOM');
-              onChange({ startDate: e.target.value, endDate });
+              if (nextStart && endDate && nextStart > endDate) {
+                setRangeError('Từ ngày không được lớn hơn Đến ngày.');
+                return;
+              }
+              setRangeError(null);
+              onChange({ startDate: nextStart, endDate });
             }}
             className="rounded-lg border border-stone-300 bg-stone-50/50 px-2.5 py-1 text-xs text-stone-900 font-medium tabular-nums focus:bg-white focus:outline-amber-600 focus:ring-1 focus:ring-amber-600"
           />
@@ -173,9 +182,16 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
           <input
             type="date"
             value={endDate}
+            min={startDate || undefined}
             onChange={(e) => {
+              const nextEnd = e.target.value;
               setActivePreset('CUSTOM');
-              onChange({ startDate, endDate: e.target.value });
+              if (startDate && nextEnd && nextEnd < startDate) {
+                setRangeError('Đến ngày không được nhỏ hơn Từ ngày.');
+                return;
+              }
+              setRangeError(null);
+              onChange({ startDate, endDate: nextEnd });
             }}
             className="rounded-lg border border-stone-300 bg-stone-50/50 px-2.5 py-1 text-xs text-stone-900 font-medium tabular-nums focus:bg-white focus:outline-amber-600 focus:ring-1 focus:ring-amber-600"
           />
@@ -185,6 +201,9 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
           (Dữ liệu tính theo múi giờ Việt Nam UTC+7, chỉ ghi nhận doanh thu từ đơn đã thanh toán)
         </span>
       </div>
+      {rangeError && (
+        <p className="text-xs font-medium text-rose-700">{rangeError}</p>
+      )}
     </div>
   );
 };

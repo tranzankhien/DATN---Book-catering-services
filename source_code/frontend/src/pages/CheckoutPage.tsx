@@ -152,7 +152,27 @@ export const CheckoutPage: React.FC = () => {
   const [availabilityLoading, setAvailabilityLoading] = useState<boolean>(false);
   const [savedMenuNotice, setSavedMenuNotice] = useState<string | null>(null);
 
+  const minLeadTimeHours = availability?.minLeadTimeHours ?? 24;
+
+  const minBookableDateStr = useMemo(() => {
+    const minDt = new Date(Date.now() + minLeadTimeHours * 60 * 60 * 1000);
+    const vnParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(minDt);
+    return vnParts;
+  }, [minLeadTimeHours]);
+
   const selectedTimeSlotIssue = useMemo(() => {
+    if (eventDate && eventTime) {
+      const chosenDt = new Date(`${eventDate}T${eventTime}:00+07:00`);
+      const minLeadDt = new Date(Date.now() + minLeadTimeHours * 60 * 60 * 1000);
+      if (!isNaN(chosenDt.getTime()) && chosenDt < minLeadDt) {
+        return `Thời gian tổ chức tiệc phải cách hiện tại tối thiểu ${minLeadTimeHours} giờ để nhà hàng chuẩn bị chu đáo.`;
+      }
+    }
     if (!availability) return null;
     if (availability.dailyLimitEnabled && availability.dateFull) {
       return `Ngày ${availability.date} đã nhận đủ ${availability.maxOrdersPerDay} đơn tiệc tối đa. Vui lòng chọn ngày khác.`;
@@ -177,7 +197,17 @@ export const CheckoutPage: React.FC = () => {
       }
     }
     return null;
-  }, [availability, eventTime]);
+  }, [availability, eventDate, eventTime, minLeadTimeHours]);
+
+  const guestCountIssue = useMemo(() => {
+    const numGuests = Number(guestCount);
+    const minGuests = tableCount * 4;
+    const maxGuests = tableCount * 15;
+    if (!numGuests || numGuests < minGuests || numGuests > maxGuests) {
+      return `Quy chuẩn cho ${tableCount} bàn là từ ${minGuests} đến ${maxGuests} khách (tiêu chuẩn 10 khách/bàn).`;
+    }
+    return null;
+  }, [guestCount, tableCount]);
 
   // Preview chỉ được coi là hợp lệ khi thành công, khớp chính xác số bàn hiện tại và không có lỗi
   const isPreviewSynchronized = Boolean(
@@ -191,7 +221,8 @@ export const CheckoutPage: React.FC = () => {
     !submitting &&
     isPreviewSynchronized &&
     preview?.canProceed &&
-    !selectedTimeSlotIssue
+    !selectedTimeSlotIssue &&
+    !guestCountIssue
   );
 
   const subtotalAmount = preview?.totalAmount || 0;
@@ -820,7 +851,7 @@ export const CheckoutPage: React.FC = () => {
                   <input
                     type="date"
                     required
-                    min={todayStr}
+                    min={minBookableDateStr || todayStr}
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
                     className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
@@ -940,14 +971,21 @@ export const CheckoutPage: React.FC = () => {
                   </label>
                   <input
                     type="number"
-                    min="1"
-                    max="5000"
+                    min={tableCount * 4}
+                    max={tableCount * 15}
                     required
                     placeholder="Ví dụ: 60"
                     value={guestCount}
                     onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
-                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs tabular-nums"
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none transition-colors shadow-xs tabular-nums ${
+                      guestCountIssue
+                        ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
+                        : 'border-stone-300 bg-stone-50/50 focus:border-amber-600 focus:ring-1 focus:ring-amber-600'
+                    }`}
                   />
+                  {guestCountIssue && (
+                    <p className="text-[11px] font-medium text-rose-700">{guestCountIssue}</p>
+                  )}
                 </div>
               </div>
 

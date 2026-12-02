@@ -103,6 +103,10 @@ export const RegisterPage: React.FC = () => {
       setErrorMsg('Vui lòng nhập địa chỉ email hợp lệ.');
       return;
     }
+    if (phone.trim() && !/^(0|\+84)[0-9]{8,10}$/.test(phone.trim())) {
+      setErrorMsg('Số điện thoại không đúng định dạng Việt Nam (VD: 0912345678 hoặc +84912345678).');
+      return;
+    }
     if (!password) {
       setErrorMsg('Vui lòng nhập mật khẩu.');
       return;

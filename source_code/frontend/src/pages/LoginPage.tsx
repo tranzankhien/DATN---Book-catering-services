@@ -20,7 +20,7 @@ import { extractErrorMessage } from '../services/apiClient';
 import { Logo } from '../components/ui/Logo';
 
 export const LoginPage: React.FC = () => {
-  const { loginCustomer } = useAuth();
+  const { user, isAuthenticated, loginCustomer, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -196,6 +196,31 @@ export const LoginPage: React.FC = () => {
                 </p>
               </div>
 
+              {isAuthenticated && user && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-2">
+                  <p className="font-semibold">
+                    {user.role === 'ROLE_USER'
+                      ? `Bạn đang đăng nhập với tài khoản khách hàng ${user.email}.`
+                      : `Bạn đang đăng nhập tài khoản nội bộ (${user.email}). Cổng này chỉ dành cho Khách hàng.`}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      to={user.role === 'ROLE_ADMIN' ? '/admin' : user.role === 'ROLE_EMPLOYEE' ? '/employee/orders' : '/dishes'}
+                      className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 font-semibold"
+                    >
+                      {user.role === 'ROLE_USER' ? 'Vào trang đặt tiệc' : 'Về cổng nội bộ'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => logout()}
+                      className="rounded-lg border border-amber-300 bg-white hover:bg-amber-100/60 text-amber-900 px-3 py-1.5 font-semibold cursor-pointer"
+                    >
+                      Đăng xuất
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {errorMsg && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">
                   <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
@@ -343,6 +368,31 @@ export const LoginPage: React.FC = () => {
                 </p>
               </div>
 
+              {isAuthenticated && user && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-2">
+                  <p className="font-semibold">
+                    {user.role === 'ROLE_USER'
+                      ? `Bạn đang đăng nhập với tài khoản khách hàng ${user.email}.`
+                      : `Bạn đang đăng nhập tài khoản nội bộ (${user.email}). Cổng này chỉ dành cho Khách hàng.`}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      to={user.role === 'ROLE_ADMIN' ? '/admin' : user.role === 'ROLE_EMPLOYEE' ? '/employee/orders' : '/dishes'}
+                      className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 font-semibold"
+                    >
+                      {user.role === 'ROLE_USER' ? 'Vào trang đặt tiệc' : 'Về cổng nội bộ'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => logout()}
+                      className="rounded-lg border border-amber-300 bg-white hover:bg-amber-100/60 text-amber-900 px-3 py-1.5 font-semibold cursor-pointer"
+                    >
+                      Đăng xuất
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {errorMsg && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">
                   <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
@@ -423,6 +473,31 @@ export const LoginPage: React.FC = () => {
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                   <Sparkles className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
                   <span>{forgotMsg}</span>
+                </div>
+              )}
+
+              {isAuthenticated && user && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-2">
+                  <p className="font-semibold">
+                    {user.role === 'ROLE_USER'
+                      ? `Bạn đang đăng nhập với tài khoản khách hàng ${user.email}.`
+                      : `Bạn đang đăng nhập tài khoản nội bộ (${user.email}). Cổng này chỉ dành cho Khách hàng.`}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      to={user.role === 'ROLE_ADMIN' ? '/admin' : user.role === 'ROLE_EMPLOYEE' ? '/employee/orders' : '/dishes'}
+                      className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 font-semibold"
+                    >
+                      {user.role === 'ROLE_USER' ? 'Vào trang đặt tiệc' : 'Về cổng nội bộ'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => logout()}
+                      className="rounded-lg border border-amber-300 bg-white hover:bg-amber-100/60 text-amber-900 px-3 py-1.5 font-semibold cursor-pointer"
+                    >
+                      Đăng xuất
+                    </button>
+                  </div>
                 </div>
               )}
 
