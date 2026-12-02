@@ -132,7 +132,7 @@ export const OrderDetailPage: React.FC = () => {
       tableCount: order.tableCount,
       menuId: order.menuId,
     };
-    sessionStorage.setItem('banquet_menu_builder_draft', JSON.stringify(draft));
+    sessionStorage.setItem('banquethub_builder_draft', JSON.stringify(draft));
     showToast('Đã khôi phục thực đơn vào Bàn Phối Món! Bạn có thể chỉnh sửa tiếp.', 'success');
     navigate('/menu-builder');
   };

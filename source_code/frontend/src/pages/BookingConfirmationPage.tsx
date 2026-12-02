@@ -213,9 +213,9 @@ export const BookingConfirmationPage: React.FC = () => {
       {/* Main 12-Column Responsive Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Column (6 Cols): Menu Dishes Snapshot, Event Logistics, Progress */}
-        <div className="lg:col-span-6 xl:col-span-6 space-y-6">
+        <div className="lg:col-span-6 xl:col-span-6 space-y-4">
           {/* 1. Contract Dishes Snapshot */}
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs space-y-3">
             <div className="border-b border-stone-100 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200/80 shrink-0">

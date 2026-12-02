@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Send,
   X,
@@ -48,9 +48,11 @@ const INITIAL_WELCOME_MESSAGE: MessageItem = {
 
 export const ChatbotWidget: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [pillDismissed, setPillDismissed] = useState(false);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -252,24 +254,45 @@ export const ChatbotWidget: React.FC = () => {
     });
   };
 
+  const shouldHideWidget = ['/checkout', '/orders/confirmation', '/payment', '/employee', '/admin'].some(
+    (prefix) => location.pathname.startsWith(prefix)
+  );
+  if (shouldHideWidget) {
+    return null;
+  }
+
   return (
     <>
       {/* Floating Action Button (FAB) */}
       <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
-        {!isOpen && (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="hidden sm:flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-full shadow-lg border border-amber-200/90 hover:border-amber-400 hover:shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-right-4 cursor-pointer group"
-          >
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span>
-            </span>
-            <span className="text-xs font-medium text-stone-700 group-hover:text-stone-900">
-              Tư vấn yến tiệc? <strong className="text-amber-800 font-semibold">Nhắn tin ngay</strong>
-            </span>
-          </button>
+        {!isOpen && !pillDismissed && (
+          <div className="hidden sm:flex items-center gap-1.5 bg-white/95 backdrop-blur-md pl-4 pr-2 py-2 rounded-full shadow-lg border border-amber-200/90 hover:border-amber-400 hover:shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-right-4">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="flex items-center gap-2.5 cursor-pointer group"
+            >
+              <span className="flex h-2.5 w-2.5 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span>
+              </span>
+              <span className="text-xs font-medium text-stone-700 group-hover:text-stone-900">
+                Tư vấn yến tiệc? <strong className="text-amber-800 font-semibold">Nhắn tin ngay</strong>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPillDismissed(true);
+              }}
+              aria-label="Ẩn gợi ý tư vấn"
+              title="Ẩn gợi ý"
+              className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         )}
 
         <button

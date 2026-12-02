@@ -270,6 +270,30 @@ export const AdminLayout: React.FC = () => {
                   </NavLink>
 
                   <NavLink
+                    to="/admin/inventory/exports"
+                    className={({ isActive }) =>
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                        isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
+                      } ${
+                        isActive
+                          ? 'bg-amber-700 text-white shadow-sm'
+                          : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                      }`
+                    }
+                    title={!isOpen ? 'Xuất kho theo đợt' : undefined}
+                  >
+                    <Boxes className="h-4 w-4 shrink-0 text-amber-300 group-hover:scale-110 transition-transform" />
+                    {isOpen && (
+                      <span className="whitespace-nowrap truncate">Xuất kho theo đợt</span>
+                    )}
+                    {!isOpen && (
+                      <div className="pointer-events-none absolute left-full ml-2.5 z-50 hidden rounded-lg bg-stone-900 border border-stone-700 px-2.5 py-1 text-xs font-semibold text-white shadow-xl whitespace-nowrap group-hover:block">
+                        Xuất kho theo đợt
+                      </div>
+                    )}
+                  </NavLink>
+
+                  <NavLink
                     to="/admin/inventory/movements"
                     className={({ isActive }) =>
                       `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${

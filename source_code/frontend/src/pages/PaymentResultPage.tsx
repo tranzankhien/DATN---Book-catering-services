@@ -141,7 +141,7 @@ export function PaymentResultPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-up-1 space-y-6">
+    <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6 animate-fade-up-1 space-y-4">
       {/* Top Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-stone-500 font-medium print:hidden">
         <Link to="/" className="hover:text-stone-900 transition-colors">

@@ -87,6 +87,25 @@ public class StockReceipt {
     @Column(name = "confirmed_by_name", length = 120)
     private String confirmedByName;
 
+    @Column(name = "cancel_reason_category", length = 40)
+    private String cancelReasonCategory;
+
+    @Column(name = "cancel_reason_detail", length = 1000)
+    private String cancelReasonDetail;
+
+    @Column(name = "cancel_evidence_image_url", length = 500)
+    private String cancelEvidenceImageUrl;
+
+    @Column(name = "cancelled_at")
+    private OffsetDateTime cancelledAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cancelled_by")
+    private User cancelledBy;
+
+    @Column(name = "cancelled_by_name", length = 120)
+    private String cancelledByName;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version = 0L;
@@ -296,5 +315,23 @@ public class StockReceipt {
     public void setItems(List<StockReceiptItem> items) {
         this.items = items;
     }
+
+    public String getCancelReasonCategory() { return cancelReasonCategory; }
+    public void setCancelReasonCategory(String cancelReasonCategory) { this.cancelReasonCategory = cancelReasonCategory; }
+
+    public String getCancelReasonDetail() { return cancelReasonDetail; }
+    public void setCancelReasonDetail(String cancelReasonDetail) { this.cancelReasonDetail = cancelReasonDetail; }
+
+    public String getCancelEvidenceImageUrl() { return cancelEvidenceImageUrl; }
+    public void setCancelEvidenceImageUrl(String cancelEvidenceImageUrl) { this.cancelEvidenceImageUrl = cancelEvidenceImageUrl; }
+
+    public OffsetDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(OffsetDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
+
+    public User getCancelledBy() { return cancelledBy; }
+    public void setCancelledBy(User cancelledBy) { this.cancelledBy = cancelledBy; }
+
+    public String getCancelledByName() { return cancelledByName; }
+    public void setCancelledByName(String cancelledByName) { this.cancelledByName = cancelledByName; }
 }
 

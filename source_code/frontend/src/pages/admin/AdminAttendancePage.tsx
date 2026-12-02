@@ -15,6 +15,8 @@ import {
   Building2,
   FileSpreadsheet,
   X,
+  Search,
+  Percent,
 } from 'lucide-react';
 import { employeeService } from '../../services/employeeService';
 import type {
@@ -53,6 +55,20 @@ export const AdminAttendancePage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [summaryData, setSummaryData] = useState<CompanyAttendanceSummaryDto | null>(null);
   const [periodInfo, setPeriodInfo] = useState<PayrollPeriodDto | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [bulkMarkingToday, setBulkMarkingToday] = useState<boolean>(false);
+
+  const filteredEmployees = useMemo(() => {
+    const list = summaryData?.employeeSummaries || [];
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (e) =>
+        e.employeeName.toLowerCase().includes(q) ||
+        e.employeeCode.toLowerCase().includes(q) ||
+        (e.position || '').toLowerCase().includes(q)
+    );
+  }, [summaryData, searchTerm]);
 
   const {
     currentPage,
@@ -61,11 +77,11 @@ export const AdminAttendancePage: React.FC = () => {
     setPageSize,
     paginatedItems: paginatedEmployees,
     totalItems,
-  } = usePagination(summaryData?.employeeSummaries || [], 10);
+  } = usePagination(filteredEmployees, 10);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [year, month, setCurrentPage]);
+  }, [year, month, searchTerm, setCurrentPage]);
 
   // Quick edit modal for a single cell
   const [selectedCell, setSelectedCell] = useState<{
@@ -91,6 +107,52 @@ export const AdminAttendancePage: React.FC = () => {
   const isPeriodLocked = useMemo(() => {
     return periodInfo?.status === 'FINALIZED' || periodInfo?.status === 'CLOSED';
   }, [periodInfo]);
+
+  const isViewingCurrentMonth = year === todayYear && month === todayMonth;
+
+  const elapsedDaysInSelectedMonth = useMemo(() => {
+    if (year > todayYear || (year === todayYear && month > todayMonth)) return 0;
+    if (isViewingCurrentMonth) return Math.max(1, todayDay);
+    return daysInMonth;
+  }, [year, month, todayYear, todayMonth, todayDay, isViewingCurrentMonth, daysInMonth]);
+
+  const companyAttendanceRate = useMemo(() => {
+    const totalEmp = summaryData?.totalEmployees ?? 0;
+    const totalUnits = summaryData?.totalCompanyWorkUnits ?? 0;
+    if (!totalEmp || !elapsedDaysInSelectedMonth) return 0;
+    const pct = (totalUnits / (totalEmp * elapsedDaysInSelectedMonth)) * 100;
+    return Math.min(100, Math.max(0, Math.round(pct * 10) / 10));
+  }, [summaryData, elapsedDaysInSelectedMonth]);
+
+  const handleBulkMarkToday = async () => {
+    if (!isViewingCurrentMonth || isPeriodLocked || !summaryData?.employeeSummaries?.length) return;
+    const missing = summaryData.employeeSummaries.filter((emp) => {
+      const st = emp.dailyRecords?.[todayDay]?.attendanceStatus || emp.dailyStatusMap?.[todayDay];
+      return !st;
+    });
+    if (missing.length === 0) {
+      showToast('Tất cả nhân sự đã được chấm công hôm nay.', 'info');
+      return;
+    }
+    const dateStr = `${todayYear}-${String(todayMonth).padStart(2, '0')}-${String(todayDay).padStart(2, '0')}`;
+    try {
+      setBulkMarkingToday(true);
+      await Promise.all(
+        missing.map((emp) =>
+          employeeService.recordAttendance(emp.employeeId, dateStr, {
+            attendanceStatus: 'PRESENT',
+            note: 'Chấm đủ công hàng loạt',
+          })
+        )
+      );
+      showToast(`Đã chấm đủ công hôm nay cho ${missing.length} nhân sự.`, 'success');
+      fetchData();
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể chấm công hàng loạt'), 'error');
+    } finally {
+      setBulkMarkingToday(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -288,44 +350,82 @@ export const AdminAttendancePage: React.FC = () => {
       )}
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl">
-            <Building2 className="h-6 w-6" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
+          <div className="h-11 w-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl shrink-0">
+            <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Nhân sự chấm công</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Nhân sự chấm công</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">
               {summaryData?.totalEmployees ?? 0} <span className="text-xs font-normal text-stone-500">người</span>
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl">
-            <Clock className="h-6 w-6" />
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
+          <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl shrink-0">
+            <Clock className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Tổng công thực tế toàn viện</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Tổng công thực tế</p>
             <p className="text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
               {summaryData?.totalCompanyWorkUnits ?? 0} <span className="text-xs font-normal text-stone-500">công</span>
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-xl">
-            <FileSpreadsheet className="h-6 w-6" />
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
+          <div className="h-11 w-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-xl shrink-0">
+            <Percent className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Quy ước ký hiệu</p>
-            <div className="flex items-center gap-2 mt-1 text-[11px] font-semibold">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">P = 1.0</span>
-              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">H = 0.5</span>
-              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">A = 0.0</span>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Tỷ lệ chuyên cần</p>
+            <p className="text-2xl font-extrabold text-sky-700 mt-0.5 tabular-nums">
+              {companyAttendanceRate}% <span className="text-xs font-normal text-stone-500">/ {elapsedDaysInSelectedMonth} ngày</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
+          <div className="h-11 w-11 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-xl shrink-0">
+            <FileSpreadsheet className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Quy ước ký hiệu</p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-semibold">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 whitespace-nowrap">P = 1.0</span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 whitespace-nowrap">H = 0.5</span>
+              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 whitespace-nowrap">A = 0.0</span>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Filter & Bulk Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-2xs">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Tìm theo tên, mã NV (vd: EMP-014) hoặc chức vụ..."
+            className="w-full pl-9 pr-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+          />
+        </div>
+
+        {isViewingCurrentMonth && !isPeriodLocked && (
+          <button
+            type="button"
+            onClick={handleBulkMarkToday}
+            disabled={bulkMarkingToday || loading}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+          >
+            {bulkMarkingToday ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
+            Chấm đủ công hôm nay ({todayDay}/{todayMonth})
+          </button>
+        )}
       </div>
 
       {/* Attendance Matrix Grid */}
@@ -360,7 +460,7 @@ export const AdminAttendancePage: React.FC = () => {
                     return (
                       <th
                         key={day}
-                        className={`py-2 px-1 text-center min-w-7.5 border-l border-stone-100 ${
+                        className={`py-2 px-0.5 text-center min-w-6.5 border-l border-stone-100 ${
                           isToday
                             ? 'bg-amber-100 text-amber-900 font-extrabold'
                             : futureDay
@@ -379,21 +479,25 @@ export const AdminAttendancePage: React.FC = () => {
                       </th>
                     );
                   })}
-                  <th className="py-3 px-3 text-right min-w-20 bg-amber-50/70 text-amber-900 border-l border-amber-200">
+                  <th className="py-3 px-3 text-right min-w-24 sticky right-0 z-10 bg-amber-50/95 text-amber-900 border-l border-amber-200 shadow-l-xs whitespace-nowrap">
                     Tổng công
                   </th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-stone-100">
-                {paginatedEmployees.map((emp) => (
+                {paginatedEmployees.map((emp) => {
+                  const empPct = elapsedDaysInSelectedMonth
+                    ? Math.min(100, Math.round((emp.totalWorkUnits / elapsedDaysInSelectedMonth) * 100))
+                    : 0;
+                  return (
                   <tr key={emp.employeeId} className="hover:bg-amber-50/20 transition-colors">
                     <td className="py-2.5 px-3 sticky left-0 bg-white z-10 shadow-r-xs">
-                      <div className="font-bold text-stone-900 truncate">{emp.employeeName}</div>
+                      <div className="font-bold text-stone-900 truncate max-w-40">{emp.employeeName}</div>
                       <div className="flex items-center gap-1.5 text-[10px] text-stone-500 mt-0.5">
-                        <span className="font-mono bg-stone-100 px-1 rounded">{emp.employeeCode}</span>
+                        <span className="font-mono bg-stone-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">{emp.employeeCode}</span>
                         <span>•</span>
-                        <span className="truncate">{emp.position}</span>
+                        <span className="truncate max-w-24">{emp.position}</span>
                       </div>
                     </td>
 
@@ -407,7 +511,7 @@ export const AdminAttendancePage: React.FC = () => {
                           key={day}
                           onClick={() => openCellEdit(emp, day)}
                           title={futureDay ? 'Chưa đến ngày làm việc' : undefined}
-                          className={`py-1.5 px-1 text-center border-l border-stone-100 transition-colors ${
+                          className={`py-1.5 px-0.5 text-center border-l border-stone-100 transition-colors ${
                             futureDay
                               ? 'bg-stone-100/70 text-stone-300 cursor-not-allowed'
                               : isToday
@@ -420,13 +524,17 @@ export const AdminAttendancePage: React.FC = () => {
                       );
                     })}
 
-                    <td className="py-2.5 px-3 text-right font-extrabold text-stone-900 bg-amber-50/40 border-l border-amber-100">
-                      <span className="inline-block px-2 py-0.5 rounded-lg bg-amber-100/80 text-amber-900">
+                    <td className="py-2.5 px-3 text-right font-extrabold text-stone-900 sticky right-0 z-10 bg-amber-50/95 border-l border-amber-200 shadow-l-xs whitespace-nowrap">
+                      <span className="inline-block px-2 py-0.5 rounded-lg bg-amber-100/90 text-amber-900 tabular-nums">
                         {emp.totalWorkUnits}
+                      </span>
+                      <span className="ml-1.5 text-[10px] font-semibold text-stone-500 tabular-nums">
+                        ({empPct}%)
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -5,6 +5,8 @@ import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.orders.entity.Order;
 import com.banquethub.modules.users.entity.User;
 import com.banquethub.modules.vouchers.dto.CreateVoucherRequest;
+import com.banquethub.modules.vouchers.dto.CustomerVoucherDto;
+import com.banquethub.modules.vouchers.dto.CustomerVoucherUsageDto;
 import com.banquethub.modules.vouchers.dto.UpdateVoucherRequest;
 import com.banquethub.modules.vouchers.dto.VoucherDto;
 import com.banquethub.modules.vouchers.dto.VoucherValidationResponse;
@@ -84,34 +86,123 @@ public class VoucherService {
             }
         }
 
+        BigDecimal discount = computeDiscount(voucher, orderAmount);
+        BigDecimal finalAmount = orderAmount.subtract(discount).setScale(0, RoundingMode.FLOOR);
+        return VoucherValidationResponse.success(voucher.getCode(), voucher.getName(), discount, finalAmount);
+    }
+
+    private BigDecimal computeDiscount(Voucher voucher, BigDecimal orderAmount) {
+        if (orderAmount == null || orderAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
         BigDecimal discount = BigDecimal.ZERO;
         if (voucher.getDiscountType() == DiscountType.FIXED) {
             discount = voucher.getDiscountValue();
         } else if (voucher.getDiscountType() == DiscountType.PERCENTAGE) {
-            // Làm tròn chiết khấu theo % về số nguyên VND (scale = 0)
             discount = orderAmount.multiply(voucher.getDiscountValue())
                     .divide(BigDecimal.valueOf(100), 0, RoundingMode.FLOOR);
             if (voucher.getMaxDiscountAmount() != null && discount.compareTo(voucher.getMaxDiscountAmount()) > 0) {
                 discount = voucher.getMaxDiscountAmount();
             }
         }
-
-        // Đảm bảo chiết khấu luôn là số nguyên VND
         discount = discount.setScale(0, RoundingMode.FLOOR);
-
-        // Quy tắc SePay: Tổng thanh toán phải là số nguyên VND dương (> 0).
-        // Nhà hàng yêu cầu số tiền thanh toán tối thiểu qua cổng SePay là 1,000 VND.
         BigDecimal minPayable = BigDecimal.valueOf(1000);
         BigDecimal maxAllowedDiscount = orderAmount.compareTo(minPayable) > 0
                 ? orderAmount.subtract(minPayable).setScale(0, RoundingMode.FLOOR)
                 : BigDecimal.ZERO;
-
         if (discount.compareTo(maxAllowedDiscount) > 0) {
             discount = maxAllowedDiscount;
         }
+        return discount;
+    }
 
-        BigDecimal finalAmount = orderAmount.subtract(discount).setScale(0, RoundingMode.FLOOR);
-        return VoucherValidationResponse.success(voucher.getCode(), voucher.getName(), discount, finalAmount);
+    @Transactional(readOnly = true)
+    public List<CustomerVoucherDto> getAvailableVouchersForCustomer(Long userId, BigDecimal orderAmount) {
+        OffsetDateTime now = OffsetDateTime.now();
+        List<Voucher> activeVouchers = voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+                .stream()
+                .filter(v -> Boolean.TRUE.equals(v.getIsActive()))
+                .filter(v -> v.getStartDate() == null || !now.isBefore(v.getStartDate()))
+                .filter(v -> v.getEndDate() == null || !now.isAfter(v.getEndDate()))
+                .toList();
+
+        List<CustomerVoucherDto> result = new java.util.ArrayList<>();
+        for (Voucher v : activeVouchers) {
+            CustomerVoucherDto dto = new CustomerVoucherDto();
+            dto.setId(v.getId());
+            dto.setCode(v.getCode());
+            dto.setName(v.getName());
+            dto.setDescription(v.getDescription());
+            dto.setDiscountType(v.getDiscountType());
+            dto.setDiscountValue(v.getDiscountValue());
+            dto.setMaxDiscountAmount(v.getMaxDiscountAmount());
+            dto.setMinOrderAmount(v.getMinOrderAmount());
+            dto.setStartDate(v.getStartDate());
+            dto.setEndDate(v.getEndDate());
+            dto.setUsageLimit(v.getUsageLimit());
+            dto.setUsedCount(v.getUsedCount());
+            dto.setLimitPerUser(v.getLimitPerUser());
+
+            Integer remainingGlobal = v.getUsageLimit() != null
+                    ? Math.max(0, v.getUsageLimit() - (v.getUsedCount() != null ? v.getUsedCount() : 0))
+                    : null;
+            dto.setRemainingGlobalQuota(remainingGlobal);
+
+            long usedByUser = (userId != null)
+                    ? voucherUsageRepository.countByVoucherIdAndUserId(v.getId(), userId)
+                    : 0L;
+            dto.setUsedByCurrentUser(usedByUser);
+
+            Integer remainingUser = (v.getLimitPerUser() != null && v.getLimitPerUser() > 0)
+                    ? Math.max(0, v.getLimitPerUser() - (int) usedByUser)
+                    : null;
+            dto.setRemainingForCurrentUser(remainingUser);
+
+            String reason = null;
+            if (remainingGlobal != null && remainingGlobal <= 0) {
+                reason = "Đã hết lượt sử dụng trên toàn hệ thống";
+            } else if (remainingUser != null && remainingUser <= 0) {
+                reason = "Bạn đã dùng hết lượt ưu đãi của mã này";
+            } else if (orderAmount != null && v.getMinOrderAmount() != null && orderAmount.compareTo(v.getMinOrderAmount()) < 0) {
+                reason = String.format("Áp dụng cho đơn từ %s ₫", currencyFormatter.format(v.getMinOrderAmount()));
+            }
+
+            boolean usable = reason == null;
+            dto.setUsable(usable);
+            dto.setIneligibleReason(reason);
+            if (usable && orderAmount != null && orderAmount.compareTo(BigDecimal.ZERO) > 0) {
+                dto.setEstimatedDiscount(computeDiscount(v, orderAmount));
+            } else {
+                dto.setEstimatedDiscount(BigDecimal.ZERO);
+            }
+            result.add(dto);
+        }
+
+        result.sort((a, b) -> {
+            int cmpUsable = Boolean.compare(b.isUsable(), a.isUsable());
+            if (cmpUsable != 0) return cmpUsable;
+            return b.getEstimatedDiscount().compareTo(a.getEstimatedDiscount());
+        });
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomerVoucherUsageDto> getCustomerVoucherUsages(Long userId) {
+        return voucherUsageRepository.findByUserIdOrderByUsedAtDesc(userId).stream()
+                .map(u -> {
+                    CustomerVoucherUsageDto dto = new CustomerVoucherUsageDto();
+                    dto.setId(u.getId());
+                    dto.setVoucherCode(u.getVoucher().getCode());
+                    dto.setVoucherName(u.getVoucher().getName());
+                    dto.setOrderId(u.getOrder().getId());
+                    dto.setOrderCode(u.getOrder().getOrderCode());
+                    dto.setOrderStatus(u.getOrder().getOrderStatus().name());
+                    dto.setOrderTotalAmount(u.getOrder().getTotalAmount());
+                    dto.setDiscountAmount(u.getDiscountAmount());
+                    dto.setUsedAt(u.getUsedAt());
+                    return dto;
+                })
+                .toList();
     }
 
     @Transactional

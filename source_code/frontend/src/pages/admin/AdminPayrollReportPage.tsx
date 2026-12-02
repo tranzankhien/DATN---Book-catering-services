@@ -135,7 +135,7 @@ export const AdminPayrollReportPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Nợ lương còn tồn đọng</span>
           <div className="mt-2 text-2xl font-bold text-rose-700 tabular-nums">
-            {formatVnd(overview?.outstandingPayrollDebt)}
+            {formatVnd(overview?.totalUnpaidSalary)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Lương đã chốt nhưng chưa giải ngân

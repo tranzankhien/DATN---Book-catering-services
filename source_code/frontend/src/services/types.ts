@@ -169,10 +169,11 @@ export interface SupplierUpsertPayload {
   active?: boolean;
 }
 
-export type StockReceiptStatus = 'DRAFT' | 'CONFIRMED';
+export type StockReceiptStatus = 'DRAFT' | 'CONFIRMED' | 'CANCELLED';
+export type StockReceiptCancelReasonCategory = 'DAMAGED' | 'DEFECTIVE' | 'WRONG_ITEM' | 'OTHER';
 export type PaymentStatus = 'UNPAID' | 'PAYMENT_REVIEW' | 'PARTIALLY_PAID' | 'PAID' | 'REFUNDED';
 export type MovementType = 'IMPORT' | 'EXPORT' | 'ADJUSTMENT';
-export type ReferenceType = 'STOCK_RECEIPT' | 'STOCK_ADJUSTMENT' | 'ORDER' | 'MANUAL';
+export type ReferenceType = 'STOCK_RECEIPT' | 'STOCK_RECEIPT_CANCEL' | 'STOCK_ADJUSTMENT' | 'STOCK_EXPORT_REQUEST' | 'ORDER' | 'MANUAL';
 
 export interface StockReceiptItemDto {
   id: number;
@@ -207,6 +208,11 @@ export interface StockReceiptDto {
   confirmedByName?: string | null;
   confirmedAt?: string | null;
   lastPaidAt?: string | null;
+  cancelReasonCategory?: StockReceiptCancelReasonCategory | null;
+  cancelReasonDetail?: string | null;
+  cancelEvidenceImageUrl?: string | null;
+  cancelledByEmail?: string | null;
+  cancelledAt?: string | null;
   items?: StockReceiptItemDto[];
   createdAt: string;
   updatedAt: string;
@@ -900,9 +906,11 @@ export interface OrderStatusStatDto {
 
 export interface CostBreakdownDto {
   category: string;
-  label: string;
+  name: string;
+  label?: string;
   amount: number;
   percentage: number;
+  color?: string;
 }
 
 export interface DashboardAlertDto {
@@ -914,25 +922,26 @@ export interface DashboardAlertDto {
 }
 
 export interface DashboardOverviewResponse {
-  totalOrders: number;
-  ordersGrowthPct?: number | null;
+  paidOrdersCount: number;
+  preparingOrdersCount?: number;
+  completedOrdersCount?: number;
+  orderGrowthPercent?: number | null;
   paidRevenue: number;
-  revenueGrowthPct?: number | null;
+  revenueGrowthPercent?: number | null;
   materialCost: number;
   grossProfit: number;
-  grossMargin: number;
+  grossProfitMargin: number;
   internalPayrollCost: number;
-  operatingExpenses: number;
-  estimatedNetProfit: number;
-  netMargin: number;
+  otherOperatingExpenses: number;
+  estimatedProfit: number;
+  estimatedProfitMargin: number;
   averageOrderValue: number;
-  confirmedPurchasesAmount: number;
+  confirmedPurchasesAmount?: number;
   estimatedInventoryValuation: number;
-  lowStockCount: number;
+  lowStockIngredientsCount: number;
+  activeEmployeesCount?: number;
   outstandingSupplierDebt: number;
   unpaidPayrollDebt: number;
-  startDate: string;
-  endDate: string;
 }
 
 export interface TopDishReportDto {
@@ -953,18 +962,19 @@ export interface PaidOrderReportDto {
   paidAt: string;
   tableCount: number;
   totalAmount: number;
-  materialCost: number;
+  cogs: number;
   grossProfit: number;
   grossMargin: number;
 }
 
 export interface RevenueSummaryResponse {
-  paidRevenue: number;
+  totalRevenue: number;
   paidOrdersCount: number;
   averageOrderValue: number;
+  totalTablesServed?: number;
   previousPeriodRevenue: number;
   revenueGrowthPct?: number | null;
-  dailyTrends: TimeSeriesPoint[];
+  dailyTrends?: TimeSeriesPoint[];
 }
 
 export interface InventoryReportResponse {
@@ -1001,19 +1011,21 @@ export interface PayrollReportResponse {
   finalizedPeriodsCount: number;
   totalFinalizedNetSalary: number;
   totalPaidSalary: number;
-  outstandingPayrollDebt: number;
+  totalUnpaidSalary: number;
   totalAllowances: number;
   totalDeductions: number;
 }
 
 export interface MonthlyProfitBreakdownDto {
-  monthKey: string;
+  monthYear: string;
+  year: number;
+  month: number;
   revenue: number;
-  cogs: number;
+  materialCost: number;
   grossProfit: number;
-  payroll: number;
-  expenses: number;
-  netProfit: number;
+  payrollCost: number;
+  operatingExpense: number;
+  estimatedProfit: number;
 }
 
 export interface ProfitReportResponse {
@@ -1023,22 +1035,26 @@ export interface ProfitReportResponse {
   grossMargin: number;
   internalPayrollCost: number;
   operatingExpenses: number;
-  estimatedNetProfit: number;
-  netMargin: number;
-  monthlyBreakdowns: MonthlyProfitBreakdownDto[];
+  totalExpenses?: number;
+  estimatedProfit: number;
+  estimatedProfitMargin: number;
+  monthlyBreakdown: MonthlyProfitBreakdownDto[];
 }
 
 export interface CashFlowReportResponse {
-  inflows: number;
-  outflows: number;
-  netCashFlow: number;
-  supplierPayments: number;
-  salaryPayments: number;
+  simulatedInflow: number;
+  paidToSuppliers: number;
+  paidSalaries: number;
   paidOperatingExpenses: number;
-  unpaidSupplierDebt: number;
-  unpaidSalaryDebt: number;
+  recordedOutflow: number;
+  netCashFlow: number;
+  outstandingSupplierDebt: number;
+  unpaidSalaries: number;
   unpaidOperatingExpenses: number;
-  dailyPoints: TimeSeriesPoint[];
+  totalUnpaidObligations?: number;
+  simulation?: boolean;
+  simulationNotice?: string;
+  dailyCashFlow: TimeSeriesPoint[];
 }
 
 export type DiscountType = 'FIXED' | 'PERCENTAGE';
@@ -1060,6 +1076,40 @@ export interface VoucherDto {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CustomerVoucherDto {
+  id: number;
+  code: string;
+  name: string;
+  description?: string | null;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscountAmount?: number | null;
+  minOrderAmount: number;
+  startDate?: string | null;
+  endDate?: string | null;
+  usageLimit?: number | null;
+  usedCount: number;
+  limitPerUser: number;
+  usedByCurrentUser: number;
+  remainingForCurrentUser?: number | null;
+  remainingGlobalQuota?: number | null;
+  usable: boolean;
+  estimatedDiscount: number;
+  ineligibleReason?: string | null;
+}
+
+export interface CustomerVoucherUsageDto {
+  id: number;
+  voucherCode: string;
+  voucherName: string;
+  orderId: number;
+  orderCode: string;
+  orderStatus: string;
+  orderTotalAmount: number;
+  discountAmount: number;
+  usedAt: string;
 }
 
 export interface CreateVoucherRequest {

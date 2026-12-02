@@ -4,9 +4,23 @@ import {
   CreateVoucherRequest,
   UpdateVoucherRequest,
   VoucherValidationResponse,
+  CustomerVoucherDto,
+  CustomerVoucherUsageDto,
 } from './types';
 
 export const voucherService = {
+  async getAvailableVouchers(orderAmount?: number): Promise<CustomerVoucherDto[]> {
+    const res = await apiClient.get<{ data: CustomerVoucherDto[] }>('/vouchers/available', {
+      params: orderAmount !== undefined ? { orderAmount } : undefined,
+    });
+    return res.data.data;
+  },
+
+  async getMyVoucherUsages(): Promise<CustomerVoucherUsageDto[]> {
+    const res = await apiClient.get<{ data: CustomerVoucherUsageDto[] }>('/vouchers/my-usages');
+    return res.data.data;
+  },
+
   async applyVoucher(code: string, orderAmount: number): Promise<VoucherValidationResponse> {
     const res = await apiClient.post<{ data: VoucherValidationResponse }>('/vouchers/apply', {
       code,

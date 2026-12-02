@@ -180,7 +180,7 @@ export const MenusPage: React.FC = () => {
               className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs hover:border-amber-400 hover:shadow-lg transition-all duration-300"
             >
               {/* Image banner with robust fallback */}
-              <div className="relative h-52 bg-stone-900 overflow-hidden select-none">
+              <div className="relative h-40 bg-stone-900 overflow-hidden select-none">
                 <img
                   src={menu.imageUrl || DEFAULT_MENU_IMAGE}
                   alt=""

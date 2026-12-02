@@ -138,7 +138,7 @@ export const AdminCashFlowReportPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-3 text-3xl font-bold text-emerald-700 tabular-nums">
-            {formatVnd(cashFlow?.inflows)}
+            {formatVnd(cashFlow?.simulatedInflow)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Từ giao dịch thanh toán SUCCESS của khách
@@ -154,7 +154,7 @@ export const AdminCashFlowReportPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-3 text-3xl font-bold text-rose-700 tabular-nums">
-            {formatVnd(cashFlow?.outflows)}
+            {formatVnd(cashFlow?.recordedOutflow)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Thực tế trả NCC + Lương + Vận hành
@@ -196,8 +196,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
                   <p className="text-[11px] text-stone-500">Thanh toán các phiếu nhập kho</p>
                 </div>
               </div>
-              <span className="text-sm font-bold text-stone-900 tabular-nums">
-                {formatVnd(cashFlow?.supplierPayments)}
+              <span className="text-sm font-bold text-stone-900 tabular-nums whitespace-nowrap">
+                {formatVnd(cashFlow?.paidToSuppliers)}
               </span>
             </div>
 
@@ -209,8 +209,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
                   <p className="text-[11px] text-stone-500">Giải ngân lương tiền mặt / chuyển khoản</p>
                 </div>
               </div>
-              <span className="text-sm font-bold text-stone-900 tabular-nums">
-                {formatVnd(cashFlow?.salaryPayments)}
+              <span className="text-sm font-bold text-stone-900 tabular-nums whitespace-nowrap">
+                {formatVnd(cashFlow?.paidSalaries)}
               </span>
             </div>
 
@@ -238,8 +238,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
                 <p className="text-xs font-bold text-stone-900">Công nợ Nhà cung cấp</p>
                 <p className="text-[11px] text-stone-500">Phiếu nhập kho chưa thanh toán</p>
               </div>
-              <span className="text-sm font-bold text-rose-700 tabular-nums">
-                {formatVnd(cashFlow?.unpaidSupplierDebt)}
+              <span className="text-sm font-bold text-rose-700 tabular-nums whitespace-nowrap">
+                {formatVnd(cashFlow?.outstandingSupplierDebt)}
               </span>
             </div>
 
@@ -248,8 +248,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
                 <p className="text-xs font-bold text-stone-900">Nợ lương nhân viên</p>
                 <p className="text-[11px] text-stone-500">Kỳ lương đã chốt nhưng chưa giải ngân</p>
               </div>
-              <span className="text-sm font-bold text-amber-700 tabular-nums">
-                {formatVnd(cashFlow?.unpaidSalaryDebt)}
+              <span className="text-sm font-bold text-amber-700 tabular-nums whitespace-nowrap">
+                {formatVnd(cashFlow?.unpaidSalaries)}
               </span>
             </div>
 
@@ -274,9 +274,9 @@ export const AdminCashFlowReportPage: React.FC = () => {
         </div>
 
         <div className="h-72 w-full">
-          {cashFlow?.dailyPoints && cashFlow.dailyPoints.length > 0 ? (
+          {cashFlow?.dailyCashFlow && cashFlow.dailyCashFlow.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cashFlow.dailyPoints} margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
+              <BarChart data={cashFlow.dailyCashFlow} margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f4" />
                 <XAxis
                   dataKey="date"

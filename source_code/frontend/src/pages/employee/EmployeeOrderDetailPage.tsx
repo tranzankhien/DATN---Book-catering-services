@@ -112,28 +112,28 @@ export const EmployeeOrderDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-          <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div className="rounded-xl bg-stone-50 p-3 border border-stone-100">
             <span className="block text-[11px] text-stone-400 font-medium">Thời gian diễn ra tiệc:</span>
             <span className="font-bold text-stone-900 text-sm mt-0.5 block tabular-nums">
               {formatDateTimeVn(order.eventDateTime)}
             </span>
           </div>
 
-          <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
+          <div className="rounded-xl bg-stone-50 p-3 border border-stone-100">
             <span className="block text-[11px] text-stone-400 font-medium">Khách hàng liên hệ:</span>
             <span className="font-bold text-stone-900 text-sm mt-0.5 block">{order.customerName}</span>
             <span className="text-stone-500 tabular-nums">{order.customerPhone}</span>
           </div>
 
-          <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
+          <div className="rounded-xl bg-stone-50 p-3 border border-stone-100">
             <span className="block text-[11px] text-stone-400 font-medium">Địa điểm tổ chức:</span>
             <span className="font-bold text-stone-900 text-sm mt-0.5 block">
               {order.eventLocation || 'Chưa cung cấp'}
             </span>
           </div>
 
-          <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
+          <div className="rounded-xl bg-stone-50 p-3 border border-stone-100">
             <span className="block text-[11px] text-stone-400 font-medium">Thực đơn áp dụng:</span>
             <span className="font-bold text-stone-900 text-sm mt-0.5 truncate block">
               {order.menuNameSnapshot || 'Thực đơn tự chọn'}
@@ -149,9 +149,9 @@ export const EmployeeOrderDetailPage: React.FC = () => {
       </div>
 
       {/* Two Columns: Dishes Preparation List (Left) & Ingredients to Issue (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Dishes preparation list (7 Cols) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-stone-100 pb-3">
             <h2 className="font-bold text-base text-stone-900 tracking-tight">
               Danh sách món ăn cần nấu ({order.items.length} món)
@@ -192,7 +192,7 @@ export const EmployeeOrderDetailPage: React.FC = () => {
         </div>
 
         {/* Ingredients to issue (5 Cols) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-stone-100 pb-3">
             <div className="flex items-center gap-2">
               <Package className="h-4 w-4 text-emerald-600" />
@@ -200,17 +200,25 @@ export const EmployeeOrderDetailPage: React.FC = () => {
                 Nguyên liệu xuất kho
               </h3>
             </div>
-            {order.reservation && (
-              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                order.reservation.status === 'ACTIVE'
-                  ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                  : order.reservation.status === 'RELEASED'
-                  ? 'bg-stone-100 text-stone-600'
-                  : 'bg-emerald-100 text-emerald-800'
-              }`}>
-                {order.reservation.status === 'ACTIVE' ? 'Đang giữ kho' : order.reservation.status === 'RELEASED' ? 'Đã giải phóng' : 'Đã xuất kho'}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {order.reservation && (
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  order.reservation.status === 'ACTIVE'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                    : order.reservation.status === 'RELEASED'
+                    ? 'bg-stone-100 text-stone-600'
+                    : 'bg-emerald-100 text-emerald-800'
+                }`}>
+                  {order.reservation.status === 'ACTIVE' ? 'Đang giữ kho' : order.reservation.status === 'RELEASED' ? 'Đã giải phóng' : 'Đã xuất kho'}
+                </span>
+              )}
+              <Link
+                to={`/employee/stock-exports?orderId=${order.id}&orderCode=${encodeURIComponent(order.orderCode)}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+              >
+                Tạo phiếu yêu cầu xuất kho
+              </Link>
+            </div>
           </div>
 
           {order.reservation && (

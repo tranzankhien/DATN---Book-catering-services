@@ -41,7 +41,7 @@ public class RevenueReportService {
                      "FROM orders " +
                      "WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?";
 
-        return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
+        RevenueSummaryResponse resp = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
             BigDecimal totalRev = rs.getBigDecimal("total_rev");
             long orderCount = rs.getLong("order_cnt");
             long tableCount = rs.getLong("table_cnt");
@@ -50,6 +50,32 @@ public class RevenueReportService {
                     : BigDecimal.ZERO;
             return new RevenueSummaryResponse(totalRev, orderCount, aov, tableCount);
         }, Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
+
+        if (resp != null) {
+            long days = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
+            LocalDate prevStartDate = startDate.minusDays(days);
+            LocalDate prevEndDate = startDate.minusDays(1);
+            OffsetDateTime prevStart = prevStartDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
+            OffsetDateTime prevEnd = prevEndDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
+            BigDecimal prevRev = jdbcTemplate.queryForObject(
+                    "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?",
+                    BigDecimal.class,
+                    Timestamp.from(prevStart.toInstant()),
+                    Timestamp.from(prevEnd.toInstant())
+            );
+            if (prevRev == null) prevRev = BigDecimal.ZERO;
+            resp.setPreviousPeriodRevenue(prevRev);
+            if (prevRev.compareTo(BigDecimal.ZERO) > 0) {
+                double growth = resp.getTotalRevenue().subtract(prevRev)
+                        .multiply(BigDecimal.valueOf(100))
+                        .divide(prevRev, 1, RoundingMode.HALF_UP)
+                        .doubleValue();
+                resp.setRevenueGrowthPct(growth);
+            } else {
+                resp.setRevenueGrowthPct(null);
+            }
+        }
+        return resp;
     }
 
     public List<TimeSeriesPoint> getRevenueTrend(LocalDate startDate, LocalDate endDate) {

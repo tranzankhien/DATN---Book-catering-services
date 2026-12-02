@@ -119,6 +119,29 @@ export const inventoryService = {
     return res.data.data;
   },
 
+  async uploadEvidenceImage(file: File): Promise<{ url: string; fileName: string; size: number }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await apiClient.post<ApiResponse<{ url: string; fileName: string; size: number }>>(
+      '/uploads/images',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    return res.data.data;
+  },
+
+  async cancelStockReceipt(
+    id: number,
+    payload: {
+      reasonCategory: 'DAMAGED' | 'DEFECTIVE' | 'WRONG_ITEM' | 'OTHER';
+      reasonDetail: string;
+      evidenceImageUrl: string;
+    }
+  ): Promise<StockReceiptDto> {
+    const res = await apiClient.post<ApiResponse<StockReceiptDto>>(`/admin/stock-receipts/${id}/cancel`, payload);
+    return res.data.data;
+  },
+
   async recordPayment(id: number, payload: StockReceiptPaymentPayload): Promise<StockReceiptDto> {
     const res = await apiClient.post<ApiResponse<StockReceiptDto>>(`/admin/stock-receipts/${id}/payments`, payload);
     return res.data.data;

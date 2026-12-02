@@ -267,15 +267,15 @@ export const AdminStockMovementsPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-stone-50/80 border-b border-stone-200 text-stone-600 font-semibold text-xs">
-                <th className="py-3 px-4 w-36 whitespace-nowrap">Thời gian</th>
-                <th className="py-3 px-4 min-w-[260px]">Nguyên liệu</th>
-                <th className="py-3 px-4 text-center w-32 whitespace-nowrap">Loại biến động</th>
-                <th className="py-3 px-4 text-right w-36 whitespace-nowrap">Lượng thay đổi</th>
-                <th className="py-3 px-4 text-right w-40 whitespace-nowrap">Tồn trước → sau</th>
-                <th className="py-3 px-4 text-right w-36 whitespace-nowrap">Giá vốn sau</th>
-                <th className="py-3 px-4 w-36 whitespace-nowrap">Chứng từ tham chiếu</th>
-                <th className="py-3 px-4 w-32 whitespace-nowrap">Người thực hiện</th>
-                <th className="py-3 px-4 min-w-[200px]">Ghi chú</th>
+                <th className="py-3 px-3 whitespace-nowrap">Thời gian</th>
+                <th className="py-3 px-3 min-w-[180px]">Nguyên liệu</th>
+                <th className="py-3 px-3 text-center whitespace-nowrap">Loại biến động</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Lượng thay đổi</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Tồn trước → sau</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Giá vốn sau</th>
+                <th className="py-3 px-3 whitespace-nowrap">Chứng từ</th>
+                <th className="py-3 px-3 whitespace-nowrap">Người thực hiện</th>
+                <th className="py-3 px-3 min-w-[150px]">Ghi chú</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">

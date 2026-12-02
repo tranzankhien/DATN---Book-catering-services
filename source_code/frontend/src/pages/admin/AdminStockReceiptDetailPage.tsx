@@ -16,9 +16,16 @@ import {
   X,
   AlertCircle,
   ShieldCheck,
+  Ban,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { inventoryService } from '../../services/inventoryService';
-import type { StockReceiptDto, StockReceiptPaymentPayload } from '../../services/types';
+import type {
+  StockReceiptDto,
+  StockReceiptPaymentPayload,
+  StockReceiptCancelReasonCategory,
+} from '../../services/types';
 import { useToast } from '../../hooks/useToast';
 
 export const AdminStockReceiptDetailPage: React.FC = () => {
@@ -36,6 +43,59 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
   const [paymentAmount, setPaymentAmount] = useState<string>('');
   const [paymentNote, setPaymentNote] = useState<string>('');
   const [submittingPayment, setSubmittingPayment] = useState<boolean>(false);
+
+  // Cancel Confirmed Receipt Modal
+  const [showCancelModal, setShowCancelModal] = useState<boolean>(false);
+  const [cancelCategory, setCancelCategory] = useState<StockReceiptCancelReasonCategory>('DAMAGED');
+  const [cancelDetail, setCancelDetail] = useState<string>('');
+  const [cancelEvidenceUrl, setCancelEvidenceUrl] = useState<string>('');
+  const [uploadingEvidence, setUploadingEvidence] = useState<boolean>(false);
+  const [submittingCancel, setSubmittingCancel] = useState<boolean>(false);
+
+  const handleEvidenceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingEvidence(true);
+      const res = await inventoryService.uploadEvidenceImage(file);
+      setCancelEvidenceUrl(res.url);
+      showToast('Đã tải lên ảnh minh chứng thành công!', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.message || 'Không thể tải ảnh minh chứng', 'error');
+    } finally {
+      setUploadingEvidence(false);
+    }
+  };
+
+  const handleConfirmCancelReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!receipt) return;
+    if (!cancelDetail.trim()) {
+      showToast('Vui lòng nhập mô tả chi tiết lý do hủy phiếu.', 'error');
+      return;
+    }
+    if (!cancelEvidenceUrl) {
+      showToast('Vui lòng tải lên hình ảnh minh chứng trước khi hủy phiếu.', 'error');
+      return;
+    }
+    try {
+      setSubmittingCancel(true);
+      const updated = await inventoryService.cancelStockReceipt(receipt.id, {
+        reasonCategory: cancelCategory,
+        reasonDetail: cancelDetail.trim(),
+        evidenceImageUrl: cancelEvidenceUrl,
+      });
+      setReceipt(updated);
+      setShowCancelModal(false);
+      setCancelDetail('');
+      setCancelEvidenceUrl('');
+      showToast('Đã hủy phiếu nhập kho và hoàn tồn kho nguyên liệu!', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.message || 'Không thể hủy phiếu nhập kho', 'error');
+    } finally {
+      setSubmittingCancel(false);
+    }
+  };
 
   const loadReceipt = async () => {
     if (!id) return;
@@ -164,6 +224,7 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
   }
 
   const isConfirmed = receipt.status === 'CONFIRMED';
+  const isCancelled = receipt.status === 'CANCELLED';
 
   return (
     <div className="w-full max-w-[1600px] mx-auto space-y-6">
@@ -184,6 +245,8 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                   isConfirmed
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : isCancelled
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
                 }`}
               >
@@ -191,6 +254,11 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
                   <>
                     <CheckCircle2 className="h-3 w-3" />
                     Đã nhập kho
+                  </>
+                ) : isCancelled ? (
+                  <>
+                    <Ban className="h-3 w-3" />
+                    Đã hủy phiếu
                   </>
                 ) : (
                   <>
@@ -220,7 +288,7 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
             <span>{downloadingPdf ? 'Đang tạo PDF...' : 'Xuất phiếu nhập PDF'}</span>
           </button>
 
-          {!isConfirmed && (
+          {receipt.status === 'DRAFT' && (
             <>
               <button
                 type="button"
@@ -256,8 +324,57 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
               <span>Ghi nhận thanh toán</span>
             </button>
           )}
+
+          {isConfirmed && (
+            <button
+              type="button"
+              onClick={() => setShowCancelModal(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors shadow-xs cursor-pointer"
+            >
+              <Ban className="h-4 w-4" />
+              <span>Hủy phiếu đã nhập</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {isCancelled && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 text-xs">
+            <div className="flex items-center gap-2 font-bold text-rose-900 text-sm">
+              <Ban className="h-4 w-4 text-rose-600" />
+              <span>Phiếu nhập kho đã bị hủy ({receipt.cancelReasonCategory || 'OTHER'})</span>
+            </div>
+            <p className="text-rose-800 leading-relaxed">
+              <strong>Lý do chi tiết:</strong> {receipt.cancelReasonDetail || 'Không có mô tả'}
+            </p>
+            <p className="text-rose-700/80 text-[11px]">
+              Người hủy: <strong>{receipt.cancelledByEmail || 'Admin'}</strong> • Thời gian:{' '}
+              {receipt.cancelledAt ? formatDateTime(receipt.cancelledAt) : '—'}
+            </p>
+          </div>
+          {receipt.cancelEvidenceImageUrl && (
+            <a
+              href={receipt.cancelEvidenceImageUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 group flex items-center gap-3 rounded-xl border border-rose-200 bg-white p-2 hover:border-rose-400 transition-colors"
+            >
+              <img
+                src={receipt.cancelEvidenceImageUrl}
+                alt="Ảnh minh chứng hủy phiếu"
+                className="h-16 w-20 object-cover rounded-lg border border-stone-200"
+              />
+              <div className="text-left pr-2">
+                <span className="text-[11px] font-bold text-rose-800 block group-hover:underline">
+                  Ảnh minh chứng
+                </span>
+                <span className="text-[10px] text-stone-500">Bấm để xem ảnh gốc</span>
+              </div>
+            </a>
+          )}
+        </div>
+      )}
 
       {/* Overview Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
@@ -462,6 +579,121 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
                 className="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {submittingPayment ? 'Đang lưu...' : 'Xác Nhận Thanh Toán Toàn Bộ'}
+              </button>
+            </div>
+          </form>
+        </div>,
+        document.body
+      )}
+
+      {/* Cancel Confirmed Receipt Modal */}
+      {showCancelModal && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+          <form
+            onSubmit={handleConfirmCancelReceipt}
+            className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Ban className="h-5 w-5 text-rose-600" />
+                <h3 className="text-base font-bold text-stone-900">Hủy phiếu nhập đã xác nhận</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCancelModal(false)}
+                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 leading-relaxed">
+              Thao tác này sẽ trừ lại toàn bộ số lượng nguyên liệu đã cộng từ phiếu <strong>{receipt.code}</strong> khỏi tồn kho hiện tại. Bắt buộc đính kèm ảnh minh chứng (hàng hỏng, lỗi, giao nhầm...).
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-stone-700">Phân loại lý do</label>
+              <select
+                value={cancelCategory}
+                onChange={(e) => setCancelCategory(e.target.value as StockReceiptCancelReasonCategory)}
+                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium text-stone-800 focus:border-amber-600 focus:outline-none"
+              >
+                <option value="DAMAGED">Hàng hóa hư hỏng / ôi thiu (DAMAGED)</option>
+                <option value="DEFECTIVE">Hàng lỗi / kém chất lượng (DEFECTIVE)</option>
+                <option value="WRONG_ITEM">Giao nhầm mặt hàng / sai quy cách (WRONG_ITEM)</option>
+                <option value="OTHER">Lý do khác (OTHER)</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-stone-700">
+                Mô tả chi tiết <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={cancelDetail}
+                onChange={(e) => setCancelDetail(e.target.value)}
+                placeholder="Nhập rõ tình trạng thực tế của lô hàng cần hủy..."
+                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs text-stone-800 focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-stone-700">
+                Ảnh minh chứng bắt buộc <span className="text-rose-500">*</span>
+              </label>
+              <label className="flex items-center justify-center gap-2 w-full rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 hover:bg-amber-50/40 hover:border-amber-400 py-4 px-3 text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
+                {uploadingEvidence ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin text-amber-700" />
+                    <span>Đang tải ảnh lên...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4 text-amber-700" />
+                    <span>Chọn ảnh minh chứng (JPG, PNG, WEBP ≤ 5MB)</span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleEvidenceUpload}
+                  className="hidden"
+                />
+              </label>
+
+              {cancelEvidenceUrl && (
+                <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5">
+                  <img
+                    src={cancelEvidenceUrl}
+                    alt="Preview minh chứng"
+                    className="h-14 w-16 object-cover rounded-lg border border-stone-200"
+                  />
+                  <div className="text-xs flex-1 min-w-0">
+                    <p className="font-bold text-emerald-800 flex items-center gap-1">
+                      <ImageIcon className="h-3.5 w-3.5" /> Đã tải lên minh chứng
+                    </p>
+                    <p className="text-[11px] text-stone-500 truncate">{cancelEvidenceUrl}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={() => setShowCancelModal(false)}
+                className="px-3 py-2 text-xs font-semibold rounded-xl text-stone-600 hover:bg-stone-100 cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="submit"
+                disabled={submittingCancel || uploadingEvidence || !cancelEvidenceUrl}
+                className="px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+              >
+                {submittingCancel ? 'Đang hủy phiếu...' : 'Xác Nhận Hủy Phiếu Nhập'}
               </button>
             </div>
           </form>

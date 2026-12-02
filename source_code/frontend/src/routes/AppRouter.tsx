@@ -14,6 +14,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { InternalLoginPage } from '../pages/InternalLoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { MySavedMenusPage } from '../pages/MySavedMenusPage';
+import { MyVouchersPage } from '../pages/MyVouchersPage';
 import { AdminBookingSettingsPage } from '../pages/admin/AdminBookingSettingsPage';
 
 // Phase 3 Customer Pages
@@ -33,6 +34,7 @@ import { AdminSuppliersPage } from '../pages/admin/AdminSuppliersPage';
 import { AdminStockReceiptsPage } from '../pages/admin/AdminStockReceiptsPage';
 import { AdminStockReceiptCreatePage } from '../pages/admin/AdminStockReceiptCreatePage';
 import { AdminStockReceiptDetailPage } from '../pages/admin/AdminStockReceiptDetailPage';
+import { AdminStockExportsPage } from '../pages/admin/AdminStockExportsPage';
 import { AdminStockMovementsPage } from '../pages/admin/AdminStockMovementsPage';
 
 // Admin Phase 3 Pages
@@ -56,6 +58,7 @@ import { AdminSalaryPaymentsPage } from '../pages/admin/AdminSalaryPaymentsPage'
 // Phase 6 Employee Self-Service Pages
 import { EmployeeMyAttendancePage } from '../pages/employee/EmployeeMyAttendancePage';
 import { EmployeeMyPayrollsPage } from '../pages/employee/EmployeeMyPayrollsPage';
+import { EmployeeStockExportsPage } from '../pages/employee/EmployeeStockExportsPage';
 
 // Phase 7 Business Dashboard & Reports
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
@@ -133,6 +136,14 @@ export const AppRouter: React.FC = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/my-vouchers"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+                <MyVouchersPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Employee Kitchen & Coordination Area */}
           <Route
@@ -167,6 +178,14 @@ export const AppRouter: React.FC = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/employee/stock-exports"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+                <EmployeeStockExportsPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* User Profile & Security */}
           <Route
@@ -195,6 +214,7 @@ export const AppRouter: React.FC = () => {
           <Route path="inventory/receipts" element={<AdminStockReceiptsPage />} />
           <Route path="inventory/receipts/new" element={<AdminStockReceiptCreatePage />} />
           <Route path="inventory/receipts/:id" element={<AdminStockReceiptDetailPage />} />
+          <Route path="inventory/exports" element={<AdminStockExportsPage />} />
           <Route path="inventory/movements" element={<AdminStockMovementsPage />} />
           <Route path="inventory/reservations" element={<AdminReservationsPage />} />
           <Route path="suppliers" element={<AdminSuppliersPage />} />

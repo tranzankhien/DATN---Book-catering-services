@@ -26,6 +26,9 @@ public class DashboardOverviewResponse {
     // So sánh kỳ trước (tùy chọn)
     private Double revenueGrowthPercent;
     private Double orderGrowthPercent;
+    private BigDecimal averageOrderValue = BigDecimal.ZERO;
+    private BigDecimal outstandingSupplierDebt = BigDecimal.ZERO;
+    private BigDecimal unpaidPayrollDebt = BigDecimal.ZERO;
 
     public DashboardOverviewResponse() {}
 
@@ -156,5 +159,29 @@ public class DashboardOverviewResponse {
 
     public void setOrderGrowthPercent(Double orderGrowthPercent) {
         this.orderGrowthPercent = orderGrowthPercent;
+    }
+
+    public BigDecimal getAverageOrderValue() {
+        return averageOrderValue;
+    }
+
+    public void setAverageOrderValue(BigDecimal averageOrderValue) {
+        this.averageOrderValue = averageOrderValue;
+    }
+
+    public BigDecimal getOutstandingSupplierDebt() {
+        return outstandingSupplierDebt;
+    }
+
+    public void setOutstandingSupplierDebt(BigDecimal outstandingSupplierDebt) {
+        this.outstandingSupplierDebt = outstandingSupplierDebt;
+    }
+
+    public BigDecimal getUnpaidPayrollDebt() {
+        return unpaidPayrollDebt;
+    }
+
+    public void setUnpaidPayrollDebt(BigDecimal unpaidPayrollDebt) {
+        this.unpaidPayrollDebt = unpaidPayrollDebt;
     }
 }

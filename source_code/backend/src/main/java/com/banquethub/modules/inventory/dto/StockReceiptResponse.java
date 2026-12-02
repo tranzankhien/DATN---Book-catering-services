@@ -31,6 +31,11 @@ public class StockReceiptResponse {
     private String createdByName;
     private OffsetDateTime confirmedAt;
     private String confirmedByName;
+    private String cancelReasonCategory;
+    private String cancelReasonDetail;
+    private String cancelEvidenceImageUrl;
+    private OffsetDateTime cancelledAt;
+    private String cancelledByName;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
     private List<StockReceiptItemResponse> items = new ArrayList<>();
@@ -58,6 +63,11 @@ public class StockReceiptResponse {
         dto.setCreatedByName(receipt.getCreatedByName());
         dto.setConfirmedAt(receipt.getConfirmedAt());
         dto.setConfirmedByName(receipt.getConfirmedByName());
+        dto.setCancelReasonCategory(receipt.getCancelReasonCategory());
+        dto.setCancelReasonDetail(receipt.getCancelReasonDetail());
+        dto.setCancelEvidenceImageUrl(receipt.getCancelEvidenceImageUrl());
+        dto.setCancelledAt(receipt.getCancelledAt());
+        dto.setCancelledByName(receipt.getCancelledByName());
         dto.setCreatedAt(receipt.getCreatedAt());
         dto.setUpdatedAt(receipt.getUpdatedAt());
 
@@ -253,5 +263,20 @@ public class StockReceiptResponse {
     public void setItems(List<StockReceiptItemResponse> items) {
         this.items = items;
     }
+
+    public String getCancelReasonCategory() { return cancelReasonCategory; }
+    public void setCancelReasonCategory(String cancelReasonCategory) { this.cancelReasonCategory = cancelReasonCategory; }
+
+    public String getCancelReasonDetail() { return cancelReasonDetail; }
+    public void setCancelReasonDetail(String cancelReasonDetail) { this.cancelReasonDetail = cancelReasonDetail; }
+
+    public String getCancelEvidenceImageUrl() { return cancelEvidenceImageUrl; }
+    public void setCancelEvidenceImageUrl(String cancelEvidenceImageUrl) { this.cancelEvidenceImageUrl = cancelEvidenceImageUrl; }
+
+    public OffsetDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(OffsetDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
+
+    public String getCancelledByName() { return cancelledByName; }
+    public void setCancelledByName(String cancelledByName) { this.cancelledByName = cancelledByName; }
 }
 

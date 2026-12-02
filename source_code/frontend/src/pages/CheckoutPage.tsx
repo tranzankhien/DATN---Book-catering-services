@@ -38,6 +38,7 @@ import type {
   OrderPreviewResponseDto,
   SlotAvailabilityDto,
   VoucherValidationResponse,
+  CustomerVoucherDto,
 } from '../services/types';
 import { formatVnd, formatQuantity } from '../hooks/useFormatters';
 import { LoadingState, ErrorState } from '../components/StatusStates';
@@ -118,6 +119,9 @@ export const CheckoutPage: React.FC = () => {
   const [menuId, setMenuId] = useState<number | undefined>(
     menuIdParam ? Number(menuIdParam) : undefined
   );
+  const [voucherModalOpen, setVoucherModalOpen] = useState<boolean>(false);
+  const [availableVouchers, setAvailableVouchers] = useState<CustomerVoucherDto[]>([]);
+  const [loadingAvailableVouchers, setLoadingAvailableVouchers] = useState<boolean>(false);
   const [items, setItems] = useState<CreateOrderItemPayload[]>([]);
 
   // Stable Idempotency Key across retries of the same booking form
@@ -434,11 +438,27 @@ export const CheckoutPage: React.FC = () => {
     }
   };
 
-  const handleApplyVoucher = async () => {
-    const code = voucherInput.trim().toUpperCase();
+  const openVoucherModal = async () => {
+    setVoucherModalOpen(true);
+    try {
+      setLoadingAvailableVouchers(true);
+      const list = await voucherService.getAvailableVouchers(preview?.totalAmount);
+      setAvailableVouchers(list || []);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể tải danh sách mã ưu đãi'), 'error');
+    } finally {
+      setLoadingAvailableVouchers(false);
+    }
+  };
+
+  const handleApplyVoucher = async (codeOverride?: string) => {
+    const code = (codeOverride ?? voucherInput).trim().toUpperCase();
     if (!code) {
       setVoucherError('Vui lòng nhập mã voucher.');
       return;
+    }
+    if (codeOverride) {
+      setVoucherInput(code);
     }
     if (!preview || !preview.totalAmount) {
       setVoucherError('Vui lòng đợi hệ thống tải xong báo giá trước khi áp dụng voucher.');
@@ -450,6 +470,7 @@ export const CheckoutPage: React.FC = () => {
       const res = await voucherService.applyVoucher(code, preview.totalAmount);
       if (res.valid) {
         setAppliedVoucher(res);
+        setVoucherModalOpen(false);
         showToast(`Đã áp dụng mã ${res.voucherCode}: Giảm ${formatVnd(res.discountAmount)}`, 'success');
       } else {
         setAppliedVoucher(null);
@@ -643,7 +664,7 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-up-1">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 space-y-5 animate-fade-up-1">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-xs text-stone-500 font-medium">
         <Link to="/" className="hover:text-stone-900 transition-colors">
@@ -1150,16 +1171,27 @@ export const CheckoutPage: React.FC = () => {
               {/* Voucher Code Manual Input Section */}
               {isPreviewSynchronized && preview && (
                 <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-stone-900 flex items-center gap-1.5">
                       <Ticket className="h-4 w-4 text-amber-700" />
                       <span>Mã ưu đãi / Voucher</span>
                     </span>
-                    {appliedVoucher && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                        Đã áp dụng
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {!appliedVoucher && (
+                        <button
+                          type="button"
+                          onClick={openVoucherModal}
+                          className="text-[11px] font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                        >
+                          Chọn mã ưu đãi
+                        </button>
+                      )}
+                      {appliedVoucher && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                          Đã áp dụng
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {appliedVoucher ? (
@@ -1210,7 +1242,7 @@ export const CheckoutPage: React.FC = () => {
                         <button
                           type="button"
                           disabled={voucherLoading || !voucherInput.trim()}
-                          onClick={handleApplyVoucher}
+                          onClick={() => handleApplyVoucher()}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                         >
                           {voucherLoading ? (
@@ -1304,6 +1336,93 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </div>
       </form>
+
+      {/* Voucher Selector Modal */}
+      {voucherModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                  <Ticket className="h-4 w-4 text-amber-700" />
+                  <span>Chọn mã ưu đãi BanquetHub</span>
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Đơn tiệc hiện tại: <strong className="text-stone-800">{formatVnd(subtotalAmount)}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVoucherModalOpen(false)}
+                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-3 flex-1">
+              {loadingAvailableVouchers ? (
+                <div className="py-12 flex flex-col items-center justify-center text-stone-500">
+                  <Loader2 className="h-6 w-6 animate-spin text-amber-700 mb-2" />
+                  <span className="text-xs">Đang tải các mã ưu đãi khả dụng...</span>
+                </div>
+              ) : availableVouchers.length === 0 ? (
+                <div className="py-10 text-center text-xs text-stone-500">
+                  Hiện chưa có mã ưu đãi nào đang hoạt động.
+                </div>
+              ) : (
+                availableVouchers.map((v) => (
+                  <div
+                    key={v.id}
+                    className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                      v.usable
+                        ? 'border-amber-200 bg-amber-50/30'
+                        : 'border-stone-200 bg-stone-50/70 opacity-75'
+                    }`}
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                          {v.code}
+                        </span>
+                        <span className="text-xs font-bold text-stone-900 truncate">{v.name}</span>
+                      </div>
+                      <p className="text-[11px] text-stone-600">
+                        {v.discountType === 'PERCENTAGE'
+                          ? `Giảm ${v.discountValue}%${v.maxDiscountAmount ? ` (tối đa ${formatVnd(v.maxDiscountAmount)})` : ''}`
+                          : `Giảm trực tiếp ${formatVnd(v.discountValue)}`}
+                        {v.minOrderAmount > 0 ? ` • Đơn tối thiểu ${formatVnd(v.minOrderAmount)}` : ''}
+                      </p>
+                      {v.usable ? (
+                        <p className="text-[11px] font-semibold text-emerald-700">
+                          Dự kiến giảm: -{formatVnd(v.estimatedDiscount)}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] font-medium text-rose-600">
+                          {v.ineligibleReason || 'Chưa đủ điều kiện áp dụng'}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!v.usable || voucherLoading}
+                      onClick={() => handleApplyVoucher(v.code)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${
+                        v.usable
+                          ? 'bg-amber-700 hover:bg-amber-800 text-white cursor-pointer'
+                          : 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                      }`}
+                    >
+                      Áp dụng
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

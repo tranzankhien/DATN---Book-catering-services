@@ -431,11 +431,11 @@ export const AdminOrderDetailPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="max-h-56 overflow-y-auto divide-y divide-stone-100 rounded-xl border border-stone-200 p-2 bg-stone-50/70 text-xs scrollbar-thin">
+              <div className="max-h-96 overflow-y-auto divide-y divide-stone-100 rounded-xl border border-stone-200 p-2 bg-stone-50/70 text-xs scrollbar-thin">
                 {order.reservation.items.map((resItem) => (
-                  <div key={resItem.id} className="py-2 px-2 flex items-center justify-between hover:bg-white rounded-lg transition-colors">
+                  <div key={resItem.id} className="py-2 px-2 flex items-center justify-between gap-2 hover:bg-white rounded-lg transition-colors">
                     <span className="text-stone-800 font-medium truncate pr-2">{resItem.ingredientName}</span>
-                    <span className="font-bold text-amber-900 bg-white border border-stone-200/90 px-2.5 py-0.5 rounded-lg shrink-0 shadow-2xs tabular-nums">
+                    <span className="font-bold text-amber-900 bg-white border border-stone-200/90 px-2.5 py-0.5 rounded-lg shrink-0 shadow-2xs tabular-nums whitespace-nowrap">
                       {formatQuantity(resItem.reservedQuantity ?? resItem.quantity)} {resItem.unit}
                     </span>
                   </div>

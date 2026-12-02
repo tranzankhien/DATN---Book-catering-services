@@ -143,7 +143,7 @@ export const AdminRevenueReportPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Doanh thu đã thanh toán</span>
           <div className="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">
-            {formatVnd(summary?.paidRevenue)}
+            {formatVnd(summary?.totalRevenue)}
           </div>
           <div className="mt-1 flex items-center gap-1 text-xs text-stone-500">
             {summary?.revenueGrowthPct !== null && summary?.revenueGrowthPct !== undefined ? (
@@ -367,7 +367,7 @@ export const AdminRevenueReportPage: React.FC = () => {
                           {formatVnd(ord.totalAmount)}
                         </td>
                         <td className="py-2.5 text-right font-medium text-stone-600 tabular-nums">
-                          {formatVnd(ord.materialCost)}
+                          {formatVnd(ord.cogs)}
                         </td>
                         <td className="py-2.5 text-right font-bold text-stone-900 tabular-nums">
                           <div>{formatVnd(ord.grossProfit)}</div>

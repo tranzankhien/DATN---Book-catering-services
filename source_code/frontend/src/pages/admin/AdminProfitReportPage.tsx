@@ -192,18 +192,18 @@ export const AdminProfitReportPage: React.FC = () => {
           </div>
           <div
             className={`mt-2 text-xl sm:text-2xl font-bold tabular-nums ${
-              (profitData?.estimatedNetProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-rose-700'
+              (profitData?.estimatedProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-rose-700'
             }`}
           >
-            {formatVnd(profitData?.estimatedNetProfit)}
+            {formatVnd(profitData?.estimatedProfit)}
           </div>
           <div className="mt-1 flex items-center gap-1.5 text-[11px]">
             <span
               className={`px-1.5 py-0.5 rounded font-bold tabular-nums ${
-                (profitData?.netMargin ?? 0) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                (profitData?.estimatedProfitMargin ?? 0) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
               }`}
             >
-              {profitData?.netMargin ?? 0}%
+              {profitData?.estimatedProfitMargin ?? 0}%
             </span>
             <span className="text-stone-500">biên ròng</span>
           </div>
@@ -273,25 +273,25 @@ export const AdminProfitReportPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {profitData?.monthlyBreakdowns && profitData.monthlyBreakdowns.length > 0 ? (
-                profitData.monthlyBreakdowns.map((row) => (
-                  <tr key={row.monthKey} className="hover:bg-stone-50/50">
-                    <td className="py-3 font-bold text-stone-900 tabular-nums">{row.monthKey}</td>
-                    <td className="py-3 text-right font-semibold text-emerald-700 tabular-nums">
+              {profitData?.monthlyBreakdown && profitData.monthlyBreakdown.length > 0 ? (
+                profitData.monthlyBreakdown.map((row) => (
+                  <tr key={row.monthYear} className="hover:bg-stone-50/50">
+                    <td className="py-3 font-bold text-stone-900 tabular-nums whitespace-nowrap">{row.monthYear}</td>
+                    <td className="py-3 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
                       {formatVnd(row.revenue)}
                     </td>
-                    <td className="py-3 text-right text-stone-700 tabular-nums">{formatVnd(row.cogs)}</td>
-                    <td className="py-3 text-right font-semibold text-stone-900 tabular-nums">
+                    <td className="py-3 text-right text-stone-700 tabular-nums whitespace-nowrap">{formatVnd(row.materialCost)}</td>
+                    <td className="py-3 text-right font-semibold text-stone-900 tabular-nums whitespace-nowrap">
                       {formatVnd(row.grossProfit)}
                     </td>
-                    <td className="py-3 text-right text-stone-700 tabular-nums">{formatVnd(row.payroll)}</td>
-                    <td className="py-3 text-right text-stone-700 tabular-nums">{formatVnd(row.expenses)}</td>
+                    <td className="py-3 text-right text-stone-700 tabular-nums whitespace-nowrap">{formatVnd(row.payrollCost)}</td>
+                    <td className="py-3 text-right text-stone-700 tabular-nums whitespace-nowrap">{formatVnd(row.operatingExpense)}</td>
                     <td
-                      className={`py-3 text-right font-bold tabular-nums ${
-                        row.netProfit >= 0 ? 'text-teal-700' : 'text-rose-700'
+                      className={`py-3 text-right font-bold tabular-nums whitespace-nowrap ${
+                        row.estimatedProfit >= 0 ? 'text-teal-700' : 'text-rose-700'
                       }`}
                     >
-                      {formatVnd(row.netProfit)}
+                      {formatVnd(row.estimatedProfit)}
                     </td>
                   </tr>
                 ))

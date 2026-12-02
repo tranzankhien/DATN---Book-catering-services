@@ -159,17 +159,17 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
-              {overview?.totalOrders ?? 0} <span className="text-sm font-medium text-stone-500">đơn</span>
+              {overview?.paidOrdersCount ?? 0} <span className="text-sm font-medium text-stone-500">đơn</span>
             </div>
             <div className="mt-1 flex items-center gap-1 text-xs text-stone-500">
-              {overview?.ordersGrowthPct !== null && overview?.ordersGrowthPct !== undefined ? (
-                overview.ordersGrowthPct >= 0 ? (
+              {overview?.orderGrowthPercent !== null && overview?.orderGrowthPercent !== undefined ? (
+                overview.orderGrowthPercent >= 0 ? (
                   <span className="text-emerald-700 font-semibold flex items-center tabular-nums">
-                    <ArrowUpRight className="h-3.5 w-3.5" /> +{overview.ordersGrowthPct}%
+                    <ArrowUpRight className="h-3.5 w-3.5" /> +{overview.orderGrowthPercent}%
                   </span>
                 ) : (
                   <span className="text-rose-700 font-semibold flex items-center tabular-nums">
-                    <ArrowDownRight className="h-3.5 w-3.5" /> {overview.ordersGrowthPct}%
+                    <ArrowDownRight className="h-3.5 w-3.5" /> {overview.orderGrowthPercent}%
                   </span>
                 )
               ) : (
@@ -193,14 +193,14 @@ export const AdminDashboardPage: React.FC = () => {
               {formatVnd(overview?.paidRevenue)}
             </div>
             <div className="mt-1 flex items-center gap-1 text-xs text-stone-500">
-              {overview?.revenueGrowthPct !== null && overview?.revenueGrowthPct !== undefined ? (
-                overview.revenueGrowthPct >= 0 ? (
+              {overview?.revenueGrowthPercent !== null && overview?.revenueGrowthPercent !== undefined ? (
+                overview.revenueGrowthPercent >= 0 ? (
                   <span className="text-emerald-700 font-semibold flex items-center tabular-nums">
-                    <ArrowUpRight className="h-3.5 w-3.5" /> +{overview.revenueGrowthPct}%
+                    <ArrowUpRight className="h-3.5 w-3.5" /> +{overview.revenueGrowthPercent}%
                   </span>
                 ) : (
                   <span className="text-rose-700 font-semibold flex items-center tabular-nums">
-                    <ArrowDownRight className="h-3.5 w-3.5" /> {overview.revenueGrowthPct}%
+                    <ArrowDownRight className="h-3.5 w-3.5" /> {overview.revenueGrowthPercent}%
                   </span>
                 )
               ) : (
@@ -243,7 +243,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
             <div className="mt-1 flex items-center gap-2 text-xs">
               <span className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-800 font-semibold tabular-nums">
-                Biên: {overview?.grossMargin ?? 0}%
+                Biên: {overview?.grossProfitMargin ?? 0}%
               </span>
               <span className="text-stone-400">trên doanh thu</span>
             </div>
@@ -278,7 +278,7 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
-              {formatVnd(overview?.operatingExpenses)}
+              {formatVnd(overview?.otherOperatingExpenses)}
             </div>
             <div className="mt-1 text-xs text-stone-500">
               Điện nước, mặt bằng, sửa chữa, marketing...
@@ -297,18 +297,18 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="mt-3">
             <div
               className={`text-2xl sm:text-3xl font-bold tabular-nums ${
-                (overview?.estimatedNetProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-rose-700'
+                (overview?.estimatedProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-rose-700'
               }`}
             >
-              {formatVnd(overview?.estimatedNetProfit)}
+              {formatVnd(overview?.estimatedProfit)}
             </div>
             <div className="mt-1 flex items-center gap-2 text-xs">
               <span
                 className={`px-2 py-0.5 rounded-md font-semibold tabular-nums ${
-                  (overview?.netMargin ?? 0) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  (overview?.estimatedProfitMargin ?? 0) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                 }`}
               >
-                Tỷ suất: {overview?.netMargin ?? 0}%
+                Tỷ suất: {overview?.estimatedProfitMargin ?? 0}%
               </span>
               <span className="text-stone-500">sau khi trừ 3 loại chi phí</span>
             </div>
@@ -356,7 +356,7 @@ export const AdminDashboardPage: React.FC = () => {
           <div>
             <p className="text-[11px] font-semibold text-stone-500">Cảnh báo tồn dưới mức an toàn</p>
             <p className="text-base font-bold text-amber-700 tabular-nums">
-              {overview?.lowStockCount ?? 0} nguyên liệu
+              {overview?.lowStockIngredientsCount ?? 0} nguyên liệu
             </p>
           </div>
           <Link
@@ -515,7 +515,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <Pie
                     data={costStructure}
                     dataKey="amount"
-                    nameKey="label"
+                    nameKey="name"
                     cx="50%"
                     cy="50%"
                     innerRadius={55}
@@ -558,7 +558,7 @@ export const AdminDashboardPage: React.FC = () => {
                     className="h-2 w-2 rounded-full inline-block"
                     style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
                   />
-                  {c.label}
+                  {c.name || c.label}
                 </span>
                 <span className="font-semibold text-stone-900 tabular-nums">
                   {formatVnd(c.amount)} ({c.percentage}%)

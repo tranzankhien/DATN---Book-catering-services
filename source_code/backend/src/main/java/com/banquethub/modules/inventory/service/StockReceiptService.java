@@ -4,6 +4,7 @@ import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.catalog.entity.Ingredient;
 import com.banquethub.modules.catalog.repository.IngredientRepository;
+import com.banquethub.modules.inventory.dto.CancelStockReceiptRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptCreateRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptItemRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptPaymentRequest;
@@ -11,6 +12,7 @@ import com.banquethub.modules.inventory.dto.StockReceiptResponse;
 import com.banquethub.modules.inventory.entity.MovementType;
 import com.banquethub.modules.inventory.entity.PaymentStatus;
 import com.banquethub.modules.inventory.entity.ReferenceType;
+import com.banquethub.modules.inventory.entity.StockAdjustment;
 import com.banquethub.modules.inventory.entity.StockMovement;
 import com.banquethub.modules.inventory.entity.StockReceipt;
 import com.banquethub.modules.inventory.entity.StockReceiptItem;
@@ -47,19 +49,22 @@ public class StockReceiptService {
     private final IngredientRepository ingredientRepository;
     private final StockMovementRepository stockMovementRepository;
     private final com.banquethub.modules.inventory.repository.SupplierPaymentRepository supplierPaymentRepository;
+    private final com.banquethub.modules.inventory.repository.StockAdjustmentRepository stockAdjustmentRepository;
 
     public StockReceiptService(
             StockReceiptRepository stockReceiptRepository,
             SupplierRepository supplierRepository,
             IngredientRepository ingredientRepository,
             StockMovementRepository stockMovementRepository,
-            com.banquethub.modules.inventory.repository.SupplierPaymentRepository supplierPaymentRepository
+            com.banquethub.modules.inventory.repository.SupplierPaymentRepository supplierPaymentRepository,
+            com.banquethub.modules.inventory.repository.StockAdjustmentRepository stockAdjustmentRepository
     ) {
         this.stockReceiptRepository = stockReceiptRepository;
         this.supplierRepository = supplierRepository;
         this.ingredientRepository = ingredientRepository;
         this.stockMovementRepository = stockMovementRepository;
         this.supplierPaymentRepository = supplierPaymentRepository;
+        this.stockAdjustmentRepository = stockAdjustmentRepository;
     }
 
     @Transactional(readOnly = true)
@@ -216,8 +221,98 @@ public class StockReceiptService {
         if (receipt.getStatus() == StockReceiptStatus.CONFIRMED) {
             throw new BusinessValidationException("Phiếu nhập '" + receipt.getCode() + "' đã được xác nhận nhập kho trước đó, không thể xác nhận lại lần thứ hai.");
         }
+        if (receipt.getStatus() == StockReceiptStatus.CANCELLED) {
+            throw new BusinessValidationException("Phiếu nhập '" + receipt.getCode() + "' đã bị hủy, không thể xác nhận nhập kho.");
+        }
 
         return confirmReceiptInternal(receipt, currentUser);
+    }
+
+    @Transactional
+    public StockReceiptResponse cancelConfirmedReceipt(Long id, CancelStockReceiptRequest request, User currentUser) {
+        StockReceipt receipt = stockReceiptRepository.findWithItemsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu nhập với ID: " + id));
+
+        if (receipt.getStatus() == StockReceiptStatus.DRAFT) {
+            throw new BusinessValidationException("Phiếu nhập đang ở trạng thái Nháp, vui lòng sử dụng chức năng xóa phiếu nháp.");
+        }
+        if (receipt.getStatus() == StockReceiptStatus.CANCELLED) {
+            throw new BusinessValidationException("Phiếu nhập '" + receipt.getCode() + "' đã được hủy trước đó.");
+        }
+
+        String category = request.getReasonCategory().trim().toUpperCase();
+        if (!Set.of("DAMAGED", "DEFECTIVE", "WRONG_ITEM", "OTHER").contains(category)) {
+            throw new BusinessValidationException("Nhóm lý do hủy không hợp lệ (chỉ chấp nhận DAMAGED, DEFECTIVE, WRONG_ITEM, OTHER).");
+        }
+        String detail = request.getReasonDetail().trim();
+        String evidenceUrl = request.getEvidenceImageUrl().trim();
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+
+        for (StockReceiptItem item : receipt.getItems()) {
+            Ingredient ingredient = item.getIngredient();
+            BigDecimal oldStock = ingredient.getCurrentStock();
+            BigDecimal qtyToReverse = item.getQuantity().setScale(3, RoundingMode.HALF_UP);
+
+            if (oldStock.compareTo(qtyToReverse) < 0) {
+                throw new BusinessValidationException(String.format(
+                        "Không thể hủy phiếu '%s' vì nguyên liệu '%s' đã xuất dùng một phần (cần hoàn %s %s nhưng tồn hiện tại chỉ còn %s %s).",
+                        receipt.getCode(),
+                        ingredient.getName(),
+                        qtyToReverse.stripTrailingZeros().toPlainString(),
+                        ingredient.getUnit(),
+                        oldStock.stripTrailingZeros().toPlainString(),
+                        ingredient.getUnit()
+                ));
+            }
+
+            BigDecimal newStock = oldStock.subtract(qtyToReverse).setScale(3, RoundingMode.HALF_UP);
+            ingredient.setCurrentStock(newStock);
+            ingredientRepository.save(ingredient);
+
+            StockMovement movement = new StockMovement();
+            movement.setIngredient(ingredient);
+            movement.setMovementType(MovementType.ADJUSTMENT);
+            movement.setQuantityChange(qtyToReverse.negate());
+            movement.setStockBefore(oldStock);
+            movement.setStockAfter(newStock);
+            movement.setUnitCost(item.getUnitPrice().setScale(4, RoundingMode.HALF_UP));
+            movement.setAvgCostBefore(ingredient.getAvgUnitCost());
+            movement.setAvgCostAfter(ingredient.getAvgUnitCost());
+            movement.setReferenceType(ReferenceType.STOCK_RECEIPT_CANCEL);
+            movement.setReferenceId(receipt.getId());
+            movement.setReferenceCode(receipt.getCode());
+            movement.setNote(String.format("Hủy phiếu nhập %s (%s): %s", receipt.getCode(), category, detail));
+            if (currentUser != null) {
+                movement.setPerformedBy(currentUser);
+                movement.setPerformedByName(currentUser.getFullName());
+            } else {
+                movement.setPerformedByName("ADMIN");
+            }
+            stockMovementRepository.save(movement);
+
+            if (("DAMAGED".equals(category) || "DEFECTIVE".equals(category))
+                    && receipt.getPaymentStatus() == PaymentStatus.PAID) {
+                StockAdjustment adj = new StockAdjustment();
+                adj.setCode("ADJ-HPN-" + receipt.getId() + "-" + ingredient.getId());
+                adj.setIngredient(ingredient);
+                adj.setQuantityChange(qtyToReverse.negate());
+                adj.setReason(String.format("Hủy hàng nhập hư hỏng/lỗi từ phiếu %s: %s", receipt.getCode(), detail));
+                adj.setCreatedBy(currentUser);
+                adj.setCreatedByName(currentUser != null ? currentUser.getFullName() : "ADMIN");
+                stockAdjustmentRepository.save(adj);
+            }
+        }
+
+        receipt.setStatus(StockReceiptStatus.CANCELLED);
+        receipt.setCancelReasonCategory(category);
+        receipt.setCancelReasonDetail(detail);
+        receipt.setCancelEvidenceImageUrl(evidenceUrl);
+        receipt.setCancelledAt(now);
+        receipt.setCancelledBy(currentUser);
+        receipt.setCancelledByName(currentUser != null ? currentUser.getFullName() : "ADMIN");
+
+        StockReceipt saved = stockReceiptRepository.save(receipt);
+        return StockReceiptResponse.fromEntity(saved, true);
     }
 
     @Transactional
@@ -227,6 +322,9 @@ public class StockReceiptService {
 
         if (receipt.getStatus() == StockReceiptStatus.DRAFT) {
             throw new BusinessValidationException("Phiếu nhập đang ở trạng thái Nháp. Vui lòng xác nhận nhập kho trước khi ghi nhận thanh toán.");
+        }
+        if (receipt.getStatus() == StockReceiptStatus.CANCELLED) {
+            throw new BusinessValidationException("Phiếu nhập đã bị hủy, không thể ghi nhận thanh toán.");
         }
 
         if (receipt.getPaymentStatus() == PaymentStatus.PAID) {

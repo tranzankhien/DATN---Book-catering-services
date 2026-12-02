@@ -456,71 +456,71 @@ export const AdminPayrollsPage: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-stone-50/80 text-[10px] font-bold text-stone-500 uppercase tracking-wider border-b border-stone-200">
                 <tr>
-                  <th className="py-3.5 px-4">Mã & Họ tên</th>
-                  <th className="py-3.5 px-4 text-right">Lương cơ bản</th>
-                  <th className="py-3.5 px-4 text-center">Công thực tế / chuẩn</th>
-                  <th className="py-3.5 px-4 text-right">Lương theo công</th>
-                  <th className="py-3.5 px-4 text-right">Phụ cấp (+)</th>
-                  <th className="py-3.5 px-4 text-right">Khấu trừ (-)</th>
-                  <th className="py-3.5 px-4 text-right">Thực lĩnh (=)</th>
-                  <th className="py-3.5 px-4 text-center">Trạng thái</th>
-                  <th className="py-3.5 px-4 text-right">Thao tác</th>
+                  <th className="py-3.5 px-3 whitespace-nowrap">Mã & Họ tên</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Lương cơ bản</th>
+                  <th className="py-3.5 px-3 text-center whitespace-nowrap">Công thực / chuẩn</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Lương theo công</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Phụ cấp (+)</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Khấu trừ (-)</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Thực lĩnh (=)</th>
+                  <th className="py-3.5 px-3 text-center whitespace-nowrap">Trạng thái</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {filteredPayrolls.map((p) => (
                   <tr key={p.id} className="hover:bg-amber-50/20 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-stone-900">{p.employeeNameSnapshot}</div>
-                      <span className="font-mono text-[11px] text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded tabular-nums">
+                    <td className="py-3.5 px-3">
+                      <div className="font-bold text-stone-900 whitespace-nowrap">{p.employeeNameSnapshot}</div>
+                      <span className="font-mono text-[11px] text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded tabular-nums whitespace-nowrap inline-block mt-0.5">
                         {p.employeeCodeSnapshot}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-medium text-stone-700 tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-medium text-stone-700 tabular-nums whitespace-nowrap">
                       {new Intl.NumberFormat('vi-VN').format(p.baseSalarySnapshot)} đ
                     </td>
 
-                    <td className="py-3.5 px-4 text-center font-bold text-stone-800 tabular-nums">
+                    <td className="py-3.5 px-3 text-center font-bold text-stone-800 tabular-nums whitespace-nowrap">
                       {p.actualWorkdaysSnapshot} / {p.standardWorkdaysSnapshot}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-medium text-stone-900 tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-medium text-stone-900 tabular-nums whitespace-nowrap">
                       {new Intl.NumberFormat('vi-VN').format(p.calculatedSalary)} đ
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-medium text-emerald-700 tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-medium text-emerald-700 tabular-nums whitespace-nowrap">
                       +{new Intl.NumberFormat('vi-VN').format(p.totalAllowances)} đ
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-medium text-rose-700 tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-medium text-rose-700 tabular-nums whitespace-nowrap">
                       -{new Intl.NumberFormat('vi-VN').format(p.totalDeductions)} đ
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-extrabold text-stone-900 text-sm tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-extrabold text-stone-900 text-sm tabular-nums whitespace-nowrap">
                       {new Intl.NumberFormat('vi-VN').format(p.netSalary)} đ
                     </td>
 
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="py-3.5 px-3 text-center whitespace-nowrap">
                       {p.paymentStatus === 'PAID' ? (
                         <div className="inline-flex flex-col items-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">
                             <CheckCircle2 className="h-3 w-3" /> Đã chi trả
                           </span>
                           {p.paymentDate && (
-                            <span className="text-[10px] text-stone-400 mt-0.5 tabular-nums">
+                            <span className="text-[10px] text-stone-400 mt-0.5 tabular-nums whitespace-nowrap">
                               {p.paymentDate} • {p.paymentMethod === 'BANK_TRANSFER' ? 'CK' : 'Tiền mặt'}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">
                           <Clock className="h-3 w-3" /> Chưa thanh toán
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-right space-x-1 whitespace-nowrap">
                       <button
                         onClick={() => setViewingPayslip(p)}
                         className="p-1.5 rounded-lg text-stone-500 hover:text-amber-800 hover:bg-stone-100 transition-colors"

@@ -1,6 +1,8 @@
 package com.banquethub.modules.inventory.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.security.CustomUserDetails;
+import com.banquethub.modules.inventory.dto.CancelStockReceiptRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptCreateRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptPaymentRequest;
 import com.banquethub.modules.inventory.dto.StockReceiptResponse;
@@ -40,13 +42,16 @@ public class AdminStockReceiptController {
 
     private final StockReceiptService stockReceiptService;
     private final PdfExportService pdfExportService;
+    private final com.banquethub.modules.users.repository.UserRepository userRepository;
 
     public AdminStockReceiptController(
             StockReceiptService stockReceiptService,
-            PdfExportService pdfExportService
+            PdfExportService pdfExportService,
+            com.banquethub.modules.users.repository.UserRepository userRepository
     ) {
         this.stockReceiptService = stockReceiptService;
         this.pdfExportService = pdfExportService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -107,6 +112,20 @@ public class AdminStockReceiptController {
     ) {
         StockReceiptResponse confirmed = stockReceiptService.confirmReceipt(id, currentUser);
         return ResponseEntity.ok(ApiResponse.ok("Xác nhận nhập kho thành công! Đã cập nhật tồn kho và giá vốn.", confirmed));
+    }
+
+    @PostMapping("/{id}/cancel")
+    @Operation(summary = "Hủy phiếu nhập hàng đã xác nhận kèm lý do hư hỏng/lỗi và hình ảnh minh chứng")
+    public ResponseEntity<ApiResponse<StockReceiptResponse>> cancelConfirmedReceipt(
+            @PathVariable Long id,
+            @Valid @RequestBody CancelStockReceiptRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        User currentUser = userDetails != null && userDetails.getId() != null
+                ? userRepository.findById(userDetails.getId()).orElse(null)
+                : null;
+        StockReceiptResponse cancelled = stockReceiptService.cancelConfirmedReceipt(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok("Đã hủy phiếu nhập và hoàn trừ tồn kho kèm minh chứng.", cancelled));
     }
 
     @PostMapping("/{id}/payments")

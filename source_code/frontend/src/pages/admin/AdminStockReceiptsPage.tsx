@@ -263,6 +263,7 @@ export const AdminStockReceiptsPage: React.FC = () => {
               <option value="ALL">Tất cả trạng thái kho</option>
               <option value="DRAFT">Bản nháp ({draftCount})</option>
               <option value="CONFIRMED">Đã nhập kho ({confirmedCount})</option>
+              <option value="CANCELLED">Đã hủy phiếu</option>
             </select>
 
             {/* Payment Status Filter */}
@@ -360,6 +361,7 @@ export const AdminStockReceiptsPage: React.FC = () => {
               ) : (
                 paginatedReceipts.map((r) => {
                   const isConfirmed = r.status === 'CONFIRMED';
+                  const isCancelled = r.status === 'CANCELLED';
                   return (
                     <tr
                       key={r.id}
@@ -390,6 +392,8 @@ export const AdminStockReceiptsPage: React.FC = () => {
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
                             isConfirmed
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : isCancelled
+                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
                               : 'bg-amber-50 text-amber-700 border border-amber-200'
                           }`}
                         >
@@ -397,6 +401,11 @@ export const AdminStockReceiptsPage: React.FC = () => {
                             <>
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Đã nhập kho
+                            </>
+                          ) : isCancelled ? (
+                            <>
+                              <X className="h-3.5 w-3.5" />
+                              Đã hủy phiếu
                             </>
                           ) : (
                             <>
@@ -442,7 +451,7 @@ export const AdminStockReceiptsPage: React.FC = () => {
                               className={`h-3.5 w-3.5 ${downloadingPdfId === r.id ? 'animate-bounce text-blue-600' : ''}`}
                             />
                           </button>
-                          {!isConfirmed && (
+                          {r.status === 'DRAFT' && (
                             <button
                               type="button"
                               onClick={(e) => handleDeleteDraft(e, r)}

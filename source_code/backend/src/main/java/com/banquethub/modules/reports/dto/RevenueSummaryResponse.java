@@ -8,6 +8,8 @@ public class RevenueSummaryResponse {
     private Long paidOrdersCount = 0L;
     private BigDecimal averageOrderValue = BigDecimal.ZERO;
     private Long totalTablesServed = 0L;
+    private BigDecimal previousPeriodRevenue = BigDecimal.ZERO;
+    private Double revenueGrowthPct;
 
     public RevenueSummaryResponse() {}
 
@@ -48,5 +50,21 @@ public class RevenueSummaryResponse {
 
     public void setTotalTablesServed(Long totalTablesServed) {
         this.totalTablesServed = totalTablesServed;
+    }
+
+    public BigDecimal getPreviousPeriodRevenue() {
+        return previousPeriodRevenue;
+    }
+
+    public void setPreviousPeriodRevenue(BigDecimal previousPeriodRevenue) {
+        this.previousPeriodRevenue = previousPeriodRevenue;
+    }
+
+    public Double getRevenueGrowthPct() {
+        return revenueGrowthPct;
+    }
+
+    public void setRevenueGrowthPct(Double revenueGrowthPct) {
+        this.revenueGrowthPct = revenueGrowthPct;
     }
 }

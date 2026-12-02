@@ -38,7 +38,7 @@ public class DashboardService {
         String orderSummarySql = "SELECT " +
                 "  COUNT(CASE WHEN payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? THEN 1 END) AS paid_cnt, " +
                 "  COALESCE(SUM(CASE WHEN payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? THEN total_amount ELSE 0 END), 0) AS paid_rev, " +
-                "  COUNT(CASE WHEN order_status IN ('CONFIRMED', 'PROCESSING') THEN 1 END) AS prep_cnt, " +
+                "  COUNT(CASE WHEN order_status = 'PREPARING' THEN 1 END) AS prep_cnt, " +
                 "  COUNT(CASE WHEN order_status = 'COMPLETED' THEN 1 END) AS comp_cnt " +
                 "FROM orders";
 
@@ -76,6 +76,23 @@ public class DashboardService {
         Long activeEmp = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM employees WHERE status = 'ACTIVE'", Long.class);
         resp.setActiveEmployeesCount(activeEmp != null ? activeEmp : 0L);
+
+        // 4b. AOV, Công nợ nhà cung cấp & Lương chưa thanh toán
+        BigDecimal aov = (resp.getPaidOrdersCount() != null && resp.getPaidOrdersCount() > 0 && resp.getPaidRevenue() != null)
+                ? resp.getPaidRevenue().divide(BigDecimal.valueOf(resp.getPaidOrdersCount()), 0, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+        resp.setAverageOrderValue(aov);
+
+        BigDecimal supplierDebt = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(total_amount - amount_paid), 0) FROM stock_receipts WHERE status = 'CONFIRMED' AND payment_status <> 'PAID'",
+                BigDecimal.class);
+        resp.setOutstandingSupplierDebt(supplierDebt != null ? supplierDebt : BigDecimal.ZERO);
+
+        BigDecimal payrollDebt = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(p.net_salary), 0) FROM payrolls p JOIN payroll_periods pp ON pp.id = p.payroll_period_id " +
+                "WHERE pp.status IN ('FINALIZED', 'CLOSED') AND p.payment_status <> 'PAID'",
+                BigDecimal.class);
+        resp.setUnpaidPayrollDebt(payrollDebt != null ? payrollDebt : BigDecimal.ZERO);
 
         // 5. Tính tỷ lệ tăng trưởng so với kỳ trước tương ứng
         long days = ChronoUnit.DAYS.between(startDate, endDate) + 1;

@@ -15,6 +15,8 @@ import {
   CalendarCheck,
   Receipt,
   BookmarkCheck,
+  Ticket,
+  PackageCheck,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -108,6 +110,18 @@ export const PublicLayout: React.FC = () => {
                   }
                 >
                   Phiếu lương của tôi
+                </NavLink>
+                <NavLink
+                  to="/employee/stock-exports"
+                  className={({ isActive }) =>
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                      isActive
+                        ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
+                        : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
+                    }`
+                  }
+                >
+                  Yêu cầu xuất kho
                 </NavLink>
 
                 <div className="h-5 w-px bg-stone-200 mx-1" />
@@ -242,14 +256,24 @@ export const PublicLayout: React.FC = () => {
                     </Link>
 
                     {user.role === 'ROLE_USER' && (
-                      <Link
-                        to="/my-menus"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
-                      >
-                        <BookmarkCheck className="h-4 w-4 text-amber-800" />
-                        <span>Thực đơn đã lưu</span>
-                      </Link>
+                      <>
+                        <Link
+                          to="/my-menus"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                        >
+                          <BookmarkCheck className="h-4 w-4 text-amber-800" />
+                          <span>Thực đơn đã lưu</span>
+                        </Link>
+                        <Link
+                          to="/my-vouchers"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                        >
+                          <Ticket className="h-4 w-4 text-amber-800" />
+                          <span>Kho mã ưu đãi</span>
+                        </Link>
+                      </>
                     )}
 
                     <Link
@@ -286,6 +310,14 @@ export const PublicLayout: React.FC = () => {
                         >
                           <Receipt className="h-4 w-4 text-amber-800" />
                           <span>Phiếu lương của tôi</span>
+                        </Link>
+                        <Link
+                          to="/employee/stock-exports"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                        >
+                          <PackageCheck className="h-4 w-4 text-amber-800" />
+                          <span>Yêu cầu xuất kho</span>
                         </Link>
                       </>
                     )}

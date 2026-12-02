@@ -95,6 +95,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         seedOrdersAndRevenue(customerUser, adminUser);
         seedOperatingExpenses(adminUser);
         seedCustomerSavedMenus(customerUser);
+        seedStockExportRequests(adminUser, empUser);
     }
 
     private User ensureUserExists(String fullName, String email, String rawPassword, String phone, Role role) {
@@ -612,6 +613,74 @@ public class DemoDataInitializer implements ApplicationRunner {
                     "VALUES (?, ?, ?, ?) ON CONFLICT (saved_menu_id, dish_id) DO NOTHING",
                     savedMenuId, dishId, qty, order
             );
+        }
+    }
+
+    private void seedStockExportRequests(User adminUser, User employeeUser) {
+        Integer existing = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM stock_export_requests WHERE code LIKE 'PXK-DEMO-%'", Integer.class);
+        if (existing != null && existing > 0) return;
+
+        Long ing1 = jdbcTemplate.queryForObject("SELECT id FROM ingredients WHERE code = 'ING-TOM-SU'", Long.class);
+        Long ing2 = jdbcTemplate.queryForObject("SELECT id FROM ingredients WHERE code = 'ING-GA-TA'", Long.class);
+        Long ing3 = jdbcTemplate.queryForObject("SELECT id FROM ingredients WHERE code = 'ING-BO-MY'", Long.class);
+        if (ing1 == null || ing2 == null || ing3 == null) return;
+
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        Long adminId = adminUser != null ? adminUser.getId() : null;
+        String adminName = adminUser != null ? adminUser.getFullName() : "Quản Trị Viên";
+        Long empId = employeeUser != null ? employeeUser.getId() : null;
+        String empName = employeeUser != null ? employeeUser.getFullName() : "Điều Phối Viên Tiệc";
+
+        // 1. PXK-DEMO-001: Đã xuất 2 đợt & NV xác nhận đủ
+        jdbcTemplate.update(
+                "INSERT INTO stock_export_requests (code, recipient_user_id, recipient_name, recipient_role, purpose, needed_at, " +
+                "status, export_batch_count, admin_fulfillment_note, requested_by, requested_by_name, completed_by, completed_by_name, completed_at, " +
+                "employee_confirmed_status, employee_confirm_note, employee_confirmed_by, employee_confirmed_by_name, employee_confirmed_at) " +
+                "VALUES ('PXK-DEMO-001', ?, ?, 'Bếp trưởng & Điều phối tiệc', 'Xuất nguyên liệu sơ chế tiệc 10 bàn sảnh Ngọc Lan', ?, " +
+                "'CONFIRMED_FULL', 2, 'Đã bàn giao đủ 2 đợt trước giờ nấu', ?, ?, ?, ?, ?, 'CONFIRMED_FULL', 'Đã kiểm đếm đủ số lượng và chất lượng tươi sống', ?, ?, ?) " +
+                "ON CONFLICT (code) DO NOTHING",
+                empId, empName, Timestamp.from(now.minusDays(2).toInstant()),
+                empId, empName, adminId, adminName, Timestamp.from(now.minusDays(2).plusHours(2).toInstant()),
+                empId, empName, Timestamp.from(now.minusDays(2).plusHours(3).toInstant())
+        );
+        Long r1 = jdbcTemplate.queryForObject("SELECT id FROM stock_export_requests WHERE code = 'PXK-DEMO-001'", Long.class);
+        if (r1 != null) {
+            jdbcTemplate.update("INSERT INTO stock_export_request_items (request_id, ingredient_id, unit, requested_quantity, issued_quantity, note) VALUES (?, ?, 'kg', 12.000, 12.000, 'Tôm sú tươi loại 1') ON CONFLICT DO NOTHING", r1, ing1);
+            jdbcTemplate.update("INSERT INTO stock_export_request_items (request_id, ingredient_id, unit, requested_quantity, issued_quantity, note) VALUES (?, ?, 'kg', 10.000, 10.000, 'Gà ta làm sạch') ON CONFLICT DO NOTHING", r1, ing2);
+            jdbcTemplate.update("INSERT INTO stock_export_batches (request_id, batch_no, handed_over_to, note, issued_by, issued_by_name, issued_at) VALUES (?, 1, ?, 'Đợt 1: Xuất trước tôm sú sơ chế buổi sáng', ?, ?, ?) ON CONFLICT DO NOTHING", r1, empName, adminId, adminName, Timestamp.from(now.minusDays(2).plusHours(1).toInstant()));
+            jdbcTemplate.update("INSERT INTO stock_export_batches (request_id, batch_no, handed_over_to, note, issued_by, issued_by_name, issued_at) VALUES (?, 2, ?, 'Đợt 2: Xuất gà ta trước giờ lên món', ?, ?, ?) ON CONFLICT DO NOTHING", r1, empName, adminId, adminName, Timestamp.from(now.minusDays(2).plusHours(2).toInstant()));
+        }
+
+        // 2. PXK-DEMO-002: Xuất thiếu (ISSUED_SHORT) chờ nhân viên xác nhận
+        jdbcTemplate.update(
+                "INSERT INTO stock_export_requests (code, recipient_user_id, recipient_name, recipient_role, purpose, needed_at, " +
+                "status, export_batch_count, admin_fulfillment_note, shortage_reason, requested_by, requested_by_name, completed_by, completed_by_name, completed_at) " +
+                "VALUES ('PXK-DEMO-002', ?, ?, 'Bếp nóng', 'Xuất thịt bò & tôm chuẩn bị tiệc doanh nghiệp', ?, " +
+                "'ISSUED_SHORT', 1, 'Đã xuất phần tồn kho đạt chuẩn', 'Kho bò Mỹ chỉ còn 8kg đạt chuẩn, thiếu 2kg chờ NCC giao bổ sung chiều nay', ?, ?, ?, ?, ?) " +
+                "ON CONFLICT (code) DO NOTHING",
+                empId, empName, Timestamp.from(now.plusHours(4).toInstant()),
+                empId, empName, adminId, adminName, Timestamp.from(now.minusHours(1).toInstant())
+        );
+        Long r2 = jdbcTemplate.queryForObject("SELECT id FROM stock_export_requests WHERE code = 'PXK-DEMO-002'", Long.class);
+        if (r2 != null) {
+            jdbcTemplate.update("INSERT INTO stock_export_request_items (request_id, ingredient_id, unit, requested_quantity, issued_quantity, note) VALUES (?, ?, 'kg', 10.000, 8.000, 'Thiếu 2kg') ON CONFLICT DO NOTHING", r2, ing3);
+            jdbcTemplate.update("INSERT INTO stock_export_batches (request_id, batch_no, handed_over_to, note, issued_by, issued_by_name, issued_at) VALUES (?, 1, ?, 'Xuất đợt 1 toàn bộ 8kg đạt chuẩn', ?, ?, ?) ON CONFLICT DO NOTHING", r2, empName, adminId, adminName, Timestamp.from(now.minusHours(1).toInstant()));
+        }
+
+        // 3. PXK-DEMO-003: Chờ xuất kho (PENDING)
+        jdbcTemplate.update(
+                "INSERT INTO stock_export_requests (code, recipient_user_id, recipient_name, recipient_role, purpose, needed_at, " +
+                "status, export_batch_count, requested_by, requested_by_name) " +
+                "VALUES ('PXK-DEMO-003', ?, ?, 'Bếp phó chế biến', 'Đề nghị xuất nguyên liệu chuẩn bị tiệc gia đình ngày mai', ?, " +
+                "'PENDING', 0, ?, ?) ON CONFLICT (code) DO NOTHING",
+                empId, empName, Timestamp.from(now.plusDays(1).withHour(8).withMinute(0).toInstant()),
+                empId, empName
+        );
+        Long r3 = jdbcTemplate.queryForObject("SELECT id FROM stock_export_requests WHERE code = 'PXK-DEMO-003'", Long.class);
+        if (r3 != null) {
+            jdbcTemplate.update("INSERT INTO stock_export_request_items (request_id, ingredient_id, unit, requested_quantity, issued_quantity, note) VALUES (?, ?, 'kg', 6.000, 0.000, 'Sơ chế lúc 8h sáng') ON CONFLICT DO NOTHING", r3, ing1);
+            jdbcTemplate.update("INSERT INTO stock_export_request_items (request_id, ingredient_id, unit, requested_quantity, issued_quantity, note) VALUES (?, ?, 'kg', 5.000, 0.000, NULL) ON CONFLICT DO NOTHING", r3, ing2);
         }
     }
 }
