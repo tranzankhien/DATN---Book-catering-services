@@ -67,12 +67,13 @@ public class AdminReportsController {
     @GetMapping("/revenue/trend")
     public ResponseEntity<ApiResponse<List<TimeSeriesPoint>>> getRevenueTrend(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(defaultValue = "DAY") String groupBy
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.minusDays(29);
         validateDateRange(start, end);
-        List<TimeSeriesPoint> trend = revenueReportService.getRevenueTrend(start, end);
+        List<TimeSeriesPoint> trend = revenueReportService.getRevenueTrend(start, end, groupBy);
         return ResponseEntity.ok(ApiResponse.success(trend, "Tải xu hướng doanh thu thành công"));
     }
 

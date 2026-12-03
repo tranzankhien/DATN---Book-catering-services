@@ -327,5 +327,15 @@ class Phase9AuditFixesIntegrationTest {
             assertThat(csv[1] & 0xFF).isEqualTo(0xBB);
             assertThat(csv[2] & 0xFF).isEqualTo(0xBF);
         }
+
+        String trendBody = mockMvc.perform(get("/api/v1/admin/reports/revenue/trend")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("startDate", "2026-01-01")
+                        .param("endDate", "2026-12-31")
+                        .param("groupBy", "MONTH"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var trendData = objectMapper.readTree(trendBody).path("data");
+        assertThat(trendData.size()).isEqualTo(12);
     }
 }

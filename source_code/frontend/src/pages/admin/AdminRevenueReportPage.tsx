@@ -15,6 +15,8 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -87,6 +89,22 @@ export const AdminRevenueReportPage: React.FC = () => {
     loadData(dateRange, 0, groupBy);
   }, [dateRange, groupBy]);
 
+  const handleDateRangeChange = (newRange: DateRange) => {
+    setDateRange(newRange);
+    if (newRange.startDate && newRange.endDate) {
+      const startMs = new Date(newRange.startDate).getTime();
+      const endMs = new Date(newRange.endDate).getTime();
+      const diffDays = Math.max(0, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)));
+      if (diffDays > 90) {
+        setGroupBy('MONTH');
+      } else if (diffDays > 35) {
+        setGroupBy('WEEK');
+      } else {
+        setGroupBy('DAY');
+      }
+    }
+  };
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     loadData(dateRange, newPage, groupBy);
@@ -124,7 +142,7 @@ export const AdminRevenueReportPage: React.FC = () => {
       <ReportDateFilter
         startDate={dateRange.startDate}
         endDate={dateRange.endDate}
-        onChange={setDateRange}
+        onChange={handleDateRangeChange}
         onRefresh={() => loadData(dateRange, page, groupBy)}
         onExportCsv={handleExportCsv}
         exportLoading={exportLoading}
@@ -219,36 +237,67 @@ export const AdminRevenueReportPage: React.FC = () => {
 
         <div className="h-72 w-full">
           {trends.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={trends} margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f4" />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 11, fill: '#78716c' }}
-                  tickFormatter={(val) => {
-                    if (!val) return '';
-                    const parts = val.split('-');
-                    return parts.length >= 3 ? `${parts[2]}/${parts[1]}` : val;
-                  }}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: '#78716c' }}
-                  tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`}
-                />
-                <Tooltip
-                  formatter={(value: any) => [`${Number(value || 0).toLocaleString('vi-VN')} ₫`, 'Doanh thu']}
-                  labelFormatter={(label) => `Thời gian: ${label}`}
-                  contentStyle={{
-                    backgroundColor: '#1c1917',
-                    color: '#ffffff',
-                    borderRadius: '12px',
-                    border: 'none',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="value" fill="#059669" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            trends.length > 62 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trends} margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#059669" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f4" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#78716c' }} />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#78716c' }}
+                    tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`}
+                  />
+                  <Tooltip
+                    formatter={(value: any) => [`${Number(value || 0).toLocaleString('vi-VN')} ₫`, 'Doanh thu']}
+                    labelFormatter={(label) => `Thời gian: ${label}`}
+                    contentStyle={{
+                      backgroundColor: '#1c1917',
+                      color: '#ffffff',
+                      borderRadius: '12px',
+                      border: 'none',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke="#059669"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#revAreaGrad)"
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={trends} margin={{ top: 10, right: 20, left: 20, bottom: 0 }} barCategoryGap="20%">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f4" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#78716c' }} />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#78716c' }}
+                    tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`}
+                  />
+                  <Tooltip
+                    formatter={(value: any) => [`${Number(value || 0).toLocaleString('vi-VN')} ₫`, 'Doanh thu']}
+                    labelFormatter={(label) => `Thời gian: ${label}`}
+                    contentStyle={{
+                      backgroundColor: '#1c1917',
+                      color: '#ffffff',
+                      borderRadius: '12px',
+                      border: 'none',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="value" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={52} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            )
           ) : (
             <div className="h-full flex items-center justify-center text-xs text-stone-400">
               Chưa có dữ liệu doanh thu trong khoảng thời gian này

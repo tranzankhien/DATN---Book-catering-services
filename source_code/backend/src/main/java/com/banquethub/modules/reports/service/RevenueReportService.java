@@ -79,6 +79,10 @@ public class RevenueReportService {
     }
 
     public List<TimeSeriesPoint> getRevenueTrend(LocalDate startDate, LocalDate endDate) {
+        return getRevenueTrend(startDate, endDate, "DAY");
+    }
+
+    public List<TimeSeriesPoint> getRevenueTrend(LocalDate startDate, LocalDate endDate, String groupBy) {
         OffsetDateTime start = startDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
         OffsetDateTime end = endDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
 
@@ -99,6 +103,56 @@ public class RevenueReportService {
         }, Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
 
         List<TimeSeriesPoint> result = new ArrayList<>();
+        if ("MONTH".equalsIgnoreCase(groupBy)) {
+            LocalDate curr = startDate.withDayOfMonth(1);
+            LocalDate last = endDate.withDayOfMonth(1);
+            DateTimeFormatter monthFmt = DateTimeFormatter.ofPattern("MM/yyyy");
+            while (!curr.isAfter(last)) {
+                LocalDate mStart = curr.isBefore(startDate) ? startDate : curr;
+                LocalDate mEnd = curr.withDayOfMonth(curr.lengthOfMonth());
+                if (mEnd.isAfter(endDate)) mEnd = endDate;
+
+                BigDecimal sumRev = BigDecimal.ZERO;
+                long sumCnt = 0L;
+                LocalDate d = mStart;
+                while (!d.isAfter(mEnd)) {
+                    TimeSeriesPoint p = pointsMap.get(d);
+                    if (p != null) {
+                        sumRev = sumRev.add(p.getValue());
+                        sumCnt += p.getCount() != null ? p.getCount() : 0L;
+                    }
+                    d = d.plusDays(1);
+                }
+                result.add(new TimeSeriesPoint(curr.format(monthFmt), curr.toString(), sumRev, sumCnt));
+                curr = curr.plusMonths(1);
+            }
+            return result;
+        }
+
+        if ("WEEK".equalsIgnoreCase(groupBy)) {
+            DateTimeFormatter dayFmt = DateTimeFormatter.ofPattern("dd/MM");
+            LocalDate wStart = startDate;
+            while (!wStart.isAfter(endDate)) {
+                LocalDate wEnd = wStart.plusDays(6);
+                if (wEnd.isAfter(endDate)) wEnd = endDate;
+
+                BigDecimal sumRev = BigDecimal.ZERO;
+                long sumCnt = 0L;
+                LocalDate d = wStart;
+                while (!d.isAfter(wEnd)) {
+                    TimeSeriesPoint p = pointsMap.get(d);
+                    if (p != null) {
+                        sumRev = sumRev.add(p.getValue());
+                        sumCnt += p.getCount() != null ? p.getCount() : 0L;
+                    }
+                    d = d.plusDays(1);
+                }
+                result.add(new TimeSeriesPoint(wStart.format(dayFmt), wStart.toString(), sumRev, sumCnt));
+                wStart = wStart.plusDays(7);
+            }
+            return result;
+        }
+
         LocalDate curr = startDate;
         while (!curr.isAfter(endDate)) {
             TimeSeriesPoint point = pointsMap.getOrDefault(curr,
