@@ -130,6 +130,7 @@ export const OrderDetailPage: React.FC = () => {
         quantityPerTable: it.quantityPerTable,
       })),
       tableCount: order.tableCount,
+      guestCount: order.guestCount,
       menuId: order.menuId,
     };
     sessionStorage.setItem('banquethub_builder_draft', JSON.stringify(draft));

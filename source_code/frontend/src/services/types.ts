@@ -885,9 +885,9 @@ export interface ExpenseResponse {
 
 export interface ExpenseSummaryResponse {
   totalCount: number;
-  totalAmount: number;
-  totalPaidAmount: number;
-  totalUnpaidAmount: number;
+  totalExpenses: number;
+  totalPaid: number;
+  totalUnpaid: number;
 }
 
 export interface TimeSeriesPoint {

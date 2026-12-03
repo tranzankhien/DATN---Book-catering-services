@@ -4,6 +4,7 @@ import com.banquethub.modules.ai.config.GeminiProperties;
 import com.banquethub.modules.ai.dto.AiChatMessageDto;
 import com.banquethub.modules.ai.dto.AiChatRequest;
 import com.banquethub.modules.ai.dto.AiChatResponse;
+import com.banquethub.modules.ai.dto.DishCandidateDto;
 import com.banquethub.modules.catalog.entity.Dish;
 import com.banquethub.modules.catalog.entity.DishStatus;
 import com.banquethub.modules.catalog.repository.DishRepository;
@@ -31,12 +32,19 @@ public class ChatbotService {
 
     private final GeminiProperties properties;
     private final DishRepository dishRepository;
+    private final MenuCandidateService menuCandidateService;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
 
-    public ChatbotService(GeminiProperties properties, DishRepository dishRepository, ObjectMapper objectMapper) {
+    public ChatbotService(
+            GeminiProperties properties,
+            DishRepository dishRepository,
+            MenuCandidateService menuCandidateService,
+            ObjectMapper objectMapper
+    ) {
         this.properties = properties;
         this.dishRepository = dishRepository;
+        this.menuCandidateService = menuCandidateService;
         this.objectMapper = objectMapper;
         this.restClient = RestClient.builder()
                 .requestFactory(new org.springframework.http.client.JdkClientHttpRequestFactory(
@@ -50,17 +58,39 @@ public class ChatbotService {
     public AiChatResponse chat(AiChatRequest request) {
         String userMessage = request.getMessage() != null ? request.getMessage().trim() : "";
         List<Dish> activeDishes = dishRepository.findByStatusOrderByCategoryDisplayOrderAscNameAsc(DishStatus.ACTIVE);
+        int requestedTables = extractRequestedTables(userMessage);
+        Set<Long> eligibleDishIds = menuCandidateService.getEligibleCandidates(null, requestedTables).stream()
+                .map(DishCandidateDto::getId)
+                .collect(Collectors.toSet());
+        List<Dish> eligibleDishes = activeDishes.stream()
+                .filter(d -> eligibleDishIds.contains(d.getId()))
+                .toList();
+        List<Dish> dishesForChat = eligibleDishes.isEmpty() ? activeDishes : eligibleDishes;
 
         if (properties.isEnabled() && properties.getApiKey() != null && !properties.getApiKey().isBlank()) {
             try {
-                return callGeminiChat(userMessage, request.getHistory(), activeDishes);
+                return callGeminiChat(userMessage, request.getHistory(), dishesForChat);
             } catch (Exception e) {
                 log.warn("Gemini chatbot error ({}: {}). Falling back to rule-based engine.",
                         e.getClass().getSimpleName(), e.getMessage());
             }
         }
 
-        return fallbackChat(userMessage, activeDishes);
+        return fallbackChat(userMessage, dishesForChat);
+    }
+
+    private int extractRequestedTables(String msg) {
+        if (msg == null || msg.isBlank()) return 1;
+        Matcher m = Pattern.compile("(?i)(\\d{1,3})\\s*bàn").matcher(msg);
+        if (m.find()) {
+            try {
+                int n = Integer.parseInt(m.group(1));
+                return Math.max(1, Math.min(500, n));
+            } catch (NumberFormatException ignored) {
+                return 1;
+            }
+        }
+        return 1;
     }
 
     private AiChatResponse callGeminiChat(String userMessage, List<AiChatMessageDto> history, List<Dish> activeDishes) {

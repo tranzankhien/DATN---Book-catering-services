@@ -116,7 +116,7 @@ export const AdminRevenueReportPage: React.FC = () => {
           <DollarSign className="h-7 w-7 text-emerald-700" /> Báo cáo phân tích doanh thu
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 mt-1">
-          Báo cáo doanh thu thực thu từ các đơn đặt tiệc đã thanh toán thành công (PAID) qua chuyển khoản ngân hàng hoặc VNPAY
+          Báo cáo doanh thu thực thu từ các đơn đặt tiệc đã thanh toán thành công (PAID) qua chuyển khoản ngân hàng hoặc SePay QR
         </p>
       </div>
 

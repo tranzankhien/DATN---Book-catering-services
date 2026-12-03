@@ -293,4 +293,39 @@ class Phase9AuditFixesIntegrationTest {
                 .andExpect(jsonPath("$.data.totalRevenue").isNumber())
                 .andExpect(jsonPath("$.data.previousPeriodRevenue").isNumber());
     }
+
+    @Test
+    @DisplayName("Profit Report khớp A - B - C - D kể cả khi có hao hụt & CSV cash-flow/expenses trả 200 UTF-8 BOM")
+    void profitAccuracyWithSpoilageAndCsvExports() throws Exception {
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+
+        String profitBody = mockMvc.perform(get("/api/v1/admin/reports/profit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("startDate", "2026-01-01")
+                        .param("endDate", "2026-12-31"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        var data = objectMapper.readTree(profitBody).path("data");
+        BigDecimal rev = data.path("paidRevenue").decimalValue();
+        BigDecimal mat = data.path("materialCost").decimalValue();
+        BigDecimal pay = data.path("internalPayrollCost").decimalValue();
+        BigDecimal exp = data.path("operatingExpenses").decimalValue();
+        BigDecimal est = data.path("estimatedProfit").decimalValue();
+
+        assertThat(est).isEqualByComparingTo(rev.subtract(mat).subtract(pay).subtract(exp));
+
+        for (String exportPath : List.of("/api/v1/admin/reports/export/cash-flow", "/api/v1/admin/reports/export/expenses")) {
+            byte[] csv = mockMvc.perform(get(exportPath)
+                            .header("Authorization", "Bearer " + adminToken)
+                            .param("startDate", "2026-01-01")
+                            .param("endDate", "2026-12-31"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsByteArray();
+            assertThat(csv.length).isGreaterThan(3);
+            assertThat(csv[0] & 0xFF).isEqualTo(0xEF);
+            assertThat(csv[1] & 0xFF).isEqualTo(0xBB);
+            assertThat(csv[2] & 0xFF).isEqualTo(0xBF);
+        }
+    }
 }

@@ -20,7 +20,19 @@ export const expenseService = {
   }): Promise<ApiResponse<{ content: ExpenseResponse[]; totalElements: number; totalPages: number; number: number }>> {
     const res = await apiClient.get<ApiResponse<{ content: ExpenseResponse[]; totalElements: number; totalPages: number; number: number }>>(
       '/admin/expenses',
-      { params }
+      {
+        params: params
+          ? {
+              fromDate: params.startDate,
+              toDate: params.endDate,
+              category: params.category || undefined,
+              status: params.status || undefined,
+              keyword: params.search || undefined,
+              page: params.page,
+              size: params.size,
+            }
+          : undefined,
+      }
     );
     return res.data;
   },
@@ -30,7 +42,14 @@ export const expenseService = {
     endDate?: string;
     category?: ExpenseCategory | '';
   }): Promise<ApiResponse<ExpenseSummaryResponse>> {
-    const res = await apiClient.get<ApiResponse<ExpenseSummaryResponse>>('/admin/expenses/summary', { params });
+    const res = await apiClient.get<ApiResponse<ExpenseSummaryResponse>>('/admin/expenses/summary', {
+      params: params
+        ? {
+            fromDate: params.startDate,
+            toDate: params.endDate,
+          }
+        : undefined,
+    });
     return res.data;
   },
 

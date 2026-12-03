@@ -52,6 +52,8 @@ services:
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "8080:8080"
+    volumes:
+      - banquet_hub_uploads:/app/uploads
 
   frontend:
     build:
@@ -67,4 +69,6 @@ services:
 volumes:
   banquet_hub_pgdata:
     name: banquet_hub_pgdata
+  banquet_hub_uploads:
+    name: banquet_hub_uploads
 

@@ -1,8 +1,11 @@
 package com.banquethub.modules.reports.service;
 
 import com.banquethub.common.exception.BusinessValidationException;
+import com.banquethub.modules.expenses.dto.ExpenseResponse;
+import com.banquethub.modules.expenses.service.ExpenseService;
 import com.banquethub.modules.reports.dto.*;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -21,17 +24,20 @@ public class ReportExportService {
     private final InventoryReportService inventoryReportService;
     private final ProfitReportService profitReportService;
     private final CashFlowReportService cashFlowReportService;
+    private final ExpenseService expenseService;
 
     public ReportExportService(
             RevenueReportService revenueReportService,
             InventoryReportService inventoryReportService,
             ProfitReportService profitReportService,
-            CashFlowReportService cashFlowReportService
+            CashFlowReportService cashFlowReportService,
+            ExpenseService expenseService
     ) {
         this.revenueReportService = revenueReportService;
         this.inventoryReportService = inventoryReportService;
         this.profitReportService = profitReportService;
         this.cashFlowReportService = cashFlowReportService;
+        this.expenseService = expenseService;
     }
 
     public byte[] exportCsv(String type, LocalDate startDate, LocalDate endDate) {
@@ -51,7 +57,11 @@ public class ReportExportService {
                     exportProfitCsv(writer, startDate, endDate);
                     break;
                 case "CASHFLOW":
+                case "CASH-FLOW":
                     exportCashFlowCsv(writer, startDate, endDate);
+                    break;
+                case "EXPENSES":
+                    exportExpensesCsv(writer, startDate, endDate);
                     break;
                 default:
                     throw new BusinessValidationException("Loại báo cáo không hỗ trợ: " + type);
@@ -133,6 +143,33 @@ public class ReportExportService {
                     "-",
                     outVal != null ? outVal.toPlainString() : "0",
                     net != null ? net.toPlainString() : "0"
+            );
+        }
+    }
+
+    private void exportExpensesCsv(PrintWriter writer, LocalDate startDate, LocalDate endDate) {
+        writer.println("Mã khoản chi,Tên khoản chi,Danh mục,Ngày phát sinh,Số tiền (VND),Trạng thái thanh toán,Ngày thanh toán,Ghi chú");
+        var page = expenseService.searchExpenses(
+                startDate,
+                endDate,
+                null,
+                null,
+                null,
+                PageRequest.of(0, 5000, Sort.by("incurredDate").descending())
+        );
+        DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter dtFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        for (ExpenseResponse e : page.getContent()) {
+            writer.printf("%s,%s,%s,%s,%s,%s,%s,%s\n",
+                    escapeCsv(e.getExpenseCode()),
+                    escapeCsv(e.getName()),
+                    escapeCsv(e.getCategoryDescription()),
+                    e.getIncurredDate() != null ? e.getIncurredDate().format(dateFmt) : "",
+                    e.getAmount() != null ? e.getAmount().toPlainString() : "0",
+                    e.getPaymentStatus() != null ? e.getPaymentStatus().name() : "",
+                    e.getPaidAt() != null ? e.getPaidAt().format(dtFmt) : "",
+                    escapeCsv(e.getNote())
             );
         }
     }

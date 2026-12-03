@@ -99,8 +99,8 @@ public class ProfitReportService {
         if (opExpenses == null) opExpenses = BigDecimal.ZERO;
         resp.setOperatingExpenses(opExpenses);
 
-        // Tổng chi phí tương ứng = B + C + D (không cộng tiền nhập hàng vào đây)
-        BigDecimal totalExpenses = materialCost.add(payrollCost).add(opExpenses);
+        // Tổng chi phí tương ứng = B + C + D (bao gồm tổn thất hao hụt kiểm kê âm)
+        BigDecimal totalExpenses = totalMaterialCost.add(payrollCost).add(opExpenses);
         resp.setTotalExpenses(totalExpenses);
 
         // Lợi nhuận ước tính = A - B - C - D (cho phép âm)

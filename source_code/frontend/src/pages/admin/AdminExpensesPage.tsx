@@ -279,7 +279,7 @@ export const AdminExpensesPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tổng chi phí phát sinh (D)</span>
           <div className="mt-2 text-2xl font-bold text-purple-700 tabular-nums">
-            {formatVnd(summary?.totalAmount)}
+            {formatVnd(summary?.totalExpenses)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Tính vào chi phí lợi nhuận theo ngày phát sinh
@@ -289,7 +289,7 @@ export const AdminExpensesPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Đã giải ngân chi trả</span>
           <div className="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">
-            {formatVnd(summary?.totalPaidAmount)}
+            {formatVnd(summary?.totalPaid)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Dòng tiền thực tế đã chi ra khỏi quỹ
@@ -299,7 +299,7 @@ export const AdminExpensesPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Chưa thanh toán (Công nợ)</span>
           <div className="mt-2 text-2xl font-bold text-amber-700 tabular-nums">
-            {formatVnd(summary?.totalUnpaidAmount)}
+            {formatVnd(summary?.totalUnpaid)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
             Khoản chi đã ghi nhận nhưng chưa thanh toán
