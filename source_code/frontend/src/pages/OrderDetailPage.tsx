@@ -143,6 +143,30 @@ export const OrderDetailPage: React.FC = () => {
     navigate('/menu-builder');
   };
 
+  useEffect(() => {
+    let active = true;
+    if (
+      order &&
+      (order.orderStatus === 'PAID' ||
+        order.orderStatus === 'PREPARING' ||
+        order.orderStatus === 'CANCELLED')
+    ) {
+      orderService
+        .getOrderCancellationRequests(order.id)
+        .then((list) => {
+          if (active) setCancellationRequests(list);
+        })
+        .catch(() => {
+          if (active) setCancellationRequests([]);
+        });
+    } else {
+      setCancellationRequests([]);
+    }
+    return () => {
+      active = false;
+    };
+  }, [order?.id, order?.orderStatus]);
+
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16">
@@ -193,29 +217,6 @@ export const OrderDetailPage: React.FC = () => {
     (order.orderStatus === 'PAID' || order.orderStatus === 'PREPARING') &&
     order.paymentStatus === 'PAID' &&
     !hasOpenCancellationRequest;
-
-  useEffect(() => {
-    let active = true;
-    if (
-      order.orderStatus === 'PAID' ||
-      order.orderStatus === 'PREPARING' ||
-      order.orderStatus === 'CANCELLED'
-    ) {
-      orderService
-        .getOrderCancellationRequests(order.id)
-        .then((list) => {
-          if (active) setCancellationRequests(list);
-        })
-        .catch(() => {
-          if (active) setCancellationRequests([]);
-        });
-    } else {
-      setCancellationRequests([]);
-    }
-    return () => {
-      active = false;
-    };
-  }, [order.id, order.orderStatus]);
 
   const handleSubmitCancellationRequest = async (e: React.FormEvent) => {
     e.preventDefault();
