@@ -2,7 +2,7 @@
 
 Tài liệu này phân tách rạch ròi thành hai nhóm Issue độc lập:
 - **Nhóm A (`ISS-26`, `ISS-23`, `ISS-13`..`16`, `ISS-20`, `ISS-24`):** Các Issue chỉnh sửa báo cáo [TranVanKhien-22014013-ĐATN-New.docx](file:///c:/DATN---Book-catering-services/source_code/docs/report/TranVanKhien-22014013-%C4%90ATN-New.docx) để đạt chuẩn trình bày, văn phong, bảng biểu, trích nguồn và kiểm chứng như [Bao-cao-tot-nghiep-Phenikaa-Bui-Van-Quoc-A4-hoan-chinh.docx](file:///c:/DATN---Book-catering-services/source_code/docs/report/m%E1%BA%ABu%20b%C3%A1o%20c%C3%A1o%20tham%20kh%E1%BA%A3o/Bao-cao-tot-nghiep-Phenikaa-Bui-Van-Quoc-A4-hoan-chinh.docx) (chi tiết bảng tiêu chí đánh giá, phân tích ảnh lỗi và mẫu chuẩn đặt tại [YEU_CAU_CHINH_SUA_BAO_CAO_DATN_BANQUETHUB.docx](file:///c:/DATN---Book-catering-services/source_code/docs/report/YEU_CAU_CHINH_SUA_BAO_CAO_DATN_BANQUETHUB.docx)).
-- **Nhóm B (`ISS-01`..`12`, `ISS-17`..`19`, `ISS-21`, `ISS-22`, `ISS-25`, `ISS-27`, `ISS-28`):** Các Issue về tính năng, sửa lỗi và nâng cấp mã nguồn Java/React/CSDL của BanquetHub (đặc tả chi tiết kèm `3` sơ đồ logic đặt tại [YEU_CAU_SUA_MA_NGUON_BANQUETHUB.docx](file:///c:/DATN---Book-catering-services/source_code/docs/report/YEU_CAU_SUA_MA_NGUON_BANQUETHUB.docx)).
+- **Nhóm B (`ISS-01`..`12`, `ISS-17`..`19`, `ISS-21`, `ISS-22`, `ISS-25`, `ISS-27`..`29`):** Các Issue về tính năng, sửa lỗi và nâng cấp mã nguồn Java/React/CSDL của BanquetHub (đặc tả chi tiết kèm `3` sơ đồ logic đặt tại [YEU_CAU_SUA_MA_NGUON_BANQUETHUB.docx](file:///c:/DATN---Book-catering-services/source_code/docs/report/YEU_CAU_SUA_MA_NGUON_BANQUETHUB.docx), riêng `ISS-29` bổ sung cho Pha 7 tích hợp sau cùng).
 
 ## Bảng tổng hợp Issue
 
@@ -43,6 +43,7 @@ Tài liệu này phân tách rạch ròi thành hai nhóm Issue độc lập:
 | `ISS-25` | Khôi phục múi giờ `Asia/Ho_Chi_Minh` tại `AuthService.java:30` và chạy lại đủ `12` lớp (`182` ca JUnit 5) lưu Surefire XML | `AuthService.java:30`, `BugFixesUnitTest` | Backend Auth & Test Suite | `OPEN (Cần sửa gấp trước khi chạy test)` |
 | `ISS-27` | Hoàn thiện cấu hình Admin cho thời gian tiệc ở tương lai và cách hiện tại tối thiểu `X` giờ | `AdminBookingSettingsPage`, `BookingSettingsService`, `OrderService`, `ChatbotService` | Admin Config, Booking Validation, AI Chatbot | `PARTIAL (Đã có khung giờ & nhập minLeadTimeHours 1..720; cần hoàn thiện bật/tắt, trần tương lai và đồng bộ)` |
 | `ISS-28` | Kiểm soát biên giá bán so với giá vốn, hoàn giá vốn khi hủy phiếu nhập và đồng bộ Báo cáo Lợi nhuận (`V26`–`V28`) | `DishFormModal`, `StockReceiptService`, `ProfitReportService` | Catalog Pricing, Inventory Costing, Profit Report | `OPEN (Cần bổ sung theo phân tích lợi nhuận & kiểm soát giá)` |
+| `ISS-29` | Chọn loại bàn tiệc `6` người hoặc `10` người/bàn, co giãn định lượng theo `%` và Admin điều chỉnh giá hai loại bàn (`V31` - Pha cuối) | `BookingSettings`, `DishFormModal`, `OrderPreviewService`, `OrderService` | Catalog, Menus, Orders, Inventory, AI, Frontend | `OPEN (Pha 7 - Tích hợp sau cùng)` |
 
 ### Đối chiếu hiện trạng mã nguồn các Issue `ISS-01` đến `ISS-11`
 
@@ -668,5 +669,37 @@ Qua kiểm tra mã nguồn hiện hành:
 ### 3. Kết quả mong muốn (Tiêu chí Đạt)
 - Admin thấy ngay giá vốn và cảnh báo lỗ ngay lúc chỉnh giá món ăn; hủy phiếu nhập sai giá đưa `avg_unit_cost` về đúng giá trị thực.
 - Báo cáo Lợi nhuận phản ánh khớp cặp Doanh thu và Giá vốn của cùng bữa tiệc (không bị ảo lãi khi đơn cuối tháng đặt cho đầu tháng sau), cố định số liệu hao hụt lịch sử và tính đủ các đơn hủy/hoàn tiền.
+
+---
+
+## ISS-29: Chọn loại bàn `6` người hoặc `10` người/bàn, co giãn định lượng theo `%` và Admin điều chỉnh giá hai loại bàn
+
+- **Loại Issue:** Feature Upgrade / Menu Scaling & Dual Table Pricing (Dự kiến: Pha 7 / `V31`, tích hợp sau cùng)
+- **Mức độ ưu tiên:** Cao
+- **Trạng thái:** `OPEN` (Đã chốt kiến trúc kế hoạch, triển khai sau Pha 6)
+
+### 1. Hiện trạng & Vấn đề cần làm rõ
+1. **Hệ thống đang cố định chuẩn bàn `10` khách và không co giãn định lượng:** Trong [V2__seed_demo_catalog.sql](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/resources/db/migration/V2__seed_demo_catalog.sql#L34), [OrderPreviewService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/service/OrderPreviewService.java#L142-L173) và [OrderService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/service/OrderService.java#L212-L291), đơn giá món và công thức `recipe_items.quantity` đều tính theo 01 phần cố định (`tableCount × quantityPerTable`), còn `guestCount` chỉ kiểm tra trong khoảng `[4 × tableCount, 15 × tableCount]`. Khách hàng không thể chọn loại bàn `6 người/bàn` hoặc `10 người/bàn`.
+2. **Thiếu cấu hình phần trăm tăng định lượng và giá ở phía Quản trị:** Quản trị viên chưa có công cụ cấu hình `%` tăng định lượng khi chuyển từ mốc chuẩn `6 người/bàn` lên `10 người/bàn`, cũng như chưa chỉnh được đơn giá riêng cho bàn `6` khách và bàn `10` khách trên từng món ăn tại [DishFormModal.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/features/admin/DishFormModal.tsx).
+3. **Lệch tham số mặc định ở mô-đun AI:** [AiMenuRecommendationRequest.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/dto/AiMenuRecommendationRequest.java#L29) và [AiMenuPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/AiMenuPage.tsx#L103) mặc định `guestsPerTable = 6`, trong khi [MenuCandidateService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/MenuCandidateService.java#L84) chỉ nhân nhu cầu nguyên liệu với `tableCount`.
+
+### 2. Hướng sửa chi tiết (`V31` - tích hợp sau Pha 6)
+1. **Cơ sở dữ liệu (`V31__table_size_scaling_and_pricing.sql`):**
+   - `catering_booking_settings`: thêm `table10_portion_increase_percent NUMERIC(5,2) NOT NULL DEFAULT 60.00` và `table10_price_increase_percent NUMERIC(5,2) NOT NULL DEFAULT 60.00` (đều kiểm `BETWEEN 0 AND 200`).
+   - `dishes`: đổi nghĩa `price` thành đơn giá gốc **bàn `6` khách (`100%`)** và thêm `price_table_10 NUMERIC(15,2) NULL` (cho phép Admin ghi đè giá bàn `10` khách trên từng món; nếu `NULL` thì hệ thống tự quy đổi theo `table10_price_increase_percent` làm tròn bội số `1.000 VNĐ`). Thêm cột đối chiếu loại bàn trên `dish_price_histories` nếu ghi nhận lịch sử giá bàn `10`.
+   - `orders`: thêm `guests_per_table INT NOT NULL DEFAULT 6 CHECK (guests_per_table IN (6, 10))`, `portion_scale_percent NUMERIC(5,2) NOT NULL DEFAULT 0.00`, `price_scale_percent NUMERIC(5,2) NOT NULL DEFAULT 0.00` làm snapshot bất biến cho đơn đặt (các đơn lịch sử cũ được backfill `guests_per_table = 10`, `portion_scale_percent = 0`, `price_scale_percent = 0`).
+   - `customer_saved_menus`: thêm `default_guests_per_table INT NOT NULL DEFAULT 6 CHECK (default_guests_per_table IN (6, 10))`.
+   - Quy đổi dữ liệu mẫu `dishes.price` và `recipe_items.quantity` từ quy mô `10` người cũ về mốc `6` người (`× 0.60`, làm tròn giá `1.000đ` và định lượng `3` chữ số thập phân) hoặc lưu giá bàn `10` tương ứng.
+2. **Backend:**
+   - Chuẩn hóa helper dùng chung giữa `OrderPreviewService`, `OrderService`, `MenuService`, `CustomerSavedMenuService` và `MenuCandidateService`: khi `guestsPerTable = 6` áp hệ số `1.0000`, khi `guestsPerTable = 10` nhân định lượng nguyên liệu với `(1 + table10PortionIncreasePercent / 100)` (làm tròn `3` số thập phân) và dùng `priceTable10` (nếu có) hoặc giá quy đổi làm tròn `1.000đ`.
+   - Cập nhật biên `guestCount`: bàn `6` nhận `[4 × tableCount, 7 × tableCount]`; bàn `10` nhận `[8 × tableCount, 12 × tableCount]`.
+3. **Frontend (Quản trị & Khách hàng):**
+   - [AdminBookingSettingsPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/admin/AdminBookingSettingsPage.tsx): cấu hình `%` tăng định lượng nguyên liệu và `%` tăng giá bán mặc định cho bàn `10` khách.
+   - [DishFormModal.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/features/admin/DishFormModal.tsx): cho phép Admin chỉnh trực tiếp giá bàn `6` khách và tùy chọn chỉnh riêng giá bàn `10` khách, hiển thị đối chiếu công thức nguyên liệu và cảnh báo lỗ ở cả hai quy mô bàn.
+   - [CatalogPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/CatalogPage.tsx), [DishDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/DishDetailPage.tsx), [MenuDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MenuDetailPage.tsx), [MenuBuilderPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MenuBuilderPage.tsx), [CheckoutPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/CheckoutPage.tsx), [AiMenuPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/AiMenuPage.tsx): bổ sung chọn loại bàn `6 người/bàn` hoặc `10 người/bàn`, hiển thị định lượng và giá theo loại bàn đã chọn, đồng thời in rõ nhãn loại bàn trên màn hình chi tiết đơn hàng và xuất kho.
+
+### 3. Kết quả mong muốn (Tiêu chí Đạt)
+- Admin cấu hình được `%` co giãn định lượng/giá chung và chỉnh trực tiếp giá bàn `6` lẫn giá bàn `10` từng món mà không làm lệch chi phí hay biên lãi của đơn cũ.
+- Khách hàng chọn bàn `6` người hoặc bàn `10` người ở mọi điểm vào (`MenuBuilderPage`, `Menus`, `CheckoutPage`, `AiMenuPage`) thấy giá bán và kiểm tra tồn kho cập nhật đúng theo hệ số thực tế.
 
 
