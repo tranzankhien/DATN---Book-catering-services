@@ -3,6 +3,8 @@ package com.banquethub.modules.orders.service;
 import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.modules.orders.dto.BookingAvailabilityResponse;
 import com.banquethub.modules.orders.dto.BookingSettingsDto;
+import com.banquethub.modules.orders.dto.PublicBookingAvailabilityResponse;
+import com.banquethub.modules.orders.dto.PublicBookingSettingsDto;
 import com.banquethub.modules.orders.dto.ServiceSlotDto;
 import com.banquethub.modules.orders.dto.UpdateBookingSettingsRequest;
 import com.banquethub.modules.orders.entity.CateringBookingSettings;
@@ -59,6 +61,19 @@ public class BookingSettingsService {
     public BookingSettingsDto getSettings() {
         CateringBookingSettings settings = getOrDefaultSettings();
         return toDto(settings);
+    }
+
+    @Transactional(readOnly = true)
+    public PublicBookingSettingsDto getPublicSettings() {
+        CateringBookingSettings settings = getOrDefaultSettings();
+        PublicBookingSettingsDto dto = new PublicBookingSettingsDto();
+        dto.setServiceHoursEnabled(settings.isServiceHoursEnabled());
+        dto.setServiceStartTime(settings.getServiceStartTime().format(TIME_FMT));
+        dto.setServiceEndTime(settings.getServiceEndTime().format(TIME_FMT));
+        dto.setServiceSlots(parseSlots(settings.getServiceSlotsJson()));
+        dto.setMinLeadTimeHours(settings.getMinLeadTimeHours() != null ? settings.getMinLeadTimeHours() : 24);
+        dto.setMaxAdvanceBookingDays(null);
+        return dto;
     }
 
     @Transactional
@@ -121,6 +136,9 @@ public class BookingSettingsService {
 
         if (Boolean.TRUE.equals(request.getServiceHoursEnabled()) && enabledCount == 0) {
             throw new BusinessValidationException("Khi bật giới hạn khung giờ phục vụ, phải kích hoạt ít nhất 01 ca phục vụ.");
+        }
+        if (Boolean.TRUE.equals(request.getSlotLimitEnabled()) && enabledCount == 0) {
+            throw new BusinessValidationException("Khi bật giới hạn đơn theo ca, phải kích hoạt ít nhất 01 ca phục vụ.");
         }
 
         CateringBookingSettings settings = settingsRepository.findSingletonForUpdate()
@@ -188,13 +206,11 @@ public class BookingSettingsService {
             dto.setRemainingCount(dateFull ? 0 : slotRemaining);
             dto.setFull(slotFull);
             if (!slot.isEnabled()) {
-                dto.setMessage("Ca phục vụ tạm ngưng nhận đặt");
+                dto.setMessage("Khung giờ tạm ngưng nhận đặt");
             } else if (dateFull) {
-                dto.setMessage("Ngày này đã đủ đơn tối đa");
+                dto.setMessage("Ngày này đã kín lịch");
             } else if (settings.isSlotLimitEnabled() && slotBooked >= maxSlot) {
-                dto.setMessage("Ca này đã kín lịch");
-            } else if (settings.isSlotLimitEnabled()) {
-                dto.setMessage("Còn " + slotRemaining + "/" + maxSlot + " suất");
+                dto.setMessage("Khung giờ này đã kín lịch");
             } else {
                 dto.setMessage("Đang mở nhận đặt");
             }
@@ -216,6 +232,35 @@ public class BookingSettingsService {
         resp.setMinLeadTimeHours(settings.getMinLeadTimeHours() != null ? settings.getMinLeadTimeHours() : 24);
         resp.setSlots(slotResponses);
         return resp;
+    }
+
+    @Transactional(readOnly = true)
+    public PublicBookingAvailabilityResponse getPublicAvailabilityForDate(LocalDate date) {
+        BookingAvailabilityResponse full = getAvailabilityForDate(date);
+        PublicBookingAvailabilityResponse pub = new PublicBookingAvailabilityResponse();
+        pub.setDate(full.getDate());
+        pub.setDateFull(full.isDateFull());
+        pub.setServiceHoursEnabled(full.isServiceHoursEnabled());
+        pub.setServiceStartTime(full.getServiceStartTime());
+        pub.setServiceEndTime(full.getServiceEndTime());
+        pub.setMinLeadTimeHours(full.getMinLeadTimeHours());
+        pub.setMaxAdvanceBookingDays(null);
+        List<PublicBookingAvailabilityResponse.PublicSlotAvailabilityDto> pubSlots = new ArrayList<>();
+        if (full.getSlots() != null) {
+            for (BookingAvailabilityResponse.SlotAvailabilityDto s : full.getSlots()) {
+                PublicBookingAvailabilityResponse.PublicSlotAvailabilityDto ps = new PublicBookingAvailabilityResponse.PublicSlotAvailabilityDto();
+                ps.setCode(s.getCode());
+                ps.setName(s.getName());
+                ps.setStartTime(s.getStartTime());
+                ps.setEndTime(s.getEndTime());
+                ps.setEnabled(s.isEnabled());
+                ps.setFull(s.isFull());
+                ps.setMessage(s.getMessage());
+                pubSlots.add(ps);
+            }
+        }
+        pub.setSlots(pubSlots);
+        return pub;
     }
 
     /**
@@ -257,20 +302,22 @@ public class BookingSettingsService {
             }
             if (!slots.isEmpty()) {
                 if (matchedSlot == null || !matchedSlot.isEnabled()) {
-                    String enabledLabels = slots.stream()
-                            .filter(ServiceSlotDto::isEnabled)
-                            .map(s -> s.getName() + " (" + s.getStartTime() + "–" + s.getEndTime() + ")")
-                            .collect(Collectors.joining(", "));
                     throw new BusinessValidationException(
-                            "Khung giờ " + eventTime.format(TIME_FMT) + " hiện không nằm trong ca phục vụ đang mở. Các ca khả dụng: " + enabledLabels
+                            "Khung giờ " + eventTime.format(TIME_FMT) + " hiện không khả dụng. Vui lòng chọn khung giờ khác."
                     );
                 }
+            }
+        } else if (settings.isSlotLimitEnabled() && !slots.isEmpty()) {
+            if (matchedSlot == null || !matchedSlot.isEnabled()) {
+                throw new BusinessValidationException(
+                        "Khung giờ " + eventTime.format(TIME_FMT) + " hiện không khả dụng. Vui lòng chọn khung giờ khác."
+                );
             }
         }
 
         Set<OrderStatus> countedStatuses = parseStatuses(settings.getCountedStatuses());
 
-        // ISS-01: Giới hạn số đơn theo ngày
+        // ISS-01: Giới hạn số đơn theo ngày (ẩn số đếm khỏi thông báo công khai theo R2)
         if (settings.isDailyLimitEnabled()) {
             OffsetDateTime dayStart = eventDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
             OffsetDateTime dayEnd = eventDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
@@ -278,13 +325,13 @@ public class BookingSettingsService {
             int maxDay = settings.getMaxOrdersPerDay() != null ? settings.getMaxOrdersPerDay() : 15;
             if (dailyBooked >= maxDay) {
                 throw new BusinessValidationException(String.format(
-                        "Ngày %s đã đạt giới hạn tiếp nhận tối đa (%d/%d đơn tiệc). Quý khách vui lòng chọn ngày tổ chức khác.",
-                        eventDate, dailyBooked, maxDay
+                        "Ngày %s đã kín lịch nhận đặt tiệc. Quý khách vui lòng chọn ngày tổ chức khác.",
+                        eventDate
                 ));
             }
         }
 
-        // ISS-01: Giới hạn số đơn theo ca phục vụ
+        // ISS-01: Giới hạn số đơn theo ca phục vụ (ẩn số đếm và tên ca khỏi thông báo công khai theo R2)
         if (settings.isSlotLimitEnabled() && matchedSlot != null) {
             LocalTime sStart = LocalTime.parse(matchedSlot.getStartTime(), TIME_FMT);
             LocalTime sEnd = LocalTime.parse(matchedSlot.getEndTime(), TIME_FMT);
@@ -297,9 +344,8 @@ public class BookingSettingsService {
             int maxSlot = settings.getMaxOrdersPerSlot() != null ? settings.getMaxOrdersPerSlot() : 6;
             if (slotBooked >= maxSlot) {
                 throw new BusinessValidationException(String.format(
-                        "%s (%s–%s) ngày %s đã nhận đủ số đơn tối đa (%d/%d đơn). Vui lòng chọn ca khác hoặc ngày khác.",
-                        matchedSlot.getName(), matchedSlot.getStartTime(), matchedSlot.getEndTime(),
-                        eventDate, slotBooked, maxSlot
+                        "Khung giờ %s–%s ngày %s đã kín lịch. Vui lòng chọn khung giờ khác hoặc ngày khác.",
+                        matchedSlot.getStartTime(), matchedSlot.getEndTime(), eventDate
                 ));
             }
         }

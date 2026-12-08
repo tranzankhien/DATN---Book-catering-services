@@ -2,8 +2,8 @@ import { apiClient } from './apiClient';
 import type { ApiResponse, IngredientDto } from './types';
 
 export type StockExportRequestStatus =
-  | 'REQUESTED'
-  | 'PARTIALLY_ISSUED'
+  | 'PENDING'
+  | 'IN_PROGRESS'
   | 'ISSUED_FULL'
   | 'ISSUED_SHORT'
   | 'CONFIRMED_FULL'

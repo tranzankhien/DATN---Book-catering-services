@@ -1219,6 +1219,36 @@ export interface BookingAvailabilityResponse {
   slots: SlotAvailabilityDto[];
 }
 
+export interface PublicBookingSettingsDto {
+  serviceHoursEnabled: boolean;
+  serviceStartTime: string;
+  serviceEndTime: string;
+  serviceSlots: ServiceSlotDto[];
+  minLeadTimeHours: number;
+  maxAdvanceBookingDays?: number | null;
+}
+
+export interface PublicSlotAvailabilityDto {
+  code: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  enabled: boolean;
+  full: boolean;
+  message?: string | null;
+}
+
+export interface PublicBookingAvailabilityResponse {
+  date: string;
+  dateFull: boolean;
+  serviceHoursEnabled: boolean;
+  serviceStartTime: string;
+  serviceEndTime: string;
+  minLeadTimeHours: number;
+  maxAdvanceBookingDays?: number | null;
+  slots: PublicSlotAvailabilityDto[];
+}
+
 export interface SavedMenuItemRequest {
   dishId: number;
   quantityPerTable: number;

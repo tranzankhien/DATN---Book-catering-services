@@ -49,7 +49,10 @@ export const DishDetailPage: React.FC = () => {
       } else {
         items.push({ dishId: dish.id, quantityPerTable: portionsPerTable });
       }
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ items, tableCount: savedTables }));
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ items, tableCount: savedTables, guestCount: savedTables * 10 })
+      );
     } catch {
       // ignore
     }

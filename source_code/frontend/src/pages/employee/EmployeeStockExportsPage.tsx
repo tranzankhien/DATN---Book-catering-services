@@ -23,8 +23,8 @@ import { extractErrorMessage } from '../../services/apiClient';
 import { formatDateTimeVn, formatQuantity } from '../../hooks/useFormatters';
 
 const STATUS_META: Record<StockExportRequestStatus, { label: string; className: string }> = {
-  REQUESTED: { label: 'Chờ thủ kho xuất', className: 'bg-amber-50 text-amber-800 border-amber-200' },
-  PARTIALLY_ISSUED: { label: 'Đang xuất theo đợt', className: 'bg-sky-50 text-sky-800 border-sky-200' },
+  PENDING: { label: 'Chờ thủ kho xuất', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+  IN_PROGRESS: { label: 'Đang xuất theo đợt', className: 'bg-sky-50 text-sky-800 border-sky-200' },
   ISSUED_FULL: { label: 'Đã xuất đủ (Chờ xác nhận)', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   ISSUED_SHORT: { label: 'Đã xuất thiếu (Chờ xác nhận)', className: 'bg-orange-50 text-orange-800 border-orange-200' },
   CONFIRMED_FULL: { label: 'Đã xác nhận nhận đủ', className: 'bg-emerald-100 text-emerald-900 border-emerald-300' },

@@ -1,82 +1,104 @@
-import { PaymentResultPage } from '../pages/PaymentResultPage';
-import { AiMenuPage } from '../pages/AiMenuPage';
-import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
-import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage';
-import React from 'react';
+import React, { Suspense, Component, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { HomePage } from '../pages/HomePage';
-import { CatalogPage } from '../pages/CatalogPage';
-import { DishDetailPage } from '../pages/DishDetailPage';
-import { LoginPage } from '../pages/LoginPage';
-import { InternalLoginPage } from '../pages/InternalLoginPage';
-import { RegisterPage } from '../pages/RegisterPage';
-import { MySavedMenusPage } from '../pages/MySavedMenusPage';
-import { MyVouchersPage } from '../pages/MyVouchersPage';
-import { AdminBookingSettingsPage } from '../pages/admin/AdminBookingSettingsPage';
+import { LoadingState } from '../components/StatusStates';
 
-// Phase 3 Customer Pages
-import { MenusPage } from '../pages/MenusPage';
-import { MenuDetailPage } from '../pages/MenuDetailPage';
-import { MenuBuilderPage } from '../pages/MenuBuilderPage';
-import { CheckoutPage } from '../pages/CheckoutPage';
-import { BookingConfirmationPage } from '../pages/BookingConfirmationPage';
-import { MyOrdersPage } from '../pages/MyOrdersPage';
-import { OrderDetailPage } from '../pages/OrderDetailPage';
+const lazyNamed = <T extends Record<string, React.ComponentType<any>>>(
+  loader: () => Promise<T>,
+  name: keyof T
+) => React.lazy(() => loader().then((m) => ({ default: m[name] })));
 
-// Admin Phase 1 & 2 Pages
-import { AdminCatalogPage } from '../pages/AdminCatalogPage';
-import { AdminInventoryOverviewPage } from '../pages/admin/AdminInventoryOverviewPage';
-import { AdminIngredientsInventoryPage } from '../pages/admin/AdminIngredientsInventoryPage';
-import { AdminSuppliersPage } from '../pages/admin/AdminSuppliersPage';
-import { AdminStockReceiptsPage } from '../pages/admin/AdminStockReceiptsPage';
-import { AdminStockReceiptCreatePage } from '../pages/admin/AdminStockReceiptCreatePage';
-import { AdminStockReceiptDetailPage } from '../pages/admin/AdminStockReceiptDetailPage';
-import { AdminStockExportsPage } from '../pages/admin/AdminStockExportsPage';
-import { AdminStockMovementsPage } from '../pages/admin/AdminStockMovementsPage';
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-md px-4 py-16 text-center space-y-3">
+          <p className="text-sm font-semibold text-stone-800">Không thể tải trang này. Vui lòng tải lại trình duyệt.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-xl bg-amber-700 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 cursor-pointer"
+          >
+            Tải lại trang
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
-// Admin Phase 3 Pages
-import { AdminMenusPage } from '../pages/admin/AdminMenusPage';
-import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
-import { AdminOrderDetailPage } from '../pages/admin/AdminOrderDetailPage';
-import { AdminReservationsPage } from '../pages/admin/AdminReservationsPage';
-import { AdminVouchersPage } from '../pages/admin/AdminVouchersPage';
+const CatalogPage = lazyNamed(() => import('../pages/CatalogPage'), 'CatalogPage');
+const DishDetailPage = lazyNamed(() => import('../pages/DishDetailPage'), 'DishDetailPage');
+const LoginPage = lazyNamed(() => import('../pages/LoginPage'), 'LoginPage');
+const InternalLoginPage = lazyNamed(() => import('../pages/InternalLoginPage'), 'InternalLoginPage');
+const RegisterPage = lazyNamed(() => import('../pages/RegisterPage'), 'RegisterPage');
+const PaymentResultPage = lazyNamed(() => import('../pages/PaymentResultPage'), 'PaymentResultPage');
+const AiMenuPage = lazyNamed(() => import('../pages/AiMenuPage'), 'AiMenuPage');
+const MySavedMenusPage = lazyNamed(() => import('../pages/MySavedMenusPage'), 'MySavedMenusPage');
+const MyVouchersPage = lazyNamed(() => import('../pages/MyVouchersPage'), 'MyVouchersPage');
+const MenusPage = lazyNamed(() => import('../pages/MenusPage'), 'MenusPage');
+const MenuDetailPage = lazyNamed(() => import('../pages/MenuDetailPage'), 'MenuDetailPage');
+const MenuBuilderPage = lazyNamed(() => import('../pages/MenuBuilderPage'), 'MenuBuilderPage');
+const CheckoutPage = lazyNamed(() => import('../pages/CheckoutPage'), 'CheckoutPage');
+const BookingConfirmationPage = lazyNamed(() => import('../pages/BookingConfirmationPage'), 'BookingConfirmationPage');
+const MyOrdersPage = lazyNamed(() => import('../pages/MyOrdersPage'), 'MyOrdersPage');
+const OrderDetailPage = lazyNamed(() => import('../pages/OrderDetailPage'), 'OrderDetailPage');
+const UserProfilePage = lazyNamed(() => import('../pages/UserProfilePage'), 'UserProfilePage');
 
-// Employee Phase 3 Pages
-import { EmployeeOrdersPage } from '../pages/employee/EmployeeOrdersPage';
-import { EmployeeOrderDetailPage } from '../pages/employee/EmployeeOrderDetailPage';
+const AdminOverviewPage = lazyNamed(() => import('../pages/admin/AdminOverviewPage'), 'AdminOverviewPage');
+const AdminPaymentsPage = lazyNamed(() => import('../pages/admin/AdminPaymentsPage'), 'AdminPaymentsPage');
+const AdminBookingSettingsPage = lazyNamed(() => import('../pages/admin/AdminBookingSettingsPage'), 'AdminBookingSettingsPage');
+const AdminCatalogPage = lazyNamed(() => import('../pages/AdminCatalogPage'), 'AdminCatalogPage');
+const AdminInventoryOverviewPage = lazyNamed(() => import('../pages/admin/AdminInventoryOverviewPage'), 'AdminInventoryOverviewPage');
+const AdminIngredientsInventoryPage = lazyNamed(() => import('../pages/admin/AdminIngredientsInventoryPage'), 'AdminIngredientsInventoryPage');
+const AdminSuppliersPage = lazyNamed(() => import('../pages/admin/AdminSuppliersPage'), 'AdminSuppliersPage');
+const AdminStockReceiptsPage = lazyNamed(() => import('../pages/admin/AdminStockReceiptsPage'), 'AdminStockReceiptsPage');
+const AdminStockReceiptCreatePage = lazyNamed(() => import('../pages/admin/AdminStockReceiptCreatePage'), 'AdminStockReceiptCreatePage');
+const AdminStockReceiptDetailPage = lazyNamed(() => import('../pages/admin/AdminStockReceiptDetailPage'), 'AdminStockReceiptDetailPage');
+const AdminStockExportsPage = lazyNamed(() => import('../pages/admin/AdminStockExportsPage'), 'AdminStockExportsPage');
+const AdminStockMovementsPage = lazyNamed(() => import('../pages/admin/AdminStockMovementsPage'), 'AdminStockMovementsPage');
+const AdminMenusPage = lazyNamed(() => import('../pages/admin/AdminMenusPage'), 'AdminMenusPage');
+const AdminOrdersPage = lazyNamed(() => import('../pages/admin/AdminOrdersPage'), 'AdminOrdersPage');
+const AdminOrderDetailPage = lazyNamed(() => import('../pages/admin/AdminOrderDetailPage'), 'AdminOrderDetailPage');
+const AdminReservationsPage = lazyNamed(() => import('../pages/admin/AdminReservationsPage'), 'AdminReservationsPage');
+const AdminVouchersPage = lazyNamed(() => import('../pages/admin/AdminVouchersPage'), 'AdminVouchersPage');
+const AdminEmployeesPage = lazyNamed(() => import('../pages/admin/AdminEmployeesPage'), 'AdminEmployeesPage');
+const AdminAttendancePage = lazyNamed(() => import('../pages/admin/AdminAttendancePage'), 'AdminAttendancePage');
+const AdminPayrollPeriodsPage = lazyNamed(() => import('../pages/admin/AdminPayrollPeriodsPage'), 'AdminPayrollPeriodsPage');
+const AdminPayrollsPage = lazyNamed(() => import('../pages/admin/AdminPayrollsPage'), 'AdminPayrollsPage');
+const AdminSalaryPaymentsPage = lazyNamed(() => import('../pages/admin/AdminSalaryPaymentsPage'), 'AdminSalaryPaymentsPage');
+const AdminDashboardPage = lazyNamed(() => import('../pages/admin/AdminDashboardPage'), 'AdminDashboardPage');
+const AdminRevenueReportPage = lazyNamed(() => import('../pages/admin/AdminRevenueReportPage'), 'AdminRevenueReportPage');
+const AdminInventoryReportPage = lazyNamed(() => import('../pages/admin/AdminInventoryReportPage'), 'AdminInventoryReportPage');
+const AdminExpensesPage = lazyNamed(() => import('../pages/admin/AdminExpensesPage'), 'AdminExpensesPage');
+const AdminPayrollReportPage = lazyNamed(() => import('../pages/admin/AdminPayrollReportPage'), 'AdminPayrollReportPage');
+const AdminProfitReportPage = lazyNamed(() => import('../pages/admin/AdminProfitReportPage'), 'AdminProfitReportPage');
+const AdminCashFlowReportPage = lazyNamed(() => import('../pages/admin/AdminCashFlowReportPage'), 'AdminCashFlowReportPage');
+const AdminUsersPage = lazyNamed(() => import('../pages/admin/AdminUsersPage'), 'AdminUsersPage');
 
-// Phase 6 Admin HR & Payroll Pages
-import { AdminEmployeesPage } from '../pages/admin/AdminEmployeesPage';
-import { AdminAttendancePage } from '../pages/admin/AdminAttendancePage';
-import { AdminPayrollPeriodsPage } from '../pages/admin/AdminPayrollPeriodsPage';
-import { AdminPayrollsPage } from '../pages/admin/AdminPayrollsPage';
-import { AdminSalaryPaymentsPage } from '../pages/admin/AdminSalaryPaymentsPage';
-
-// Phase 6 Employee Self-Service Pages
-import { EmployeeMyAttendancePage } from '../pages/employee/EmployeeMyAttendancePage';
-import { EmployeeMyPayrollsPage } from '../pages/employee/EmployeeMyPayrollsPage';
-import { EmployeeStockExportsPage } from '../pages/employee/EmployeeStockExportsPage';
-
-// Phase 7 Business Dashboard & Reports
-import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
-import { AdminRevenueReportPage } from '../pages/admin/AdminRevenueReportPage';
-import { AdminInventoryReportPage } from '../pages/admin/AdminInventoryReportPage';
-import { AdminExpensesPage } from '../pages/admin/AdminExpensesPage';
-import { AdminPayrollReportPage } from '../pages/admin/AdminPayrollReportPage';
-import { AdminProfitReportPage } from '../pages/admin/AdminProfitReportPage';
-import { AdminCashFlowReportPage } from '../pages/admin/AdminCashFlowReportPage';
-
-// User & Account Management Pages
-import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
-import { UserProfilePage } from '../pages/UserProfilePage';
+const EmployeeOrdersPage = lazyNamed(() => import('../pages/employee/EmployeeOrdersPage'), 'EmployeeOrdersPage');
+const EmployeeOrderDetailPage = lazyNamed(() => import('../pages/employee/EmployeeOrderDetailPage'), 'EmployeeOrderDetailPage');
+const EmployeeMyAttendancePage = lazyNamed(() => import('../pages/employee/EmployeeMyAttendancePage'), 'EmployeeMyAttendancePage');
+const EmployeeMyPayrollsPage = lazyNamed(() => import('../pages/employee/EmployeeMyPayrollsPage'), 'EmployeeMyPayrollsPage');
+const EmployeeStockExportsPage = lazyNamed(() => import('../pages/employee/EmployeeStockExportsPage'), 'EmployeeStockExportsPage');
 
 export const AppRouter: React.FC = () => {
   return (
     <BrowserRouter>
-      <Routes>
+      <RouteErrorBoundary>
+        <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16"><LoadingState label="Đang tải giao diện..." /></div>}>
+          <Routes>
         {/* Internal Operations Login (Admin & Employee) */}
         <Route path="/internal/login" element={<InternalLoginPage />} />
         <Route path="/admin/login" element={<InternalLoginPage />} />
@@ -247,6 +269,8 @@ export const AppRouter: React.FC = () => {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 };

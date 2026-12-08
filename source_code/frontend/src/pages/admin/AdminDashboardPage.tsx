@@ -539,7 +539,11 @@ export const AdminDashboardPage: React.FC = () => {
                   <Legend
                     verticalAlign="bottom"
                     iconType="circle"
-                    formatter={(val) => <span className="text-xs text-stone-700">{val}</span>}
+                    formatter={(val, entry: any) => (
+                      <span className="text-xs text-stone-700">
+                        {entry?.payload?.name || entry?.payload?.label || val}
+                      </span>
+                    )}
                   />
                 </PieChart>
               </ResponsiveContainer>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { extractErrorMessage } from '../services/apiClient';
+import { bookingSettingsService } from '../services/bookingSettingsService';
 import type { CategoryDto, DishSummaryDto } from '../services/types';
 import { formatVnd } from '../hooks/useFormatters';
 import { motion, AnimatePresence } from 'motion/react';
@@ -114,7 +115,7 @@ const partnerBrands = [
 ];
 
 // Data câu hỏi thường gặp (FAQ)
-const faqs = [
+const buildFaqs = (minLeadTimeHours: number) => [
   {
     question: 'Tiêu chuẩn 01 bàn tiệc tại BanquetHub phục vụ cho bao nhiêu khách?',
     answer: 'Tất cả các món ăn và bảng định lượng tại BanquetHub được chuẩn hóa chính xác cho 01 bàn tiêu chuẩn 10 khách người lớn. Khẩu phần đầy đặn, đủ để mọi thực khách đều thưởng thức trọn vẹn hương vị mà không bị thiếu hụt.',
@@ -129,7 +130,7 @@ const faqs = [
   },
   {
     question: 'Tôi cần đặt tiệc trước ngày tổ chức bao lâu?',
-    answer: 'Đối với tiệc gia đình quy mô từ 3 - 10 bàn, chúng tôi khuyến nghị đặt trước tối thiểu 48 tiếng. Đối với tiệc cưới hoặc sự kiện doanh nghiệp trên 15 bàn, quý khách nên chốt thực đơn trước 5 - 7 ngày để chúng tôi chuẩn bị chu đáo nhất khâu nguyên liệu tươi sống và nhân sự phục vụ.',
+    answer: `Khách hàng cần đặt tiệc trước thời điểm tổ chức tối thiểu ${minLeadTimeHours} giờ để nhà hàng chuẩn bị nguyên liệu tươi sống và nhân sự phục vụ chu đáo. Đối với tiệc cưới hoặc sự kiện doanh nghiệp trên 15 bàn, quý khách nên chốt thực đơn sớm hơn để được sắp xếp tốt nhất.`,
   },
   {
     question: 'BanquetHub có hỗ trợ xuất hóa đơn VAT điện tử cho doanh nghiệp không?',
@@ -140,8 +141,10 @@ const faqs = [
 export const HomePage: React.FC = () => {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [featuredDishes, setFeaturedDishes] = useState<DishSummaryDto[]>([]);
+  const [minLeadTimeHours, setMinLeadTimeHours] = useState<number>(24);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const faqs = useMemo(() => buildFaqs(minLeadTimeHours), [minLeadTimeHours]);
 
   // FAQ Accordion State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -154,12 +157,16 @@ export const HomePage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [cats, dishes] = await Promise.all([
+      const [cats, dishes, pubSettings] = await Promise.all([
         catalogService.getPublicCategories(),
         catalogService.getPublicDishes(),
+        bookingSettingsService.getPublicBookingSettings().catch(() => null),
       ]);
       setCategories(cats);
       setFeaturedDishes(dishes.slice(0, 6));
+      if (pubSettings?.minLeadTimeHours && pubSettings.minLeadTimeHours >= 24) {
+        setMinLeadTimeHours(pubSettings.minLeadTimeHours);
+      }
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {

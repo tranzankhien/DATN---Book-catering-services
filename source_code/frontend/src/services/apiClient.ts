@@ -22,6 +22,20 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    const status = error.response?.status;
+    const requestUrl = error.config?.url || '';
+    const isAuthEndpoint = requestUrl.includes('/auth/');
+    if (status === 401 && !isAuthEndpoint) {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+    return Promise.reject(error);
+  }
+);
+
 function mapHttpStatusToVietnamese(status?: number): string | null {
   switch (status) {
     case 400:

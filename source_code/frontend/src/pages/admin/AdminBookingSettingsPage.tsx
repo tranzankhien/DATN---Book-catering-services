@@ -32,10 +32,10 @@ export const AdminBookingSettingsPage: React.FC = () => {
 
   const [form, setForm] = useState<UpdateBookingSettingsRequest>({
     dailyLimitEnabled: true,
-    maxOrdersPerDay: 12,
+    maxOrdersPerDay: 15,
     slotLimitEnabled: true,
     maxOrdersPerSlot: 6,
-    countedStatuses: ['PENDING_PAYMENT', 'PAID', 'PREPARING', 'COMPLETED'],
+    countedStatuses: ['PENDING_PAYMENT', 'PAID', 'PREPARING'],
     serviceHoursEnabled: true,
     serviceStartTime: '07:30',
     serviceEndTime: '21:30',

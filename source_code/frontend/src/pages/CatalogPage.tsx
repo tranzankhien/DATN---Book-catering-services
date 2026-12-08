@@ -129,7 +129,10 @@ export const CatalogPage: React.FC = () => {
         dishId: line.dish.id,
         quantityPerTable: line.portionsPerTable,
       }));
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ items, tableCount }));
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ items, tableCount, guestCount: tableCount * 10 })
+      );
     } catch {
       // ignore
     }

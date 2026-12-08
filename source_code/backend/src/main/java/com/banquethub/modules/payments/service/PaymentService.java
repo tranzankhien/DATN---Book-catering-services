@@ -357,7 +357,18 @@ public class PaymentService {
     public Status reference(String reference,Long userId, boolean admin) {
         var payment=payments.findByTransactionReference(reference).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy giao dịch."));
         Order order = payment.getOrder();
-        if (userId != null && !admin) {
+        if (userId == null) {
+            return new Status(
+                    order.getId(),
+                    order.getOrderStatus(),
+                    order.getPaymentStatus(),
+                    config.isConfigured(),
+                    List.of(PaymentView.forCustomer(payment)),
+                    null,
+                    List.of()
+            );
+        }
+        if (!admin) {
             requireOwner(order, userId);
         }
         return buildStatus(order, admin);

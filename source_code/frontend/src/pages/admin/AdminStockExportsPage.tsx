@@ -29,8 +29,8 @@ const STATUS_META: Record<
   StockExportRequestStatus,
   { label: string; className: string }
 > = {
-  REQUESTED: { label: 'Chờ xuất kho', className: 'bg-amber-50 text-amber-800 border-amber-200' },
-  PARTIALLY_ISSUED: { label: 'Đang xuất nhiều đợt', className: 'bg-sky-50 text-sky-800 border-sky-200' },
+  PENDING: { label: 'Chờ xuất kho', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+  IN_PROGRESS: { label: 'Đang xuất nhiều đợt', className: 'bg-sky-50 text-sky-800 border-sky-200' },
   ISSUED_FULL: { label: 'Đã xuất đủ (Chờ xác nhận)', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   ISSUED_SHORT: { label: 'Đã xuất thiếu (Chờ xác nhận)', className: 'bg-orange-50 text-orange-800 border-orange-200' },
   CONFIRMED_FULL: { label: 'Nhân viên xác nhận đủ', className: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
@@ -308,8 +308,8 @@ export const AdminStockExportsPage: React.FC = () => {
             className="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 bg-white focus:border-amber-600 focus:outline-none"
           >
             <option value="">Tất cả trạng thái</option>
-            <option value="REQUESTED">Chờ xuất kho</option>
-            <option value="PARTIALLY_ISSUED">Đang xuất nhiều đợt</option>
+            <option value="PENDING">Chờ xuất kho</option>
+            <option value="IN_PROGRESS">Đang xuất nhiều đợt</option>
             <option value="ISSUED_FULL">Đã xuất đủ</option>
             <option value="ISSUED_SHORT">Đã xuất thiếu</option>
             <option value="CONFIRMED_FULL">NV xác nhận đủ</option>
@@ -700,7 +700,7 @@ export const AdminStockExportsPage: React.FC = () => {
             </div>
 
             {/* Admin Action Footer */}
-            {(selected.status === 'REQUESTED' || selected.status === 'PARTIALLY_ISSUED') && (
+            {(selected.status === 'PENDING' || selected.status === 'IN_PROGRESS') && (
               <div className="px-5 py-3.5 border-t border-stone-200 bg-stone-50 flex flex-wrap items-center justify-end gap-2">
                 {selected.exportBatchCount === 0 && (
                   <button
