@@ -57,14 +57,15 @@ class Phase8ExtensionIntegrationTest {
     @AfterEach
     void restoreDefaultsAndCleanup() {
         String defaultSlotsJson = "[{\"code\":\"MORNING\",\"name\":\"Ca Sáng\",\"startTime\":\"07:30\",\"endTime\":\"10:30\",\"enabled\":true},"
-                + "{\"code\":\"NOON\",\"name\":\"Ca Trưa\",\"startTime\":\"10:30\",\"endTime\":\"14:30\",\"enabled\":true},"
-                + "{\"code\":\"EVENING\",\"name\":\"Ca Tối\",\"startTime\":\"16:00\",\"endTime\":\"21:30\",\"enabled\":true}]";
+                + "{\"code\":\"LUNCH\",\"name\":\"Ca Trưa\",\"startTime\":\"10:30\",\"endTime\":\"14:30\",\"enabled\":true},"
+                + "{\"code\":\"AFTERNOON\",\"name\":\"Ca Chiều\",\"startTime\":\"14:30\",\"endTime\":\"17:30\",\"enabled\":true},"
+                + "{\"code\":\"DINNER\",\"name\":\"Ca Tối\",\"startTime\":\"17:30\",\"endTime\":\"21:30\",\"enabled\":true}]";
         jdbcTemplate.update(
-                "UPDATE catering_booking_settings SET daily_limit_enabled = TRUE, max_orders_per_day = 12, " +
+                "UPDATE catering_booking_settings SET daily_limit_enabled = TRUE, max_orders_per_day = 15, " +
                 "slot_limit_enabled = TRUE, max_orders_per_slot = 6, " +
-                "counted_statuses = 'PENDING_PAYMENT,PAID,PREPARING,COMPLETED', " +
+                "counted_statuses = 'PENDING_PAYMENT,PAID,PREPARING', " +
                 "service_hours_enabled = TRUE, service_start_time = '07:30:00', service_end_time = '21:30:00', " +
-                "min_lead_time_hours = 24, service_slots_json = CAST(? AS jsonb) WHERE id = 1",
+                "min_lead_time_hours = 24, service_slots_json = ? WHERE id = 1",
                 defaultSlotsJson
         );
 

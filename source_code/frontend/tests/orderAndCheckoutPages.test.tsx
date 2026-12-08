@@ -273,11 +273,109 @@ describe('Order, Checkout (R2 30m Picker) & PaymentResult UI Tests', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/48h/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/48h/i).length).toBeGreaterThan(0);
     });
     expect(screen.getByText(/Không thể tải trạng thái lịch trống theo ngày/i)).toBeInTheDocument();
     expect(screen.queryByText(/Chọn nhanh ca phục vụ/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/đơn trong ngày/i)).not.toBeInTheDocument();
+  });
+
+  it('CheckoutPage explains lead-time locked morning hours and enables morning slots when switching to next morning date', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-12-08T16:50:00+07:00').getTime());
+
+    const fourContiguousSlots = [
+      { code: 'MORNING', name: 'Ca Sáng', startTime: '07:30', endTime: '10:30', enabled: true },
+      { code: 'LUNCH', name: 'Ca Trưa', startTime: '10:30', endTime: '14:30', enabled: true },
+      { code: 'AFTERNOON', name: 'Ca Chiều', startTime: '14:30', endTime: '17:30', enabled: true },
+      { code: 'DINNER', name: 'Ca Tối', startTime: '17:30', endTime: '21:30', enabled: true },
+    ];
+
+    vi.spyOn(bookingSettingsService, 'getPublicBookingSettings').mockResolvedValueOnce({
+      serviceHoursEnabled: true,
+      serviceStartTime: '07:30',
+      serviceEndTime: '21:30',
+      minLeadTimeHours: 24,
+      serviceSlots: fourContiguousSlots,
+    });
+    vi.spyOn(bookingSettingsService, 'getBookingAvailability').mockImplementation(async (date: string) => ({
+      date,
+      dateFull: false,
+      serviceHoursEnabled: true,
+      serviceStartTime: '07:30',
+      serviceEndTime: '21:30',
+      minLeadTimeHours: 24,
+      slots: fourContiguousSlots.map((s) => ({ ...s, full: false, message: 'Đang mở nhận đặt' })),
+    }));
+    vi.spyOn(menuService, 'getMenuById').mockResolvedValueOnce({
+      id: 7,
+      name: 'Thực đơn Yến Tiệc',
+      description: 'Mô tả',
+      status: 'ACTIVE',
+      items: [
+        {
+          id: 1,
+          dishId: 1,
+          dishCode: 'D01',
+          dishName: 'Món 1',
+          dishPrice: 100000,
+          quantityPerTable: 1,
+          lineTotalPerTable: 100000,
+          displayOrder: 1,
+        },
+      ],
+      totalPricePerTable: 100000,
+    } as any);
+    vi.spyOn(orderService, 'previewMenu').mockResolvedValueOnce({
+      tableCount: 6,
+      totalPerTableAmount: 100000,
+      totalAmount: 600000,
+      canProceed: true,
+      validationMessages: [],
+      items: [
+        {
+          dishId: 1,
+          dishCode: 'D01',
+          dishName: 'Món 1',
+          unitPrice: 100000,
+          quantityPerTable: 1,
+          totalQuantity: 6,
+          lineTotal: 600000,
+        },
+      ],
+      ingredientSummaries: [],
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/checkout?menuId=7']}>
+        <Routes>
+          <Route path="/checkout" element={<CheckoutPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    // On 2026-12-09 (at 16:50 on 2026-12-08), morning options are visible with clear 24h reason and helper button
+    const switchMorningBtn = await screen.findByRole('button', { name: /Chọn sáng 10\/12\/2026/i });
+    expect(screen.getAllByText(/09\/12\/2026/i).length).toBeGreaterThan(0);
+
+    const select = screen.getByLabelText('Giờ đón khách') as HTMLSelectElement;
+    const opt0800Before = Array.from(select.options).find((o) => o.value === '08:00');
+    expect(opt0800Before).toBeDefined();
+    expect(opt0800Before?.disabled).toBe(true);
+    expect(opt0800Before?.textContent).toContain('Chưa đủ 24h đặt trước');
+
+    // Click shortcut to switch to 10/12/2026 morning -> morning hours 07:30, 08:00, 09:30 become enabled & selectable
+    fireEvent.click(switchMorningBtn);
+
+    await waitFor(() => {
+      const opt0730After = Array.from(select.options).find((o) => o.value === '07:30');
+      const opt0900After = Array.from(select.options).find((o) => o.value === '09:00');
+      expect(opt0730After?.disabled).toBe(false);
+      expect(opt0900After?.disabled).toBe(false);
+    });
+    expect(select.value).toBe('07:30');
+
+    fireEvent.change(select, { target: { value: '09:30' } });
+    expect(select.value).toBe('09:30');
   });
 
   it('PaymentResultPage blocks malformed/injected reference query and handles 404 non-existent reference cleanly', async () => {
