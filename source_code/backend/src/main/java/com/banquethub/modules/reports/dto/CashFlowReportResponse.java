@@ -13,7 +13,8 @@ public class CashFlowReportResponse {
     private BigDecimal paidToSuppliers = BigDecimal.ZERO;       // Tiền đã thanh toán cho nhà cung cấp
     private BigDecimal paidSalaries = BigDecimal.ZERO;          // Tiền lương đã chi trả
     private BigDecimal paidOperatingExpenses = BigDecimal.ZERO; // Chi phí vận hành đã trả
-    private BigDecimal recordedOutflow = BigDecimal.ZERO;       // Tổng chi ghi nhận = NCC + Lương + Vận hành
+    private BigDecimal refundedToCustomers = BigDecimal.ZERO;   // Tiền đã hoàn trả khách hàng khi hủy đơn
+    private BigDecimal recordedOutflow = BigDecimal.ZERO;       // Tổng chi ghi nhận = NCC + Lương + Vận hành + Hoàn tiền
 
     // Dòng tiền thuần
     private BigDecimal netCashFlow = BigDecimal.ZERO;           // Thu - Chi
@@ -61,6 +62,14 @@ public class CashFlowReportResponse {
 
     public void setPaidOperatingExpenses(BigDecimal paidOperatingExpenses) {
         this.paidOperatingExpenses = paidOperatingExpenses;
+    }
+
+    public BigDecimal getRefundedToCustomers() {
+        return refundedToCustomers;
+    }
+
+    public void setRefundedToCustomers(BigDecimal refundedToCustomers) {
+        this.refundedToCustomers = refundedToCustomers;
     }
 
     public BigDecimal getRecordedOutflow() {

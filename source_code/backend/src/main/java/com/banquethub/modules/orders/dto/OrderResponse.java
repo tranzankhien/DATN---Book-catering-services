@@ -41,6 +41,8 @@ public class OrderResponse {
     private BigDecimal subtotalAmount;
     private OrderStatus orderStatus;
     private PaymentStatus paymentStatus;
+    private String cancellationReason;
+    private OffsetDateTime cancelledAt;
     private OffsetDateTime paymentExpiresAt;
     private Long secondsRemaining;
     private List<OrderItemResponse> items;
@@ -80,6 +82,8 @@ public class OrderResponse {
         resp.setSubtotalAmount(order.getSubtotalAmount());
         resp.setOrderStatus(order.getOrderStatus());
         resp.setPaymentStatus(order.getPaymentStatus());
+        resp.setCancellationReason(order.getCancellationReason());
+        resp.setCancelledAt(order.getCancelledAt());
         resp.setPaymentExpiresAt(order.getPaymentExpiresAt());
 
         // Calculate seconds remaining for 15m countdown (BR-07)
@@ -265,6 +269,22 @@ public class OrderResponse {
 
     public void setPaymentStatus(PaymentStatus paymentStatus) {
         this.paymentStatus = paymentStatus;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
+    }
+
+    public OffsetDateTime getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(OffsetDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
     }
 
     public OffsetDateTime getPaymentExpiresAt() {

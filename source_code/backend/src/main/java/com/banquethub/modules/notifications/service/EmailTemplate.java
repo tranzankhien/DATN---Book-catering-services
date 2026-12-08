@@ -1,6 +1,7 @@
 package com.banquethub.modules.notifications.service;
 
 import com.banquethub.modules.orders.entity.Order;
+import com.banquethub.modules.orders.entity.OrderCancellationRequest;
 import org.springframework.web.util.HtmlUtils;
 
 import java.text.NumberFormat;
@@ -17,6 +18,9 @@ public final class EmailTemplate {
             case "PAYMENT_CONFIRMED" -> "Xác nhận đặt tiệc & Hóa đơn điện tử";
             case "ORDER_PREPARING" -> "Đơn tiệc đang được chuẩn bị";
             case "ORDER_COMPLETED" -> "Đơn tiệc đã hoàn thành mỹ mãn";
+            case "ORDER_CANCELLED" -> "Xác nhận hủy đơn đặt tiệc";
+            case "CANCELLATION_REJECTED" -> "Thông báo kết quả xem xét yêu cầu hủy đơn";
+            case "REFUND_CONFIRMED" -> "Xác nhận hoàn tiền đơn đặt tiệc";
             default -> throw new IllegalArgumentException("Unsupported email event: " + event);
         };
     }
@@ -39,6 +43,10 @@ public final class EmailTemplate {
     }
 
     public static String render(Order order, String event, String websiteUrl) {
+        return render(order, null, event, websiteUrl);
+    }
+
+    public static String render(Order order, OrderCancellationRequest cancelReq, String event, String websiteUrl) {
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN"));
         String formattedTotal = currencyFormat.format(order.getTotalAmount());
         String eventTitle = title(event);
@@ -59,6 +67,21 @@ public final class EmailTemplate {
                     &#9733; Đơn tiệc đã hoàn thành mỹ mãn
                 </span>
                 """;
+            case "ORDER_CANCELLED" -> """
+                <span style="display: inline-block; background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 6px 16px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">
+                    &#10005; Đơn tiệc đã được hủy
+                </span>
+                """;
+            case "CANCELLATION_REJECTED" -> """
+                <span style="display: inline-block; background-color: #fffbeb; color: #92400e; border: 1px solid #fde68a; padding: 6px 16px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">
+                    &#9888; Yêu cầu hủy đơn bị từ chối
+                </span>
+                """;
+            case "REFUND_CONFIRMED" -> """
+                <span style="display: inline-block; background-color: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 16px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">
+                    &#10003; Đã hoàn tiền thành công
+                </span>
+                """;
             default -> "";
         };
 
@@ -66,6 +89,17 @@ public final class EmailTemplate {
             case "PAYMENT_CONFIRMED" -> "Đơn đặt tiệc của quý khách đã được bảo đảm thành công. Hệ thống đã khóa nguồn nguyên liệu tươi ngon nhất và chuyển giao thông tin trực tiếp tới đội ngũ bếp trưởng điều phối sự kiện.";
             case "ORDER_PREPARING" -> "Đội ngũ bếp trưởng tại sảnh tiệc đang bắt tay vào chuẩn bị nguyên vật liệu và quy trình chế biến tiêu chuẩn cho buổi tiệc của bạn.";
             case "ORDER_COMPLETED" -> "BanquetHub trân trọng cảm ơn quý khách đã tin tưởng lựa chọn dịch vụ yến tiệc của chúng tôi. Chúc quý khách và gia đình, đối tác có những trải nghiệm ẩm thực trọn vẹn nhất.";
+            case "ORDER_CANCELLED" -> "Đơn đặt tiệc của quý khách đã được hủy theo yêu cầu"
+                    + (order.getCancellationReason() != null ? " (Lý do: " + esc(order.getCancellationReason()) + ")." : ".");
+            case "CANCELLATION_REJECTED" -> "Yêu cầu hủy đơn của quý khách đã được quản trị viên xem xét và từ chối"
+                    + (cancelReq != null && cancelReq.getDecisionNote() != null ? " với phản hồi: " + esc(cancelReq.getDecisionNote()) : ".");
+            case "REFUND_CONFIRMED" -> {
+                String amt = cancelReq != null && cancelReq.getRefundAmount() != null
+                        ? currencyFormat.format(cancelReq.getRefundAmount()) : "0 ₫";
+                String ref = cancelReq != null && cancelReq.getRefundReference() != null && !cancelReq.getRefundReference().isBlank()
+                        ? " (Mã tham chiếu: " + esc(cancelReq.getRefundReference()) + ")" : "";
+                yield "Khoản hoàn tiền " + amt + ref + " cho đơn đặt tiệc đã được xử lý hoàn tất.";
+            }
             default -> "";
         };
 

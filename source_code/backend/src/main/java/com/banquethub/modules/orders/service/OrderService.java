@@ -73,6 +73,18 @@ public class OrderService {
     private final com.banquethub.modules.payments.repository.PaymentTransactionRepository paymentTransactions;
     private final VoucherService voucherService;
     private final BookingSettingsService bookingSettingsService;
+    private com.banquethub.modules.payments.service.SePayQueryService sePayQueryService;
+    private com.banquethub.modules.notifications.service.EmailOutboxService emailOutboxService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSePayQueryService(com.banquethub.modules.payments.service.SePayQueryService sePayQueryService) {
+        this.sePayQueryService = sePayQueryService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setEmailOutboxService(com.banquethub.modules.notifications.service.EmailOutboxService emailOutboxService) {
+        this.emailOutboxService = emailOutboxService;
+    }
 
     public OrderService(
             OrderRepository orderRepository,
@@ -427,7 +439,7 @@ public class OrderService {
                 throw new BusinessValidationException("Bạn không có quyền truy cập đơn hàng của người khác.");
             }
         } else if (currentUser.getRole() == Role.ROLE_EMPLOYEE) {
-            if (order.getPaymentStatus() != PaymentStatus.PAID) {
+            if (!canEmployeeViewOrder(order)) {
                 throw new BusinessValidationException("Nhân viên chỉ có quyền xem đơn tiệc đã thanh toán.");
             }
         }
@@ -450,7 +462,7 @@ public class OrderService {
                 throw new BusinessValidationException("Bạn không có quyền truy cập đơn hàng của người khác.");
             }
         } else if (currentUser.getRole() == Role.ROLE_EMPLOYEE) {
-            if (order.getPaymentStatus() != PaymentStatus.PAID) {
+            if (!canEmployeeViewOrder(order)) {
                 throw new BusinessValidationException("Nhân viên chỉ có quyền xem đơn tiệc đã thanh toán.");
             }
         }
@@ -458,6 +470,15 @@ public class OrderService {
         OrderResponse resp = OrderResponse.fromEntity(order);
         reservationService.getReservationByOrderId(order.getId()).ifPresent(resp::setReservation);
         return resp;
+    }
+
+    private boolean canEmployeeViewOrder(Order order) {
+        if (order.getPaymentStatus() == PaymentStatus.PAID || order.getPaymentStatus() == PaymentStatus.REFUNDED) {
+            return true;
+        }
+        return order.getPaymentStatus() == PaymentStatus.PAYMENT_REVIEW
+                && order.getOrderStatus() != OrderStatus.PENDING_PAYMENT
+                && order.getOrderStatus() != OrderStatus.EXPIRED;
     }
 
     private static class CancelExecutionResult {
@@ -476,6 +497,22 @@ public class OrderService {
         }
         if (currentUser.getRole() == Role.ROLE_EMPLOYEE) {
             throw new BusinessValidationException("Nhân viên không có quyền hủy đơn hàng của khách hàng.");
+        }
+
+        // ISS-17: Đối soát SePay ngoài khóa bi quan DB nếu đơn còn giao dịch PENDING
+        var preCheckOrder = orderRepository.findById(id).orElse(null);
+        if (preCheckOrder != null && preCheckOrder.getOrderStatus() == OrderStatus.PENDING_PAYMENT) {
+            var pendingTx = paymentTransactions.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(id, "PENDING");
+            if (pendingTx.isPresent() && sePayQueryService != null) {
+                var probe = sePayQueryService.probeOrderStatus(pendingTx.get().getTransactionReference());
+                if (probe.outcome() == com.banquethub.modules.payments.service.SePayQueryService.ProbeOutcome.UNAVAILABLE) {
+                    throw new BusinessValidationException(probe.message());
+                }
+                if (probe.outcome() == com.banquethub.modules.payments.service.SePayQueryService.ProbeOutcome.CAPTURED) {
+                    sePayQueryService.settleCapturedProbe(probe);
+                    throw new BusinessValidationException("Đơn hàng đã được thanh toán qua SePay và vừa được quyết toán, không thể hủy trực tiếp.");
+                }
+            }
         }
 
         // Thực hiện khóa dòng bi quan (SELECT FOR UPDATE) và xử lý dứt điểm trong DUY NHẤT 1 TRANSACTION
@@ -497,17 +534,14 @@ public class OrderService {
                 throw new BusinessValidationException("Đơn hàng đã hoàn thành, không thể hủy.");
             }
 
-            if (order.getPaymentStatus() == PaymentStatus.PAYMENT_REVIEW) {
+            if (order.getPaymentStatus() == PaymentStatus.PAYMENT_REVIEW
+                    || paymentTransactions.existsByOrderIdAndStatus(id, "REVIEW_REQUIRED")) {
                 throw new BusinessValidationException("Đơn đang đối soát thanh toán.");
             }
             OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
-            // Payment creation and cancellation use the same order lock.
-            if (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT
-                    && paymentTransactions.existsByOrderIdAndStatusAndExpiresAtAfter(id, "PENDING", now)) {
-                throw new BusinessValidationException("Phiên thanh toán SePay vẫn còn hiệu lực. Vui lòng chờ kết quả hoặc đợi phiên hết hạn trước khi hủy đơn.");
-            }
             boolean isOverdue = order.getOrderStatus() == OrderStatus.EXPIRED ||
-                    (order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(now));
+                    (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT
+                            && order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(now));
 
             if (isOverdue) {
                 if (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT) {
@@ -533,12 +567,23 @@ public class OrderService {
                 throw new BusinessValidationException("Chỉ có thể hủy đơn hàng đang ở trạng thái 'Chờ thanh toán'. Trạng thái hiện tại: " + order.getOrderStatus());
             }
 
-            OrderStatus fromStatus = order.getOrderStatus();
-            order.setOrderStatus(OrderStatus.CANCELLED);
+            // Đóng các giao dịch SePay PENDING trước khi hủy đơn
+            for (var tx : paymentTransactions.findByOrderIdOrderByCreatedAtDesc(id)) {
+                if ("PENDING".equals(tx.getStatus())) {
+                    tx.setStatus("CANCELLED");
+                    paymentTransactions.save(tx);
+                }
+            }
 
+            OrderStatus fromStatus = order.getOrderStatus();
             String reason = (request != null && request.getReason() != null && !request.getReason().trim().isEmpty())
                     ? request.getReason().trim() : "Khách hàng yêu cầu hủy đơn trước khi thanh toán";
             String changedByName = currentUser.getFullName();
+
+            order.setOrderStatus(OrderStatus.CANCELLED);
+            order.setCancellationReason(reason);
+            order.setCancelledAt(now);
+            order.setCancelledBy(currentUser);
 
             OrderStatusHistory history = new OrderStatusHistory(
                     order,
@@ -555,6 +600,9 @@ public class OrderService {
             voucherService.rollbackVoucherUsage(order);
 
             Order saved = orderRepository.save(order);
+            if (emailOutboxService != null) {
+                emailOutboxService.enqueue(saved, "ORDER_CANCELLED");
+            }
             OrderResponse resp = OrderResponse.fromEntity(saved);
             reservationService.getReservationByOrderId(saved.getId()).ifPresent(resp::setReservation);
             return new CancelExecutionResult(false, resp);

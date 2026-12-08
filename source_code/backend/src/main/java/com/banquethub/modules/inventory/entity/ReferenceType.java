@@ -6,6 +6,7 @@ public enum ReferenceType {
     STOCK_RECEIPT_CANCEL,
     STOCK_ADJUSTMENT,
     STOCK_EXPORT_REQUEST,
-    ORDER
+    ORDER,
+    ORDER_CANCELLATION
 }
 

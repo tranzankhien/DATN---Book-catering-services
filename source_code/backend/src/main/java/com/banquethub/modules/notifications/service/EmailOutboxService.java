@@ -4,6 +4,8 @@ import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.notifications.dto.NotificationResponse;
 import com.banquethub.modules.orders.entity.Order;
+import com.banquethub.modules.orders.entity.OrderCancellationRequest;
+import com.banquethub.modules.orders.entity.OrderStatus;
 import com.banquethub.modules.orders.entity.PaymentStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
@@ -30,14 +32,37 @@ public class EmailOutboxService {
         this.jdbc=jdbc; this.websiteUrl=EmailTemplate.validateWebsiteUrl(websiteUrl); this.maxAttempts=Math.max(1, maxAttempts);
     }
 
-    // Must join the settlement/fulfillment transaction: never persist an independent success email.
+    // Must join the settlement/fulfillment/cancellation transaction: never persist an independent success email.
     @Transactional(propagation=Propagation.MANDATORY)
     public void enqueue(Order order, String eventType) {
-        if (order.getPaymentStatus() != PaymentStatus.PAID) throw new IllegalStateException("Email requires verified payment");
+        if ("ORDER_CANCELLED".equals(eventType)) {
+            if (order.getOrderStatus() != OrderStatus.CANCELLED) {
+                throw new IllegalStateException("Cancellation email requires cancelled order");
+            }
+        } else if (order.getPaymentStatus() != PaymentStatus.PAID) {
+            throw new IllegalStateException("Email requires verified payment");
+        }
         String title = EmailTemplate.title(eventType);
-        jdbc.update("INSERT INTO email_outbox(order_id,event_type,recipient,subject,html_body) VALUES (?,?,?,?,?) ON CONFLICT(order_id,event_type) DO NOTHING",
+        jdbc.update("""
+                INSERT INTO email_outbox(order_id, event_type, recipient, subject, html_body)
+                VALUES (?,?,?,?,?)
+                ON CONFLICT(order_id, event_type) WHERE cancellation_request_id IS NULL DO NOTHING
+                """,
                 order.getId(), eventType, order.getCustomerEmail(), "[BanquetHub] " + title + " – " + order.getOrderCode(),
-                EmailTemplate.render(order,eventType,websiteUrl));
+                EmailTemplate.render(order, eventType, websiteUrl));
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void enqueueForCancellation(Order order, OrderCancellationRequest cancelReq, String eventType) {
+        String title = EmailTemplate.title(eventType);
+        jdbc.update("""
+                INSERT INTO email_outbox(order_id, cancellation_request_id, event_type, recipient, subject, html_body)
+                VALUES (?,?,?,?,?,?)
+                ON CONFLICT(cancellation_request_id, event_type) WHERE cancellation_request_id IS NOT NULL DO NOTHING
+                """,
+                order.getId(), cancelReq.getId(), eventType, order.getCustomerEmail(),
+                "[BanquetHub] " + title + " – " + order.getOrderCode(),
+                EmailTemplate.render(order, cancelReq, eventType, websiteUrl));
     }
 
     @Transactional

@@ -429,6 +429,8 @@ export interface OrderDto {
   totalAmount: number;
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
   paymentExpiresAt?: string | null;
   secondsRemaining?: number | null;
   items: OrderItemDto[];
@@ -1046,6 +1048,7 @@ export interface CashFlowReportResponse {
   paidToSuppliers: number;
   paidSalaries: number;
   paidOperatingExpenses: number;
+  refundedToCustomers?: number;
   recordedOutflow: number;
   netCashFlow: number;
   outstandingSupplierDebt: number;
@@ -1247,6 +1250,41 @@ export interface PublicBookingAvailabilityResponse {
   minLeadTimeHours: number;
   maxAdvanceBookingDays?: number | null;
   slots: PublicSlotAvailabilityDto[];
+}
+
+export type CancellationRequestStatus =
+  | 'PENDING_REVIEW'
+  | 'APPROVED_REFUND_PENDING'
+  | 'REFUNDED'
+  | 'REJECTED';
+
+export type StockResolution = 'NONE' | 'RESTOCK_INGREDIENTS' | 'ABSORB_COST';
+export type RefundMethod = 'BANK_TRANSFER' | 'CASH' | 'SEPAY_MANUAL';
+
+export interface CancellationRequestDto {
+  id: number;
+  orderId: number;
+  orderCode: string;
+  orderTotalAmount: number;
+  customerName: string;
+  requestedById?: number;
+  requestedByName?: string;
+  handledById?: number;
+  handledByName?: string;
+  source: 'CUSTOMER' | 'ADMIN';
+  status: CancellationRequestStatus;
+  reason: string;
+  decisionNote?: string | null;
+  stockResolution: StockResolution;
+  refundAmount: number;
+  refundMethod?: RefundMethod | null;
+  refundRequestId?: string | null;
+  refundReference?: string | null;
+  refundRequestedAt?: string | null;
+  refundedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  hasStockExportRequests: boolean;
 }
 
 export interface SavedMenuItemRequest {

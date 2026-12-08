@@ -28,7 +28,12 @@ import {
 } from 'lucide-react';
 import { orderService } from '../../services/orderService';
 import type { PaymentState } from '../../services/paymentService';
-import type { OrderDto } from '../../services/types';
+import type {
+  CancellationRequestDto,
+  OrderDto,
+  RefundMethod,
+  StockResolution,
+} from '../../services/types';
 import { formatVnd, formatDateTimeVn, formatQuantity } from '../../hooks/useFormatters';
 import { LoadingState, ErrorState } from '../../components/StatusStates';
 import { useToast } from '../../hooks/useToast';
@@ -43,12 +48,20 @@ export const AdminOrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Admin Cancel Modal
+  // Admin Cancel Modal & Paid-Order Refund Review
   const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
   const [cancelReason, setCancelReason] = useState<string>('');
   const [cancelling, setCancelling] = useState<boolean>(false);
   const [paymentSnapshot, setPaymentSnapshot] = useState<PaymentState>();
   const [now, setNow] = useState(Date.now);
+  const [cancellationRequests, setCancellationRequests] = useState<CancellationRequestDto[]>([]);
+  const [stockResolution, setStockResolution] = useState<StockResolution>('RESTOCK_INGREDIENTS');
+  const [refundAmount, setRefundAmount] = useState<string>('0');
+  const [refundNow, setRefundNow] = useState<boolean>(true);
+  const [refundMethod, setRefundMethod] = useState<RefundMethod>('BANK_TRANSFER');
+  const [refundReference, setRefundReference] = useState<string>('');
+  const [decisionNote, setDecisionNote] = useState<string>('');
+  const [processingCancelAction, setProcessingCancelAction] = useState<boolean>(false);
 
   const currentPayment = paymentSnapshot?.orderId === order?.id ? paymentSnapshot : undefined;
   const eligibleToCancel = order?.orderStatus === 'PENDING_PAYMENT' && order.paymentStatus === 'UNPAID'
@@ -56,9 +69,10 @@ export const AdminOrderDetailPage: React.FC = () => {
   const hasOpenAttempt = currentPayment?.transactions.some(attempt =>
     attempt.status === 'PENDING' && Date.parse(attempt.expiresAt) > now
   );
-  const cancelHint = !currentPayment ? 'Cập nhật trạng thái thanh toán để kiểm tra khả năng hủy đơn.'
-    : hasOpenAttempt ? 'Phiên SePay đang mở. Hãy đợi kết quả từ SePay hoặc đợi phiên hết hạn.' : '';
-  const canCancel = eligibleToCancel && !cancelHint;
+  const cancelHint = hasOpenAttempt
+    ? 'Phiên SePay đang mở. Hệ thống sẽ tự động đối soát SePay trước khi hủy.'
+    : '';
+  const canCancel = eligibleToCancel;
 
   const fetchOrderDetail = async (showLoading = true) => {
     if (!id) return;
@@ -68,6 +82,9 @@ export const AdminOrderDetailPage: React.FC = () => {
       setError(null);
       const data = await orderService.getAdminOrderById(Number(id));
       setOrder(data);
+      setRefundAmount(String(data.totalAmount ?? 0));
+      const reqs = await orderService.getOrderCancellationRequests(data.id).catch(() => []);
+      setCancellationRequests(reqs);
     } catch (err) {
       if (showLoading) setError(extractErrorMessage(err));
     } finally {
@@ -208,6 +225,179 @@ export const AdminOrderDetailPage: React.FC = () => {
 
       {/* Progress & Payment Panels */}
       <OrderProgress order={order} role="admin" onUpdate={setOrder} />
+
+      {/* Admin Cancellation & Refund Review Panel (ISS-18 / ISS-19) */}
+      {(cancellationRequests.length > 0 ||
+        ((order.orderStatus === 'PAID' || order.orderStatus === 'PREPARING') && order.paymentStatus === 'PAID')) && (
+        <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-4">
+          <h3 className="text-base font-bold text-stone-900">Xử lý yêu cầu hủy &amp; hoàn tiền</h3>
+          {cancellationRequests.map((req) => (
+            <div key={req.id} className="rounded-xl border border-stone-200 bg-stone-50/60 p-4 space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-stone-900">
+                  Yêu cầu #{req.id} ({req.source}) — {req.status}
+                </span>
+                <span className="text-stone-600 tabular-nums">
+                  Hoàn dự kiến: <strong>{formatVnd(req.refundAmount)}</strong>
+                  {req.hasStockExportRequests && ' • Đã có phiếu xuất kho'}
+                </span>
+              </div>
+              <p className="text-stone-700">Lý do: {req.reason}</p>
+
+              {req.status === 'PENDING_REVIEW' && (
+                <div className="space-y-3 pt-2 border-t border-stone-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block font-semibold text-stone-700 mb-1">Xử lý kho</label>
+                      <select
+                        value={stockResolution}
+                        onChange={(e) => setStockResolution(e.target.value as StockResolution)}
+                        className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+                      >
+                        <option value="RESTOCK_INGREDIENTS">Hoàn nguyên liệu về kho</option>
+                        <option value="ABSORB_COST">Giữ chi phí tiêu hao</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-stone-700 mb-1">Số tiền hoàn (VNĐ)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={order.totalAmount}
+                        value={refundAmount}
+                        onChange={(e) => setRefundAmount(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-stone-700 mb-1">Hình thức hoàn</label>
+                      <select
+                        value={refundMethod}
+                        onChange={(e) => setRefundMethod(e.target.value as RefundMethod)}
+                        className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+                      >
+                        <option value="BANK_TRANSFER">Chuyển khoản ngân hàng</option>
+                        <option value="CASH">Tiền mặt</option>
+                        <option value="SEPAY_MANUAL">Đối soát SePay thủ công</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Mã tham chiếu giao dịch hoàn (bắt buộc nếu chuyển khoản ngay)"
+                      value={refundReference}
+                      onChange={(e) => setRefundReference(e.target.value)}
+                      className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Ghi chú duyệt / Lý do từ chối"
+                      value={decisionNote}
+                      onChange={(e) => setDecisionNote(e.target.value)}
+                      className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+                    />
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-stone-700">
+                    <input
+                      type="checkbox"
+                      checked={refundNow}
+                      onChange={(e) => setRefundNow(e.target.checked)}
+                    />
+                    <span>Hoàn tiền ngay khi duyệt</span>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={processingCancelAction}
+                      onClick={async () => {
+                        try {
+                          setProcessingCancelAction(true);
+                          await orderService.approveCancellationRequest(req.id, {
+                            decisionNote,
+                            stockResolution,
+                            refundAmount: Number(refundAmount || 0),
+                            refundNow,
+                            refundMethod,
+                            refundReference,
+                          });
+                          showToast('Đã duyệt hủy đơn thành công.', 'success');
+                          await fetchOrderDetail(false);
+                        } catch (err) {
+                          showToast(extractErrorMessage(err), 'error');
+                        } finally {
+                          setProcessingCancelAction(false);
+                        }
+                      }}
+                      className="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Duyệt hủy &amp; Hoàn tiền
+                    </button>
+                    <button
+                      type="button"
+                      disabled={processingCancelAction}
+                      onClick={async () => {
+                        if (!decisionNote.trim()) {
+                          showToast('Vui lòng nhập lý do từ chối vào ô ghi chú.', 'error');
+                          return;
+                        }
+                        try {
+                          setProcessingCancelAction(true);
+                          await orderService.rejectCancellationRequest(req.id, decisionNote.trim());
+                          showToast('Đã từ chối yêu cầu hủy đơn.', 'info');
+                          await fetchOrderDetail(false);
+                        } catch (err) {
+                          showToast(extractErrorMessage(err), 'error');
+                        } finally {
+                          setProcessingCancelAction(false);
+                        }
+                      }}
+                      className="rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Từ chối yêu cầu
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {req.status === 'APPROVED_REFUND_PENDING' && (
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
+                  <input
+                    type="text"
+                    placeholder="Mã chứng từ / tham chiếu hoàn tiền"
+                    value={refundReference}
+                    onChange={(e) => setRefundReference(e.target.value)}
+                    className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 flex-1 min-w-[200px]"
+                  />
+                  <button
+                    type="button"
+                    disabled={processingCancelAction}
+                    onClick={async () => {
+                      try {
+                        setProcessingCancelAction(true);
+                        await orderService.markCancellationRefunded(req.id, {
+                          refundMethod,
+                          refundReference,
+                          decisionNote,
+                        });
+                        showToast('Đã xác nhận hoàn tiền thành công.', 'success');
+                        await fetchOrderDetail(false);
+                      } catch (err) {
+                        showToast(extractErrorMessage(err), 'error');
+                      } finally {
+                        setProcessingCancelAction(false);
+                      }
+                    }}
+                    className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    Xác nhận đã hoàn tiền
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
       <OrderPaymentPanel
         key={order.id}
         order={order}

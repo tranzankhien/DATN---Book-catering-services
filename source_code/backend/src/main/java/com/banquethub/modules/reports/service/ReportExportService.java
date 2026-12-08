@@ -128,7 +128,7 @@ public class ReportExportService {
     }
 
     private void exportCashFlowCsv(PrintWriter writer, LocalDate startDate, LocalDate endDate) {
-        writer.println("Ngày,Dòng tiền thu mô phỏng (VND),Chi trả nhà cung cấp (VND),Chi trả lương nhân viên (VND),Chi phí vận hành đã trả (VND),Dòng tiền thuần mô phỏng (VND)");
+        writer.println("Ngày,Dòng tiền thu mô phỏng (VND),Chi trả nhà cung cấp (VND),Chi trả lương nhân viên (VND),Chi phí vận hành & Hoàn tiền (VND),Dòng tiền thuần mô phỏng (VND)");
         CashFlowReportResponse cf = cashFlowReportService.getCashFlowReport(startDate, endDate);
 
         for (TimeSeriesPoint pt : cf.getDailyCashFlow()) {

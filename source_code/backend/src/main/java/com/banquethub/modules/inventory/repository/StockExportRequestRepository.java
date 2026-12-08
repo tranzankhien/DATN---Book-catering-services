@@ -28,4 +28,6 @@ public interface StockExportRequestRepository extends JpaRepository<StockExportR
            "LEFT JOIN FETCH i.ingredient " +
            "WHERE r.id = :id")
     Optional<StockExportRequest> findDetailById(@Param("id") Long id);
+
+    List<StockExportRequest> findByOrderId(Long orderId);
 }

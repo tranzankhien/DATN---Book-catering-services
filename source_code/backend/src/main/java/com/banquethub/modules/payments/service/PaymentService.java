@@ -205,7 +205,13 @@ public class PaymentService {
             payment.setTransactionStatus("02");
             payment.setStatus("REVIEW_REQUIRED");
             payment.setFailureReason(note);
-            order.setPaymentStatus(PaymentStatus.PAYMENT_REVIEW);
+            boolean hasApprovedRefundPending = Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT EXISTS(SELECT 1 FROM order_cancellation_requests WHERE order_id = ? AND status = 'APPROVED_REFUND_PENDING')",
+                    Boolean.class, order.getId()));
+            if (order.getPaymentStatus() != PaymentStatus.REFUNDED
+                    && !(order.getOrderStatus() == OrderStatus.CANCELLED && hasApprovedRefundPending)) {
+                order.setPaymentStatus(PaymentStatus.PAYMENT_REVIEW);
+            }
             history.save(new OrderStatusHistory(order, order.getOrderStatus(), order.getOrderStatus(), null, "SEPAY", note));
         } else if ("PENDING".equals(payment.getStatus())) {
             payment.setResponseCode("00");
@@ -221,7 +227,11 @@ public class PaymentService {
     private void flagReview(Order order,PaymentTransaction payment,String reason) {
         payment.setStatus("REVIEW_REQUIRED");
         payment.setFailureReason(reason);
-        if(order.getPaymentStatus()!=PaymentStatus.PAID) order.setPaymentStatus(PaymentStatus.PAYMENT_REVIEW);
+        if (order.getPaymentStatus() != PaymentStatus.PAID
+                && order.getPaymentStatus() != PaymentStatus.REFUNDED
+                && order.getOrderStatus() != OrderStatus.CANCELLED) {
+            order.setPaymentStatus(PaymentStatus.PAYMENT_REVIEW);
+        }
         history.save(new OrderStatusHistory(order,order.getOrderStatus(),order.getOrderStatus(),null,"SEPAY",reason));
     }
 
@@ -257,7 +267,16 @@ public class PaymentService {
             payment.setFailureReason("Đã đóng đối soát thanh toán.");
             if(order.getPaymentStatus()==PaymentStatus.PAYMENT_REVIEW
                 && !payments.existsByOrderIdAndStatus(orderId,"REVIEW_REQUIRED")) {
-                order.setPaymentStatus(PaymentStatus.UNPAID);
+                boolean hasRefundedReq = Boolean.TRUE.equals(jdbc.queryForObject(
+                        "SELECT EXISTS(SELECT 1 FROM order_cancellation_requests WHERE order_id = ? AND status = 'REFUNDED')",
+                        Boolean.class, orderId));
+                if (hasRefundedReq) {
+                    order.setPaymentStatus(PaymentStatus.REFUNDED);
+                } else if (payments.existsByOrderIdAndStatus(orderId, "SUCCESS")) {
+                    order.setPaymentStatus(PaymentStatus.PAID);
+                } else {
+                    order.setPaymentStatus(PaymentStatus.UNPAID);
+                }
             }
             history.save(new OrderStatusHistory(order,order.getOrderStatus(),order.getOrderStatus(),
                 actor,actor.getFullName(),"Đã đóng đối soát thanh toán."));
