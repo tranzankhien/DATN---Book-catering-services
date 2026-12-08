@@ -73,6 +73,7 @@ export const MenuBuilderPage: React.FC = () => {
   const [tableCount, setTableCount] = useState<number>(6);
   const [guestCount, setGuestCount] = useState<number>(60);
   const [isRestored, setIsRestored] = useState<boolean>(false);
+  const [hiddenDishNotice, setHiddenDishNotice] = useState<string | null>(null);
 
   // Preview State
   const [preview, setPreview] = useState<OrderPreviewResponseDto | null>(null);
@@ -173,8 +174,10 @@ export const MenuBuilderPage: React.FC = () => {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
+          const resolvedTables = parsed.tableCount && Number(parsed.tableCount) >= 1 ? Number(parsed.tableCount) : 6;
           if (parsed.items && Array.isArray(parsed.items)) {
             const restored: SelectedDishItem[] = [];
+            const missingNames: string[] = [];
             for (const it of parsed.items) {
               const matchedDish = dishList.find((d) => d.id === it.dishId);
               if (matchedDish) {
@@ -182,18 +185,33 @@ export const MenuBuilderPage: React.FC = () => {
                   dish: matchedDish,
                   quantityPerTable: it.quantityPerTable,
                 });
+              } else {
+                missingNames.push(it.dishName ? String(it.dishName) : `Món #${it.dishId}`);
               }
             }
             setSelectedItems(restored);
+            if (missingNames.length > 0) {
+              setHiddenDishNotice(
+                `Có ${missingNames.length} món hiện đang tạm ngừng phục vụ (${missingNames.join(', ')}) đã được loại khỏi thực đơn nháp.`
+              );
+            }
           }
           if (parsed.tableCount) {
-            setTableCount(parsed.tableCount);
+            setTableCount(resolvedTables);
           }
           if (parsed.guestCount) {
-            setGuestCount(parsed.guestCount);
+            const rawGuests = Number(parsed.guestCount);
+            const minG = resolvedTables * 4;
+            const maxG = resolvedTables * 15;
+            const clampedGuests = Math.min(maxG, Math.max(minG, rawGuests));
+            setGuestCount(clampedGuests);
+          } else if (parsed.tableCount) {
+            setGuestCount(resolvedTables * 10);
           }
         } catch (e) {
           console.error('Failed to restore draft', e);
+          sessionStorage.removeItem(STORAGE_KEY);
+          setHiddenDishNotice('Bản nháp thực đơn trước đó không hợp lệ và đã được làm mới an toàn.');
         }
       }
 
@@ -243,7 +261,7 @@ export const MenuBuilderPage: React.FC = () => {
         name: saveName.trim(),
         note: saveNote.trim() || null,
         defaultTableCount: tableCount,
-        defaultGuestCount: tableCount * 10,
+        defaultGuestCount: guestCount,
         source: 'MANUAL' as const,
         items: selectedItems.map((it) => ({
           dishId: it.dish.id,
@@ -328,6 +346,13 @@ export const MenuBuilderPage: React.FC = () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
   }, [selectedItems, tableCount]);
+
+  useEffect(() => {
+    if (!isRestored) return;
+    const minG = tableCount * 4;
+    const maxG = tableCount * 15;
+    setGuestCount((prev) => (prev < minG ? minG : prev > maxG ? maxG : prev));
+  }, [tableCount, isRestored]);
 
   const handleAddDish = (dish: DishSummaryDto) => {
     setSelectedItems((prev) => {
@@ -431,6 +456,22 @@ export const MenuBuilderPage: React.FC = () => {
           Tự do lựa chọn từng món ăn theo khẩu vị riêng với định mức chi phí và tồn kho tự động kiểm tra theo thời gian thực.
         </p>
       </div>
+
+      {hiddenDishNotice && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <span>{hiddenDishNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHiddenDishNotice(null)}
+            className="text-amber-700 hover:text-amber-900 font-semibold shrink-0 cursor-pointer"
+          >
+            Đóng
+          </button>
+        </div>
+      )}
 
       {/* Main Workspace: 7 Cols Dishes Catalog, 5 Cols Custom Basket */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

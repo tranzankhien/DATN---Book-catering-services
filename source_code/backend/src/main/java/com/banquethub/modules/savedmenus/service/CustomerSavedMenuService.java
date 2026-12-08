@@ -66,18 +66,20 @@ public class CustomerSavedMenuService {
             throw new AccessDeniedException("Chỉ tài khoản Khách hàng mới có quyền lưu thực đơn cá nhân.");
         }
 
-        validateTableAndGuest(request.getDefaultTableCount(), request.getDefaultGuestCount());
+        int resolvedTables = request.getDefaultTableCount() != null ? request.getDefaultTableCount() : 5;
+        int resolvedGuests = request.getDefaultGuestCount() != null ? request.getDefaultGuestCount() : resolvedTables * 10;
+        validateTableAndGuest(resolvedTables, resolvedGuests);
         validateItems(request.getItems());
 
         CustomerSavedMenu menu = new CustomerSavedMenu();
         menu.setUser(owner);
         menu.setName(request.getName().trim());
         menu.setNote(request.getNote() != null ? request.getNote().trim() : null);
-        menu.setDefaultTableCount(request.getDefaultTableCount() != null ? request.getDefaultTableCount() : 5);
-        menu.setDefaultGuestCount(request.getDefaultGuestCount() != null ? request.getDefaultGuestCount() : menu.getDefaultTableCount() * 10);
+        menu.setDefaultTableCount(resolvedTables);
+        menu.setDefaultGuestCount(resolvedGuests);
         menu.setSource(request.getSource() != null ? request.getSource() : "MANUAL");
 
-        populateItems(menu, request.getItems());
+        populateItems(menu, request.getItems(), Set.of());
 
         CustomerSavedMenu saved = savedMenuRepository.save(menu);
         return toResponse(saved);
@@ -86,20 +88,28 @@ public class CustomerSavedMenuService {
     @Transactional
     public SavedMenuResponse updateSavedMenu(Long id, UpsertSavedMenuRequest request, Long userId) {
         CustomerSavedMenu menu = findOwnedMenu(id, userId);
-        validateTableAndGuest(request.getDefaultTableCount(), request.getDefaultGuestCount());
+        int resolvedTables = request.getDefaultTableCount() != null
+                ? request.getDefaultTableCount()
+                : (menu.getDefaultTableCount() != null ? menu.getDefaultTableCount() : 5);
+        int resolvedGuests = request.getDefaultGuestCount() != null
+                ? request.getDefaultGuestCount()
+                : (menu.getDefaultGuestCount() != null ? menu.getDefaultGuestCount() : resolvedTables * 10);
+        validateTableAndGuest(resolvedTables, resolvedGuests);
         validateItems(request.getItems());
+
+        Set<Long> existingDishIds = menu.getItems().stream()
+                .map(i -> i.getDish() != null ? i.getDish().getId() : null)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
 
         menu.setName(request.getName().trim());
         menu.setNote(request.getNote() != null ? request.getNote().trim() : null);
-        if (request.getDefaultTableCount() != null) {
-            menu.setDefaultTableCount(request.getDefaultTableCount());
-        }
-        if (request.getDefaultGuestCount() != null) {
-            menu.setDefaultGuestCount(request.getDefaultGuestCount());
-        }
+        menu.setDefaultTableCount(resolvedTables);
+        menu.setDefaultGuestCount(resolvedGuests);
 
         menu.clearItems();
-        populateItems(menu, request.getItems());
+        savedMenuRepository.flush();
+        populateItems(menu, request.getItems(), existingDishIds);
 
         CustomerSavedMenu saved = savedMenuRepository.save(menu);
         return toResponse(saved);
@@ -151,7 +161,7 @@ public class CustomerSavedMenuService {
         }
     }
 
-    private void populateItems(CustomerSavedMenu menu, List<SavedMenuItemRequest> items) {
+    private void populateItems(CustomerSavedMenu menu, List<SavedMenuItemRequest> items, Set<Long> existingDishIds) {
         List<Long> dishIds = items.stream().map(SavedMenuItemRequest::getDishId).toList();
         Map<Long, Dish> dishMap = dishRepository.findAllById(dishIds).stream()
                 .collect(Collectors.toMap(Dish::getId, Function.identity()));
@@ -162,7 +172,7 @@ public class CustomerSavedMenuService {
             if (dish == null) {
                 throw new ResourceNotFoundException("Không tìm thấy món ăn với ID: " + req.getDishId());
             }
-            if (dish.getStatus() != DishStatus.ACTIVE) {
+            if (dish.getStatus() != DishStatus.ACTIVE && !existingDishIds.contains(dish.getId())) {
                 throw new BusinessValidationException("Món '" + dish.getName() + "' hiện đang ngừng phục vụ, không thể lưu mới vào thực đơn.");
             }
 

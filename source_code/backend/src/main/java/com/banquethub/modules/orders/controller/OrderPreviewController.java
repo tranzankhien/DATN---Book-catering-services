@@ -1,10 +1,10 @@
 package com.banquethub.modules.orders.controller;
 
 import com.banquethub.common.dto.ApiResponse;
-import com.banquethub.modules.orders.dto.BookingAvailabilityResponse;
-import com.banquethub.modules.orders.dto.BookingSettingsDto;
 import com.banquethub.modules.orders.dto.OrderPreviewRequest;
 import com.banquethub.modules.orders.dto.OrderPreviewResponse;
+import com.banquethub.modules.orders.dto.PublicBookingAvailabilityResponse;
+import com.banquethub.modules.orders.dto.PublicBookingSettingsDto;
 import com.banquethub.modules.orders.service.BookingSettingsService;
 import com.banquethub.modules.orders.service.OrderPreviewService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -63,17 +63,17 @@ public class OrderPreviewController {
     }
 
     @GetMapping("/orders/booking-availability")
-    @Operation(summary = "Kiểm tra năng lực tiếp nhận đơn và các ca phục vụ theo ngày tổ chức")
-    public ResponseEntity<ApiResponse<BookingAvailabilityResponse>> getBookingAvailability(
+    @Operation(summary = "Kiểm tra tình trạng nhận đặt và khung giờ phục vụ theo ngày tổ chức")
+    public ResponseEntity<ApiResponse<PublicBookingAvailabilityResponse>> getBookingAvailability(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) {
-        BookingAvailabilityResponse response = bookingSettingsService.getAvailabilityForDate(date);
+        PublicBookingAvailabilityResponse response = bookingSettingsService.getPublicAvailabilityForDate(date);
         return ResponseEntity.ok(ApiResponse.ok("Kiểm tra lịch tiếp nhận đặt tiệc thành công", response));
     }
 
     @GetMapping("/orders/booking-settings")
     @Operation(summary = "Lấy thông tin cấu hình khung giờ và quy tắc tiếp nhận đặt tiệc công khai")
-    public ResponseEntity<ApiResponse<BookingSettingsDto>> getPublicBookingSettings() {
-        return ResponseEntity.ok(ApiResponse.ok(bookingSettingsService.getSettings()));
+    public ResponseEntity<ApiResponse<PublicBookingSettingsDto>> getPublicBookingSettings() {
+        return ResponseEntity.ok(ApiResponse.ok(bookingSettingsService.getPublicSettings()));
     }
 }

@@ -127,6 +127,7 @@ export const OrderDetailPage: React.FC = () => {
     const draft = {
       items: order.items.map((it) => ({
         dishId: it.dishId,
+        dishName: it.dishNameSnapshot,
         quantityPerTable: it.quantityPerTable,
       })),
       tableCount: order.tableCount,

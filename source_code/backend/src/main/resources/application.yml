@@ -14,6 +14,10 @@ spring:
       mail.smtp.writetimeout: 15000
   application:
     name: banquet-hub-api
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   config:
     import:
       - optional:file:.env[.properties]

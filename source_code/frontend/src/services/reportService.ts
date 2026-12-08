@@ -148,10 +148,36 @@ export const reportService = {
     const endpoint = endpointMap[type];
     if (!endpoint) return;
 
-    const res = await apiClient.get(endpoint, {
-      params,
-      responseType: 'blob',
-    });
+    let res;
+    try {
+      res = await apiClient.get(endpoint, {
+        params,
+        responseType: 'blob',
+      });
+    } catch (err: unknown) {
+      if (
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        (err as { response?: { data?: unknown } }).response?.data instanceof Blob
+      ) {
+        const errorBlob = (err as { response: { data: Blob } }).response.data;
+        if (errorBlob.type && errorBlob.type.includes('application/json')) {
+          try {
+            const text = await errorBlob.text();
+            const parsed = JSON.parse(text) as { message?: string };
+            if (parsed?.message && parsed.message.trim().length > 0) {
+              throw new Error(parsed.message);
+            }
+          } catch (parseErr) {
+            if (parseErr instanceof Error && !(parseErr instanceof SyntaxError)) {
+              throw parseErr;
+            }
+          }
+        }
+      }
+      throw err;
+    }
 
     // Extract filename from Content-Disposition if present, or generate default
     const contentDisposition = res.headers['content-disposition'];

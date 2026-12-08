@@ -188,8 +188,17 @@ class Phase8ExtensionIntegrationTest {
         OffsetDateTime targetDay = OffsetDateTime.now(VN_ZONE).plusDays(14);
         String targetDateStr = targetDay.toLocalDate().toString();
 
-        // Check availability endpoint
+        // Check public availability endpoint (R2: hides numeric capacity counts)
         mockMvc.perform(get("/api/v1/orders/booking-availability").param("date", targetDateStr))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.dateFull").value(false))
+                .andExpect(jsonPath("$.data.dailyRemainingCount").doesNotExist())
+                .andExpect(jsonPath("$.data.maxOrdersPerDay").doesNotExist());
+
+        // Check admin availability endpoint returns full numeric capacity
+        mockMvc.perform(get("/api/v1/admin/booking-settings/availability")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("date", targetDateStr))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.dailyRemainingCount").value(2));
 
