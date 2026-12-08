@@ -1,8 +1,7 @@
-// @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
-import { apiClient, extractErrorMessage, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../apiClient';
-import { reportService } from '../reportService';
+import { apiClient, extractErrorMessage, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '@/services/apiClient';
+import { reportService } from '@/services/reportService';
 
 function makeAxiosError(status?: number, data?: unknown, code?: string): AxiosError {
   const headers = new AxiosHeaders();
@@ -23,7 +22,7 @@ function makeAxiosError(status?: number, data?: unknown, code?: string): AxiosEr
   );
 }
 
-describe('Frontend Validation, Error Extraction & Blob Error Decoding', () => {
+describe('Service Layer Validation, Error Extraction & Blob Error Decoding', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
@@ -39,6 +38,12 @@ describe('Frontend Validation, Error Extraction & Blob Error Decoding', () => {
     const msgErr = makeAxiosError(409, { message: 'Đơn hàng đã có yêu cầu hủy đang mở.' });
     expect(extractErrorMessage(msgErr)).toBe('Đơn hàng đã có yêu cầu hủy đang mở.');
 
+    const forbiddenErr = makeAxiosError(403, {});
+    expect(extractErrorMessage(forbiddenErr)).toContain('không có quyền');
+
+    const notFoundErr = makeAxiosError(404, {});
+    expect(extractErrorMessage(notFoundErr)).toContain('Không tìm thấy');
+
     const timeoutErr = makeAxiosError(undefined, undefined, 'ECONNABORTED');
     expect(extractErrorMessage(timeoutErr)).toContain('quá thời gian');
 
@@ -47,6 +52,9 @@ describe('Frontend Validation, Error Extraction & Blob Error Decoding', () => {
 
     const payloadTooLarge = makeAxiosError(413, {});
     expect(extractErrorMessage(payloadTooLarge)).toContain('vượt quá dung lượng');
+
+    const rateLimit = makeAxiosError(429, {});
+    expect(extractErrorMessage(rateLimit)).toContain('thao tác quá nhanh');
 
     const genericAxios = makeAxiosError(500, {});
     expect(extractErrorMessage(genericAxios)).toContain('sự cố tạm thời');
@@ -76,7 +84,6 @@ describe('Frontend Validation, Error Extraction & Blob Error Decoding', () => {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'expired-jwt');
     localStorage.setItem(USER_STORAGE_KEY, '{"id":1}');
 
-    // Simulate response interceptor rejected handler for /auth/login
     const rejectedHandler = (apiClient.interceptors.response as unknown as {
       handlers: Array<{ rejected: (err: unknown) => Promise<never> }>;
     }).handlers[0].rejected;
@@ -86,22 +93,10 @@ describe('Frontend Validation, Error Extraction & Blob Error Decoding', () => {
     await expect(rejectedHandler(authErr)).rejects.toBe(authErr);
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('expired-jwt');
 
-    // Protected route 401 clears stored token
     const apiErr = makeAxiosError(401, { message: 'Unauthorized' });
     apiErr.config = { url: '/orders/my', headers: new AxiosHeaders() };
     await expect(rejectedHandler(apiErr)).rejects.toBe(apiErr);
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
     expect(localStorage.getItem(USER_STORAGE_KEY)).toBeNull();
-  });
-
-  it('handles malformed JSON draft safely without crashing', () => {
-    const corruptedDraft = '{invalid_json_draft: [1, 2';
-    let recovered = false;
-    try {
-      JSON.parse(corruptedDraft);
-    } catch {
-      recovered = true;
-    }
-    expect(recovered).toBe(true);
   });
 });
