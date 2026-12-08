@@ -65,6 +65,7 @@ class Phase3SpoilageEvidenceIntegrationTest {
     @AfterEach
     void cleanup() {
         for (Long receiptId : createdReceiptIds) {
+            jdbcTemplate.update("DELETE FROM supplier_payments WHERE stock_receipt_id = ?", receiptId);
             jdbcTemplate.update(
                     "DELETE FROM stock_movements WHERE reference_id = ? AND reference_type IN ('STOCK_RECEIPT', 'STOCK_RECEIPT_CANCEL')",
                     receiptId);
@@ -494,6 +495,358 @@ class Phase3SpoilageEvidenceIntegrationTest {
 
         // Tồn kho chỉ bị trừ đúng 1 lần (10 - 2 = 8)
         assertThat(ingredientRepository.findById(ing.getId()).orElseThrow().getCurrentStock()).isEqualByComparingTo("8.000");
+    }
+
+    @Test
+    @DisplayName("P3-06: Lọc danh sách điều chỉnh, đếm pending-count, API Employee list và sổ biến động chi tiết")
+    void tc06_adminFiltersAndPendingCountAndDetailMovements() throws Exception {
+        String empToken = loginInternal("employee@banquethub.vn", "Employee@123");
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+        Ingredient ing = createTestIngredient(new BigDecimal("25.000"), new BigDecimal("60000.0000"));
+
+        long pendingBefore = objectMapper.readTree(
+                mockMvc.perform(get("/api/v1/admin/inventory/adjustments/pending-count")
+                                .header("Authorization", "Bearer " + adminToken))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString())
+                .path("data").path("pendingCount").asLong();
+
+        // 1. Tạo 1 phiếu SPOILAGE (PENDING), 1 phiếu SPOILAGE (APPROVED), 1 phiếu MANUAL_CORRECTION
+        MvcResult spPendingRes = mockMvc.perform(post("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -2.0,
+                                "reason", "Báo hỏng chờ duyệt 01",
+                                "evidenceImageUrl", "/uploads/evidence/p1.png"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long pendingId = objectMapper.readTree(spPendingRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        MvcResult spApproveRes = mockMvc.perform(post("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -3.0,
+                                "reason", "Báo hỏng sẽ duyệt 02",
+                                "evidenceImageUrl", "/uploads/evidence/p2.png"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long approvedId = objectMapper.readTree(spApproveRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        // pending-count tăng đúng +2
+        mockMvc.perform(get("/api/v1/admin/inventory/adjustments/pending-count")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pendingCount").value(pendingBefore + 2));
+
+        // Duyệt phiếu 2
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/approve", approvedId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.estimatedLossAmount").value(180000.0));
+
+        // Tạo 1 MANUAL_CORRECTION (+4)
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "adjustmentCategory", "MANUAL_CORRECTION",
+                                "quantityChange", 4.0,
+                                "reason", "Nhập bù kiểm kê thừa"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.estimatedLossAmount").value(0.0));
+
+        // pending-count giờ còn +1
+        mockMvc.perform(get("/api/v1/admin/inventory/adjustments/pending-count")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pendingCount").value(pendingBefore + 1));
+
+        // Lọc SPOILAGE + PENDING + ingredientId -> chỉ trả về 1 phiếu pendingId
+        mockMvc.perform(get("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("category", "SPOILAGE")
+                        .param("approvalStatus", "PENDING")
+                        .param("ingredientId", String.valueOf(ing.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(pendingId));
+
+        // Lọc MANUAL_CORRECTION + ingredientId -> 1 phiếu
+        mockMvc.perform(get("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("category", "MANUAL_CORRECTION")
+                        .param("ingredientId", String.valueOf(ing.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1));
+
+        // Employee GET /ingredients và /spoilage-reports hoạt động
+        mockMvc.perform(get("/api/v1/employee/inventory/ingredients")
+                        .header("Authorization", "Bearer " + empToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(get("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.id == " + approvedId + ")].approvalStatus").value("APPROVED"));
+
+        // Chi tiết nguyên liệu chỉ có 2 biến động (1 từ APPROVED spoilage, 1 từ MANUAL_CORRECTION), phiếu PENDING chưa vào sổ
+        mockMvc.perform(get("/api/v1/admin/inventory/ingredients/{id}", ing.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.recentMovements.length()").value(2));
+    }
+
+    @Test
+    @DisplayName("P3-07: Chặn duyệt phiếu PENDING khi tồn kho bị giảm hoặc có đơn đặt tiệc giữ chỗ phát sinh xen giữa")
+    void tc07_approveBlockedWhenStockConsumedOrReservedMeanwhile() throws Exception {
+        String empToken = loginInternal("employee@banquethub.vn", "Employee@123");
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+        Ingredient ing = createTestIngredient(new BigDecimal("10.000"), new BigDecimal("50000.0000"));
+
+        // 1. Gửi phiếu báo hỏng -6 kg khi tồn đang là 10 kg
+        MvcResult spRes = mockMvc.perform(post("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -6.0,
+                                "reason", "Báo hỏng 6kg trước khi xuất kiểm kê",
+                                "evidenceImageUrl", "/uploads/evidence/floor.png"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long adjId = objectMapper.readTree(spRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        // Admin điều chỉnh giảm 5 kg trước (tồn còn 5 kg < 6 kg) -> duyệt phải bị chặn để không âm kho
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -5.0,
+                                "reason", "Điều chỉnh giảm trước đó"
+                        ))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/approve", adjId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("tồn kho âm")));
+
+        // 2. Bù lại +5 kg (tồn lại về 10 kg), nhưng phát sinh giữ chỗ ACTIVE = 6 kg -> duyệt -6 kg (còn 4 < 6) vẫn bị chặn
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", 5.0,
+                                "reason", "Hoàn lại tồn 10kg"
+                        ))))
+                .andExpect(status().isCreated());
+
+        Long customerId = jdbcTemplate.queryForObject("SELECT id FROM users WHERE email = 'user@banquethub.vn'", Long.class);
+        OffsetDateTime expiresAt = OffsetDateTime.now(VN_ZONE).plusMinutes(15);
+        Long orderId = jdbcTemplate.queryForObject(
+                "INSERT INTO orders (order_code, user_id, customer_name, customer_phone, customer_email, event_location, " +
+                        "event_date_time, table_count, guest_count, order_status, payment_status, payment_expires_at, subtotal_amount, discount_amount, total_amount) " +
+                        "VALUES (?, ?, 'Test Floor', '0901234567', 'user@banquethub.vn', 'HN', ?, 5, 50, 'PENDING_PAYMENT', 'UNPAID', ?, 1000000, 0, 1000000) RETURNING id",
+                Long.class, "ORD-V27-FLR-" + UUID.randomUUID().toString().substring(0, 5), customerId, OffsetDateTime.now(VN_ZONE).plusDays(2), expiresAt);
+        createdOrderIds.add(orderId);
+        Long resId = jdbcTemplate.queryForObject(
+                "INSERT INTO stock_reservations (order_id, status, expires_at) VALUES (?, 'ACTIVE', ?) RETURNING id",
+                Long.class, orderId, expiresAt);
+        jdbcTemplate.update(
+                "INSERT INTO stock_reservation_items (reservation_id, ingredient_id, reserved_quantity, unit) VALUES (?, ?, 6.000, 'kg')",
+                resId, ing.getId());
+
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/approve", adjId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("được giữ bởi các đơn đặt tiệc")));
+
+        // Phiếu vẫn ở PENDING nên Admin từ chối được cleanly
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/reject", adjId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNote\":\"Hủy do không đủ tồn khả dụng sau khi có đơn giữ chỗ\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.approvalStatus").value("REJECTED"));
+    }
+
+    @Test
+    @DisplayName("P3-08: Admin tạo SPOILAGE từ modal, biên -0.001, URL hợp lệ/bẩn, 404 approve/reject & RECEIPT_CANCEL_LOSS khi hủy phiếu PAID")
+    void tc08_adminSpoilageBoundaryAndReceiptCancelLossIntegration() throws Exception {
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+        Ingredient ing = createTestIngredient(new BigDecimal("10.000"), new BigDecimal("120000.0000"));
+        String today = LocalDate.now(VN_ZONE).toString();
+
+        // 1. Biên -0.001 trên /admin/inventory/adjustments với SPOILAGE vẫn khởi tạo PENDING trước
+        MvcResult minSpoil = mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "adjustmentCategory", "SPOILAGE",
+                                "quantityChange", -0.001,
+                                "reason", "Kiểm thử ngưỡng nhỏ nhất -0.001 với URL https",
+                                "evidenceImageUrl", "https://cdn.example.com/evidence/photo.webp"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.approvalStatus").value("PENDING"))
+                .andReturn();
+        long minAdjId = objectMapper.readTree(minSpoil.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/approve", minAdjId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.quantityChange").value(-0.001));
+        assertThat(ingredientRepository.findById(ing.getId()).orElseThrow().getCurrentStock()).isEqualByComparingTo("9.999");
+
+        // URL chứa '..' hoặc khoảng trắng bị chặn (400)
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "adjustmentCategory", "SPOILAGE",
+                                "quantityChange", -1.0,
+                                "reason", "URL path traversal",
+                                "evidenceImageUrl", "/uploads/evidence/../secret.png"
+                        ))))
+                .andExpect(status().isBadRequest());
+
+        // Approve / Reject ID không tồn tại -> 404
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/999999/approve")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/999999/reject")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNote\":\"Không tìm thấy\"}"))
+                .andExpect(status().isNotFound());
+
+        // 2. Tạo phiếu nhập PAID -> hủy DAMAGED phải tự ghi StockAdjustment có RECEIPT_CANCEL_LOSS + APPROVED + unitCostSnapshot
+        Long supplierId = jdbcTemplate.queryForObject("SELECT id FROM suppliers WHERE active = TRUE ORDER BY id LIMIT 1", Long.class);
+        MvcResult createRec = mockMvc.perform(post("/api/v1/admin/stock-receipts")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "supplierId", supplierId,
+                                "receiptDate", today,
+                                "confirmImmediately", true,
+                                "items", List.of(Map.of("ingredientId", ing.getId(), "quantity", 5, "unitPrice", 200000))
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long receiptId = objectMapper.readTree(createRec.getResponse().getContentAsString()).path("data").path("id").asLong();
+        createdReceiptIds.add(receiptId);
+
+        mockMvc.perform(post("/api/v1/admin/stock-receipts/{id}/payments", receiptId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentAmount\":1000000,\"paymentNote\":\"Thanh toán đủ trước khi phát hiện hỏng\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.paymentStatus").value("PAID"));
+
+        mockMvc.perform(post("/api/v1/admin/stock-receipts/{id}/cancel", receiptId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "reasonCategory", "DAMAGED",
+                                "reasonDetail", "Hàng giao bị hư hỏng nặng cần ghi tổn thất V27",
+                                "evidenceImageUrl", "/uploads/evidence/receipt-damaged.jpg"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+
+        mockMvc.perform(get("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("category", "RECEIPT_CANCEL_LOSS")
+                        .param("ingredientId", String.valueOf(ing.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].approvalStatus").value("APPROVED"))
+                .andExpect(jsonPath("$.data[0].unitCostSnapshot").value(200000.0))
+                .andExpect(jsonPath("$.data[0].evidenceImageUrl").value("/uploads/evidence/receipt-damaged.jpg"));
+    }
+
+    @Test
+    @DisplayName("P3-09: ProfitReportService loại điều chỉnh dương, phiếu PENDING và phiếu REJECTED khỏi chi phí hao hụt")
+    void tc09_profitReportExcludesPositiveAdjustmentsAndUnapprovedSpoilage() throws Exception {
+        String empToken = loginInternal("employee@banquethub.vn", "Employee@123");
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+        Ingredient ing = createTestIngredient(new BigDecimal("30.000"), new BigDecimal("100000.0000"));
+        String today = LocalDate.now(VN_ZONE).toString();
+
+        BigDecimal baselineMat = queryMaterialCost(adminToken, today, today);
+
+        // 1. Điều chỉnh DƯƠNG (+5 kg) -> KHÔNG làm thay đổi materialCost
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", 5.0,
+                                "reason", "Tăng kho kiểm kê"
+                        ))))
+                .andExpect(status().isCreated());
+        assertThat(queryMaterialCost(adminToken, today, today)).isEqualByComparingTo(baselineMat);
+
+        // 2. Tạo phiếu SPOILAGE PENDING (-4 kg) -> KHÔNG tính hao hụt
+        MvcResult r1 = mockMvc.perform(post("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -4.0,
+                                "reason", "Báo hỏng 1 giữ PENDING",
+                                "evidenceImageUrl", "/uploads/evidence/pending-only.png"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        assertThat(queryMaterialCost(adminToken, today, today)).isEqualByComparingTo(baselineMat);
+        assertThat(objectMapper.readTree(r1.getResponse().getContentAsString()).path("data").path("id").asLong()).isPositive();
+
+        // 3. Tạo phiếu SPOILAGE rồi REJECT (-4 kg) -> KHÔNG tính hao hụt
+        MvcResult r2 = mockMvc.perform(post("/api/v1/employee/inventory/spoilage-reports")
+                        .header("Authorization", "Bearer " + empToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "ingredientId", ing.getId(),
+                                "quantityChange", -4.0,
+                                "reason", "Báo hỏng sẽ bị từ chối",
+                                "evidenceImageUrl", "/uploads/evidence/rejected-only.png"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long rejId = objectMapper.readTree(r2.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        mockMvc.perform(post("/api/v1/admin/inventory/adjustments/{id}/reject", rejId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNote\":\"Không hợp lệ\"}"))
+                .andExpect(status().isOk());
+
+        assertThat(queryMaterialCost(adminToken, today, today)).isEqualByComparingTo(baselineMat);
     }
 
     private BigDecimal queryMaterialCost(String adminToken, String startDate, String endDate) throws Exception {

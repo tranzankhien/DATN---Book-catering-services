@@ -238,4 +238,141 @@ describe('Phase 3 (V27) Inventory Spoilage Evidence & Approval UI Tests', () => 
     expect(showToastMock).toHaveBeenCalledWith(expect.stringContaining('ảnh minh chứng'), 'error');
     expect(adjustSpy).not.toHaveBeenCalled();
   });
+
+  it('AdminIngredientsInventoryPage happy path creates SPOILAGE via modal after photo upload', async () => {
+    vi.spyOn(inventoryService, 'getInventoryIngredients').mockResolvedValue([makeIngredient()]);
+    vi.spyOn(inventoryService, 'getAdjustments').mockResolvedValue([]);
+    vi.spyOn(inventoryService, 'getPendingAdjustmentsCount').mockResolvedValue(0);
+    const uploadSpy = vi
+      .spyOn(inventoryService, 'uploadEvidenceImage')
+      .mockResolvedValue({ url: '/uploads/evidence/admin-proof.jpg', fileName: 'admin-proof.jpg', size: 512 });
+    const adjustSpy = vi
+      .spyOn(inventoryService, 'adjustStock')
+      .mockResolvedValue(makeAdjustment({ id: 21, code: 'DC-000021', quantityChange: -3, approvalStatus: 'PENDING' }));
+
+    render(
+      <MemoryRouter>
+        <AdminIngredientsInventoryPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Tôm sú tươi')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTitle(/Điều chỉnh tồn kho hoặc báo hỏng có ảnh/i));
+    fireEvent.click(screen.getByRole('button', { name: /^Báo hỏng có ảnh$/i }));
+    fireEvent.change(screen.getByPlaceholderText('VD: -2.5'), { target: { value: '-3' } });
+    fireEvent.change(screen.getByPlaceholderText(/Kiểm kê định kỳ/i), { target: { value: 'Hàng bốc mùi tủ mát' } });
+
+    const fileInput = document.getElementById('admin-adjust-evidence-input') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File([new Uint8Array([1, 2, 3])], 'admin-proof.jpg', { type: 'image/jpeg' })] },
+    });
+
+    await waitFor(() => {
+      expect(uploadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Tạo Phiếu Chờ Duyệt/i }));
+    await waitFor(() => {
+      expect(adjustSpy).toHaveBeenCalledWith({
+        ingredientId: 101,
+        quantityChange: -3,
+        reason: 'Hàng bốc mùi tủ mát',
+        adjustmentCategory: 'SPOILAGE',
+        evidenceImageUrl: '/uploads/evidence/admin-proof.jpg',
+      });
+    });
+    expect(showToastMock).toHaveBeenCalledWith(expect.stringContaining('DC-000021'), 'success');
+  });
+
+  it('AdminIngredientsInventoryPage filters adjustments tab and previews evidence image modal', async () => {
+    vi.spyOn(inventoryService, 'getInventoryIngredients').mockResolvedValue([makeIngredient()]);
+    const getAdjustmentsSpy = vi.spyOn(inventoryService, 'getAdjustments').mockResolvedValue([
+      makeAdjustment({
+        id: 15,
+        code: 'DC-000015',
+        approvalStatus: 'APPROVED',
+        unitCostSnapshot: 150000,
+        estimatedLossAmount: 375000,
+        reviewedByName: 'Admin',
+        reviewNote: 'Đã xác nhận ảnh',
+      }),
+    ]);
+    vi.spyOn(inventoryService, 'getPendingAdjustmentsCount').mockResolvedValue(0);
+
+    render(
+      <MemoryRouter>
+        <AdminIngredientsInventoryPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Tôm sú tươi')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Phiếu báo hỏng & Điều chỉnh/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('DC-000015')).toBeInTheDocument();
+    });
+
+    // Kiểm tra bộ lọc trạng thái và phân loại gọi lại service đúng tham số
+    fireEvent.change(screen.getByLabelText('Lọc trạng thái duyệt'), { target: { value: 'APPROVED' } });
+    fireEvent.change(screen.getByLabelText('Lọc loại điều chỉnh'), { target: { value: 'RECEIPT_CANCEL_LOSS' } });
+
+    await waitFor(() => {
+      expect(getAdjustmentsSpy).toHaveBeenCalledWith({
+        approvalStatus: 'APPROVED',
+        category: 'RECEIPT_CANCEL_LOSS',
+      });
+    });
+
+    // Mở và đóng modal xem ảnh minh chứng
+    fireEvent.click(screen.getByRole('button', { name: /Xem ảnh/i }));
+    expect(screen.getByText('Ảnh minh chứng nguyên liệu hư hỏng')).toBeInTheDocument();
+    expect(screen.getByAltText('Ảnh minh chứng báo hỏng')).toHaveAttribute('src', '/uploads/evidence/spoil-11.png');
+  });
+
+  it('EmployeeSpoilageReportsPage shows REJECTED feedback, opens photo preview, and surfaces server upload failure', async () => {
+    mockAuthState.user = { id: 2, fullName: 'Nhân viên Bếp', email: 'employee@banquethub.vn', role: 'ROLE_EMPLOYEE' };
+    vi.spyOn(inventoryService, 'getEmployeeSpoilageReports').mockResolvedValue([
+      makeAdjustment({
+        id: 18,
+        code: 'DC-000018',
+        approvalStatus: 'REJECTED',
+        reviewedByName: 'Quản trị viên',
+        reviewNote: 'Ảnh không rõ số lô hàng',
+      }),
+    ]);
+    vi.spyOn(inventoryService, 'getEmployeeInventoryIngredients').mockResolvedValue([makeIngredient()]);
+    vi.spyOn(inventoryService, 'uploadEvidenceImage').mockRejectedValue(new Error('Dung lượng vượt quá 5MB từ máy chủ'));
+
+    render(
+      <MemoryRouter>
+        <EmployeeSpoilageReportsPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('DC-000018')).toBeInTheDocument();
+      expect(screen.getByText('Bị từ chối')).toBeInTheDocument();
+      expect(screen.getByText('Ảnh không rõ số lô hàng')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem ảnh/i }));
+    expect(screen.getByText('Ảnh minh chứng nguyên liệu hư hỏng')).toBeInTheDocument();
+
+    // Thử upload lỗi trả về từ server -> hiện toast lỗi sạch sẽ
+    fireEvent.click(screen.getByRole('button', { name: /Lập phiếu báo hỏng/i }));
+    const fileInput = document.getElementById('emp-spoil-photo') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File([new Uint8Array([1, 2])], 'ok.png', { type: 'image/png' })] },
+    });
+
+    await waitFor(() => {
+      expect(showToastMock).toHaveBeenCalledWith('Dung lượng vượt quá 5MB từ máy chủ', 'error');
+    });
+  });
 });
