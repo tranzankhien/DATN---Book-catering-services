@@ -1,6 +1,6 @@
 # Kế hoạch tích hợp chi tiết từng Issue, Bộ bài test và Luồng nghiệp vụ Mới
 
-Mục đích của tài liệu này là thống nhất lộ trình triển khai, ràng buộc kiểm soát, hợp đồng ngoại lệ và kịch bản kiểm thử cho toàn bộ `20` Issue Nhóm B trong [ISSUES.md](file:///c:/DATN---Book-catering-services/source_code/docs/ISSUES.md), kết nối trực tiếp với [TIEU_CHUAN_KIEM_THU.md](file:///c:/DATN---Book-catering-services/source_code/docs/TIEU_CHUAN_KIEM_THU.md). Tài liệu giải quyết triệt để các xung đột đánh số Flyway (`V26` đến `V30`), khóa chết chéo giữa các dịch vụ (`LK-01` đến `LK-06`), sai lệch nghiệp vụ ở trạng thái `APPROVED_REFUND_PENDING` hoặc xuất kho nhiều đợt, và đồng bộ toàn bộ đặc tả với bốn nguyên tắc miền `R2`. Mọi thay đổi mã nguồn Java, React, SQL và bài test trong tài liệu này đều ở trạng thái **kế hoạch đề xuất trước khi lập trình**, tách bạch hoàn toàn với hiện trạng mã nguồn đang dừng ở bản migration `V25`.
+Mục đích của tài liệu này là thống nhất lộ trình triển khai, ràng buộc kiểm soát, hợp đồng ngoại lệ và kịch bản kiểm thử cho toàn bộ `21` Issue Nhóm B trong [ISSUES.md](file:///c:/DATN---Book-catering-services/source_code/docs/ISSUES.md), kết nối trực tiếp với [TIEU_CHUAN_KIEM_THU.md](file:///c:/DATN---Book-catering-services/source_code/docs/TIEU_CHUAN_KIEM_THU.md). Tài liệu giải quyết các xung đột đánh số Flyway (`V26` đến `V31`), khóa chết chéo giữa các dịch vụ (`LK-01` đến `LK-06`), sai lệch nghiệp vụ ở trạng thái `APPROVED_REFUND_PENDING` hoặc xuất kho nhiều đợt, đồng bộ đặc tả với bốn nguyên tắc miền `R2`, và bố trí Pha 7 (`V31` - `ISS-29`) tích hợp sau cùng. Mọi mục cho các pha chưa triển khai ở thời điểm lập bảng đều ở trạng thái **kế hoạch đề xuất trước khi lập trình**.
 
 ---
 
@@ -28,9 +28,9 @@ Phần này tách riêng dữ liệu thực đo của hệ thống tại mốc h
 
 ---
 
-## 1. Thứ tự tích hợp tổng thể theo phụ thuộc kỹ thuật (`7` Pha / `V26`..`V30`)
+## 1. Thứ tự tích hợp tổng thể theo phụ thuộc kỹ thuật (`8` Pha / `V26`..`V31`)
 
-Mục đích của thứ tự `7` Pha dưới đây là loại bỏ hoàn toàn xung đột đánh số Flyway giữa tài liệu `V26` cũ và giữ cho các tệp dùng chung nhiều Issue ([StockReceiptService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/inventory/service/StockReceiptService.java), [ChatbotService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/ChatbotService.java), [ProfitReportService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/reports/service/ProfitReportService.java)) chỉ phải tích hợp theo một lượt thống nhất sau khi bảng biểu `V26`, `V27`, `V28` đã ổn định.
+Mục đích của thứ tự `8` Pha dưới đây là loại bỏ xung đột đánh số Flyway giữa các pha, giữ cho các tệp dùng chung nhiều Issue ([StockReceiptService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/inventory/service/StockReceiptService.java), [ChatbotService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/ChatbotService.java), [ProfitReportService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/reports/service/ProfitReportService.java), [DishFormModal.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/features/admin/DishFormModal.tsx)) chỉ phải chỉnh sửa theo đúng trình tự phụ thuộc, và đặt `ISS-29` ở Pha 7 sau cùng sau khi toàn bộ quy trình kho tuần (`V28`) và kiểm soát giá vốn món (`V29`) đã hoàn tất.
 
 | Pha | Migration Flyway | Nhóm Issue / Hạ tầng chung | Phạm vi thay đổi chính | Điều kiện đóng pha |
 |---|---|---|---|---|
@@ -40,13 +40,14 @@ Mục đích của thứ tự `7` Pha dưới đây là loại bỏ hoàn toàn 
 | **Pha 3** | `V27__inventory_spoilage_evidence.sql` | `ISS-21` | Mở rộng `stock_adjustments` (`adjustment_category`, `evidence_image_url`, `unit_cost_snapshot`, `approval_status`, cột người duyệt); tách báo hỏng `SPOILAGE` (`PENDING -> APPROVED/REJECTED`) và giữ tương thích ngược `MANUAL_CORRECTION` cho Admin; giao diện upload và duyệt ảnh | `TC-STD-21`, `24`, `38`, `48` đạt; `Phase2` và `Phase3` xanh |
 | **Pha 4** | `V28__weekly_virtual_stock_allocation.sql` | `ISS-22` | Thêm `ingredients.weekly_supply_capacity`, `stock_reservations.event_week_start`/`event_week_end` + `WEEKLY_COMMITTED`, `stock_receipts.planned_receipt_date`; giữ chỗ tuần hiện tại vs tuần tương lai (`NULL` ưu tiên nhận đơn khách theo `Q3/6`), công thức `GREATEST(0, reserved - oic)`, cho phép `adjustStock` dương, quy tắc giao tuần Chủ nhật `23:55` -> Thứ Hai `00:05`, hợp nhất xuất kho `StockExportRequestService` (`LK-03`), cảnh báo thiếu hụt & **lập lịch nhập kho hàng tuần** (`DRAFT`) trên `AdminReservationsPage` | `TC-STD-22`..`24`, `43`, `49` đạt; tách ca tuần này/tuần sau ở `Phase3` & `Phase4` |
 | **Pha 5** | `V29__booking_horizon_and_dish_price_histories.sql` | `ISS-27`, `ISS-28` (Phần 1 & Phần 2), `ISS-08`, đồng bộ `ISS-05` | Khóa `CHECK (min_lead_time_hours BETWEEN 24 AND 720)` và `max_advance_booking_days`; tạo `dish_price_histories`; đồng bộ 1 lượt `StockReceiptService` (`LK-05`, hoàn `avg_unit_cost`, `currentWeekReserved`, chặn hủy theo `Q4/6` Phương án A + nút nhân bản phiếu đã hủy sang nháp), `ChatbotService` (bỏ tên ca `Morning/Dinner`, đồng bộ `ISS-08`+`27`+`18`+`22`), và khối báo cáo (`ProfitReportService`, `DashboardService` tách `paidRevenue` vs `eventRevenue` theo `Q6/6`, `InventoryReportService`, `RevenueReportService`) | `TC-STD-04`, `05`, `09`..`14`, `25`..`30`, `33`..`36`, `39`, `41`, `44`, `50` đạt |
-| **Pha 6** | `V30__user_lock_schedules.sql` | `ISS-12`, `ISS-06`, `ISS-07` | Thêm cột khóa trên `users` và bảng `user_lock_schedules` (hỗ trợ `UNLOCK_ONLY`), sửa `!user.isActive()` trong `AuthService.verifyEmail`/`resendVerification`, `UserLockScheduleScheduler`, UI `AdminUsersPage`; bổ sung Vitest, Playwright E2E (`375/768/1440 px`), test tải `Semaphore(10)` & 20 luồng, đồng bộ số liệu `12` tệp / `182` `@Test`; thêm `vercel.json`, `render.yaml` và externalize URL trong `SePayConfig` | `TC-STD-31`, `32`, `40`, `46`, `51`, `52` đạt |
+| **Pha 6** | `V30__user_lock_schedules.sql` | `ISS-12`, `ISS-06`, `ISS-07` | Thêm cột khóa trên `users` và bảng `user_lock_schedules` (hỗ trợ `UNLOCK_ONLY`), sửa `!user.isActive()` trong `AuthService.verifyEmail`/`resendVerification`, `UserLockScheduleScheduler`, UI `AdminUsersPage`; bổ sung Vitest, Playwright E2E (`375/768/1440 px`), test tải `Semaphore(10)` & 20 luồng, đồng bộ số liệu; thêm `vercel.json`, `render.yaml` và externalize URL trong `SePayConfig` | `TC-STD-31`, `32`, `40`, `46`, `51`, `52` đạt |
+| **Pha 7 (Sau cùng)** | `V31__table_size_scaling_and_pricing.sql` | `ISS-29` | Quy đổi mốc chuẩn gốc về **bàn `6` người (`100%`)**, thêm chọn **bàn `10` người/bàn** co giãn định lượng theo `%`; thêm `table10_portion_increase_percent` và `table10_price_increase_percent` trên `catering_booking_settings`, `dishes.price_table_10` (tùy chọn ghi đè), snapshot loại bàn/hệ số trên `orders` và `customer_saved_menus`; sửa `AdminBookingSettingsPage`, `DishFormModal` (chỉnh cả giá bàn 6 và bàn 10), `OrderPreviewService`, `OrderService`, `MenuCandidateService`, `MenuBuilderPage`, `CheckoutPage`, `DishDetailPage`, `MenuDetailPage`, `AiMenuPage` | `TC-STD-53`..`56` đạt và toàn bộ bộ test nền + Pha 1..6 xanh |
 
 ---
 
-## 2. Kế hoạch chi tiết, Ma trận kiểm soát và Bộ bài test cho `20` Issue Nhóm B
+## 2. Kế hoạch chi tiết, Ma trận kiểm soát và Bộ bài test cho `21` Issue Nhóm B
 
-Phần này trình bày đầy đủ cả `6` Issue đã kiểm chứng ở trạng thái `DONE`/`PARTIAL` (`ISS-01`, `ISS-02`, `ISS-03`, `ISS-05`, `ISS-09`, `ISS-10`) lẫn `14` Issue đang `PARTIAL`/`OPEN`, kèm phần Hạ tầng chung ở Pha 1.
+Phần này trình bày đầy đủ cả `6` Issue đã kiểm chứng ở trạng thái `DONE`/`PARTIAL` (`ISS-01`, `ISS-02`, `ISS-03`, `ISS-05`, `ISS-09`, `ISS-10`) lẫn `15` Issue còn lại (từ Pha 0 đến Pha 7 tích hợp sau cùng), kèm phần Hạ tầng chung ở Pha 1.
 
 ### 2.1. Pha 0: Nền tảng xác thực, múi giờ và hồi quy gốc (`ISS-25`, `ISS-09`, `ISS-10`)
 
@@ -233,6 +234,45 @@ Phần này trình bày đầy đủ cả `6` Issue đã kiểm chứng ở tr�
 
 ---
 
+### 2.8. Pha 7 (`V31` - Tích hợp sau cùng): Chọn loại bàn `6` người / `10` người, co giãn định lượng theo `%` và Admin điều chỉnh giá hai loại bàn (`ISS-29`)
+
+#### Mục đích và lý do xếp Pha 7 sau cùng
+Tính năng chọn loại bàn tiệc thay đổi quy ước đơn vị gốc từ bàn `10` khách sang mốc chuẩn **bàn `6` khách (`100%`)**, chạm vào bảng `dishes`, `recipe_items`, `catering_booking_settings`, `orders`, công thức tính giá vốn trong `DishFormModal` (vừa nâng cấp ở Pha 5), và kiểm tra tồn kho tuần trong `StockReservationService` / `MenuCandidateService` (vừa nâng cấp ở Pha 4 và Pha 5). Xếp `ISS-29` vào Pha 7 sau cùng giúp hoàn thiện kho tuần (`V28`) và kiểm soát giá vốn/lịch sử giá món (`V29`) trên cùng một nền ổn định trước khi chuyển đổi đơn vị bàn `6` / `10` và dữ liệu mẫu.
+
+#### Thay đổi CSDL (`V31__table_size_scaling_and_pricing.sql`)
+- Cập nhật `catering_booking_settings`: thêm `table10_portion_increase_percent NUMERIC(5,2) NOT NULL DEFAULT 60.00 CHECK (table10_portion_increase_percent BETWEEN 0 AND 200)` và `table10_price_increase_percent NUMERIC(5,2) NOT NULL DEFAULT 60.00 CHECK (table10_price_increase_percent BETWEEN 0 AND 200)`.
+- Cập nhật `dishes`: quy ước `dishes.price` là đơn giá bán cho 01 phần **bàn `6` khách (`100%`)** và thêm cột `price_table_10 NUMERIC(15,2) NULL CHECK (price_table_10 IS NULL OR price_table_10 >= 1000)` để Admin nhập giá riêng cho bàn `10` khách khi cần ghi đè tỷ lệ `%` mặc định. Mở rộng `dish_price_histories` (nếu cần lưu vết biến động cho cả hai mức giá) với `price_table_10_old` và `price_table_10_new`.
+- Cập nhật `orders`: thêm `guests_per_table INT NOT NULL DEFAULT 6 CHECK (guests_per_table IN (6, 10))`, `portion_scale_percent NUMERIC(5,2) NOT NULL DEFAULT 0.00`, `price_scale_percent NUMERIC(5,2) NOT NULL DEFAULT 0.00`. Backfill toàn bộ đơn hàng lịch sử trước thời điểm chạy `V31` với `guests_per_table = 10`, `portion_scale_percent = 0.00`, `price_scale_percent = 0.00` để bảo toàn bất biến báo cáo và hoàn tiền cũ.
+- Cập nhật `customer_saved_menus`: thêm `default_guests_per_table INT NOT NULL DEFAULT 6 CHECK (default_guests_per_table IN (6, 10))`.
+- Chuẩn hóa dữ liệu mẫu (`dishes` và `recipe_items`): quy đổi dữ liệu mẫu gốc từ chuẩn `10` khách sang mốc chuẩn `6` khách (`× 0.60`, làm tròn giá về bội số `1.000 VNĐ` và định lượng về `3` chữ số thập phân) hoặc gán giá bàn `10` cũ vào `price_table_10` để cả hai quy mô bàn có số liệu hợp lý.
+
+#### Thay đổi Backend (`ISS-29`)
+- **DTO & BookingSettings:** Mở rộng [BookingSettingsDto.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/BookingSettingsDto.java), [PublicBookingSettingsDto.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/PublicBookingSettingsDto.java) và [UpdateBookingSettingsRequest.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/UpdateBookingSettingsRequest.java) với `table10PortionIncreasePercent` và `table10PriceIncreasePercent` (`0..200`, `400 VALIDATION_ERROR` nếu ngoài biên).
+- **Quản trị giá món hai loại bàn (`DishFormModal` / `CatalogService`):** [DishUpsertRequest.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/catalog/dto/DishUpsertRequest.java) nhận `price` (giá bàn `6` bắt buộc `>= 1.000`) và `priceTable10` (giá bàn `10` tùy chọn; nếu khác `null` phải `>= 1.000`). Trong `DishSummaryResponse`, `DishDetailResponse` và `MenuResponse`, tính thêm đơn giá hiển thị bàn `10` theo công thức: nếu `priceTable10 != null` thì dùng `priceTable10`, ngược lại tính `ROUND(price × (1 + table10PriceIncreasePercent / 100) / 1000) × 1000`.
+- **Hàm dùng chung quy đổi bàn trên `OrderPreviewService` & `OrderService`:** Bổ sung `guestsPerTable` (mặc định `6`, chỉ nhận `6` hoặc `10`) vào [OrderPreviewRequest.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/OrderPreviewRequest.java), [CreateOrderRequest.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/CreateOrderRequest.java) và [OrderResponse.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/orders/dto/OrderResponse.java). Khi tính đơn:
+  - Bàn `6`: giữ `portionMultiplier = 1.0000`, `unitPrice = dish.price`, biên `guestCount` trong `[4 × tableCount, 7 × tableCount]`.
+  - Bàn `10`: tính `portionMultiplier = 1 + table10PortionIncreasePercent / 100`, nhân mọi `recipeItem.quantity × totalQuantity × portionMultiplier` (`setScale(3, HALF_UP)`), dùng `effectivePriceTable10`, biên `guestCount` trong `[8 × tableCount, 12 × tableCount]`.
+  - Lưu `unitPriceSnapshot` theo đúng giá của loại bàn đã chọn, ghi cứng `portion_scale_percent` và `price_scale_percent` trên `orders`, và giữ nguyên cơ chế đối soát `expectedTotalAmount`. Nhờ dữ liệu giữ chỗ `stock_reservation_items` đã nhân `portionMultiplier`, toàn bộ luồng thanh toán, xuất kho theo đợt (`V28`), hoàn tồn (`V26`) và COGS trên [ProfitReportService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/reports/service/ProfitReportService.java) tự động khớp theo đơn đã chốt.
+- **AI & Chatbot:** Cập nhật [MenuCandidateService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/MenuCandidateService.java) nhân thêm `portionMultiplier(guestsPerTable)` khi lọc tồn kho ứng viên, và cập nhật [GeminiClientService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/GeminiClientService.java) cùng [ChatbotService.java](file:///c:/DATN---Book-catering-services/source_code/backend/src/main/java/com/banquethub/modules/ai/service/ChatbotService.java) nhận loại bàn `6` hoặc `10` người thay vì câu cứng `10` khách.
+
+#### Thay đổi Frontend (`ISS-29`)
+- **Admin Cấu hình & Quản lý món:**
+  - [AdminBookingSettingsPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/admin/AdminBookingSettingsPage.tsx): thêm phần cấu hình `%` tăng định lượng và `%` tăng giá mặc định cho bàn `10` người kèm bảng xem trước quy đổi ví dụ từ bàn `6` sang bàn `10`.
+  - [DishFormModal.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/features/admin/DishFormModal.tsx): tách rõ 2 ô nhập **Đơn giá bàn 6 khách (Mốc 100%)** và **Đơn giá bàn 10 khách (để trống để tự tính +X% hoặc nhập giá riêng)**; bảng định lượng nguyên liệu hiện đồng thời cột định lượng bàn `6` và định lượng quy đổi bàn `10`, kèm ước tính giá vốn và cảnh báo bán lỗ cho cả hai loại bàn.
+  - [AdminMenusPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/admin/AdminMenusPage.tsx): hiển thị cả đơn giá bàn `6` và bàn `10` tính từ các món trong thực đơn mẫu.
+- **Giao diện Khách hàng & Vận hành:**
+  - [CatalogPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/CatalogPage.tsx), [DishDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/DishDetailPage.tsx), [MenusPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MenusPage.tsx), [MenuDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MenuDetailPage.tsx): gắn nhãn quy chuẩn bàn `6` khách cho giá/định lượng gốc và thêm nút chuyển xem thử giữa **Bàn 6 người** và **Bàn 10 người (+X% định lượng)**.
+  - [MenuBuilderPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MenuBuilderPage.tsx), [CheckoutPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/CheckoutPage.tsx), [AiMenuPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/AiMenuPage.tsx), [MySavedMenusPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/MySavedMenusPage.tsx): thêm 2 thẻ chọn **Bàn 6 người/bàn** và **Bàn 10 người/bàn**, tự đồng bộ `guestCount` mặc định (`6 × tableCount` hoặc `10 × tableCount`), lưu `guestsPerTable` vào bản nháp `banquethub_builder_draft` và truyền sang `orders/preview`.
+  - [OrderDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/OrderDetailPage.tsx), [AdminOrderDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/admin/AdminOrderDetailPage.tsx), [EmployeeOrderDetailPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/employee/EmployeeOrderDetailPage.tsx): hiển thị nhãn loại bàn đã đặt (`Bàn 6 khách` / `Bàn 10 khách (+X% định lượng)`) và khôi phục đúng `guestsPerTable` khi tái tạo đơn.
+
+#### Validation, Exception & Tác động bài toán cũ
+- `guestsPerTable` ngoài `{6, 10}`, `price < 1000`, `priceTable10 != null && priceTable10 < 1000`, hoặc `%` co giãn ngoài `[0..200]` trả `400 VALIDATION_ERROR`. `guestCount` nằm ngoài `[4..7]` (bàn `6`) hoặc `[8..12]` (bàn `10`) trả `400 BUSINESS_RULE_VIOLATION`.
+- Lệch `expectedTotalAmount` khi Admin vừa sửa `priceTable10` hoặc `%` tăng giá trả `400 BUSINESS_RULE_VIOLATION` yêu cầu `CheckoutPage` làm mới báo giá.
+- **Tác động bài toán cũ:** Cập nhật dữ liệu kỳ vọng của `Phase3IntegrationTest`, `Phase4IntegrationTest`, `Phase5AiRecommendationTest`, `Phase7BusinessReportingIntegrationTest`, `Phase8ExtensionIntegrationTest` và `Phase9AuditFixesIntegrationTest` nếu giá món/định lượng mẫu trong `V2` được quy đổi sang mốc `6` người hoặc bổ sung biến `guestsPerTable` mặc định.
+- **Bài test (`TC-STD-53`..`56`):** Chuyển đổi bàn `6` vs bàn `10` (tự tính `%` và ghi đè `priceTable10`), chặn biên `guestsPerTable = 8` và `guestCount` vượt ngưỡng bàn `6`, đồng bộ Admin `BookingSettings` + `DishFormModal` (cảnh báo lỗ cả 2 bàn, giữ bất biến đơn cũ khi đổi `%`), kiểm tồn kho tuần và AI theo hệ số co giãn, kiểm UI `375/768/1440 px`.
+
+---
+
 ## 3. Giải thích lại các Luồng nghiệp vụ Mới sau khi tích hợp (`R2` & `V26`..`V30`)
 
 Mục đích của phần này là mô tả mạch kết nối xuyên suốt giữa các phân hệ sau khi toàn bộ `20` Issue đã tích hợp, bảo đảm không có bước nào vi phạm `4` nguyên tắc `R2` hoặc rơi vào lỗ hổng chuyển trạng thái.
@@ -264,7 +304,7 @@ Mục đích của phần này là mô tả mạch kết nối xuyên suốt gi�
 
 ### 3.1. Sơ đồ và Biểu đồ Luồng Nghiệp vụ Mới (`Mermaid`)
 
-#### Hình 1: Lộ trình Tích hợp `7` Pha và Dãy Flyway `V26` đến `V30`
+#### Hình 1: Lộ trình Tích hợp `8` Pha và Dãy Flyway `V26` đến `V31`
 
 ```mermaid
 flowchart LR
@@ -274,6 +314,7 @@ flowchart LR
     P3 --> P4["Pha 4 / V28: Kho ao tuan tiec & Lap lich nhap hang tuan (ISS-22)"]
     P4 --> P5["Pha 5 / V29: Tran >=24h, Gia mon, Huy nhap kho, Bao cao, Chatbot (ISS-27, 28, 08, 05)"]
     P5 --> P6["Pha 6 / V30: Khoa tai khoan hen gio, E2E/Tai & Deploy (ISS-12, 06, 07)"]
+    P6 --> P7["Pha 7 / V31 (Sau cung): Ban 6 vs 10 khach, Co gian % & Gia 2 loai ban (ISS-29)"]
 ```
 
 #### Hình 2: Luồng Chọn Ngày / Giờ Đặt tiệc `R2` Bước `30` Phút (Ẩn Giờ Kín & Công suất)
@@ -498,6 +539,25 @@ sequenceDiagram
     end
 ```
 
+#### Hình 10: Sơ đồ Quy đổi Định lượng & Giá bán cho Bàn `6` khách và Bàn `10` khách (Pha 7 / `V31`)
+
+```mermaid
+flowchart TD
+    CFG["AdminBookingSettingsPage: Dat % tang dinh luong (vd +60%) & % tang gia mac dinh"] --> DSH["DishFormModal: Nhap gia ban 6 (100%) + tuy chon gia ban 10 rieng"]
+    DSH --> COST["Kiem tra gia von & canh bao lo cho ca ban 6 va ban 10"]
+    COST --> KH["Khach chon loai ban tren MenuBuilder / Checkout / AI (guestsPerTable = 6 | 10)"]
+    KH --> BR{"guestsPerTable == 10?"}
+    BR -- "Khong (Ban 6)" --> B6["portionMultiplier = 1.00; unitPrice = dish.price; khach 4..7/ban"]
+    BR -- "Co (Ban 10)" --> B10["portionMultiplier = 1 + portionPct/100; khach 8..12/ban"]
+    B10 --> PR{"dish.priceTable10 != null?"}
+    PR -- "Co" --> P10A["Dung gia nhap tay priceTable10"]
+    PR -- "Khong" --> P10B["Tinh ROUND(dish.price * (1 + pricePct/100) / 1000) * 1000"]
+    B6 --> RES["Nhan nguyen lieu voi portionMultiplier & giu kho theo tuan (V28)"]
+    P10A --> RES
+    P10B --> RES
+    RES --> SNP["Luu snapshot guests_per_table, scale %, unit_price_snapshot tren Order"]
+```
+
 ---
 
 ## 4. Thứ bậc Khóa Toàn cục, Tổng hợp Kiểm toán Chéo, Rủi ro và Quyết định Mở
@@ -531,6 +591,7 @@ Các quy tắc sửa khóa bắt buộc tương ứng (`LK-01`..`LK-06`):
 | **Cao** | Gãy bộ test nền `Phase3`, `Phase4`, `Phase8`, `BugFixesUnitTest` khi thay đổi quy tắc | Giữ overload `9` tham số của `OrderService`, giữ `400` ở `cancelOrder` cho `ROLE_EMPLOYEE`, giữ `CancelOrderRequest` không `@NotBlank`, tách rõ ca tuần này/tuần sau trong `Phase3`/`Phase4` và cập nhật `Phase8ExtensionIntegrationTest:194` khớp `R2`. |
 | **Trung bình** | Hỏng hoặc thất lạc ảnh minh chứng `/uploads/evidence/...` khi deploy Render/Vercel | Cấu hình Render Persistent Disk tại `/app/uploads`, thêm rewrite `/uploads/:path*` trong `frontend/vercel.json`, đồng bộ `5MB`/`6MB` trong `application.yml`. |
 | **Trung bình** | Gọi mạng thật tới SePay Sandbox trong `@SpringBootTest` khi `SEPAY_MERCHANT_ID=TESTMERCHANT` | Tách interface/bean cho `SePayQueryService` để integration test mock được `NOT_PAID`, `CAPTURED`, và `IOException`/timeout. |
+| **Trung bình** | Lệch giá vốn hoặc hỏng kỳ vọng test cũ khi quy đổi dữ liệu mẫu từ bàn `10` sang bàn `6` ở Pha 7 (`V31`) | Xếp `ISS-29` tích hợp sau Pha 6, backfill `guests_per_table = 10` và `scale = 0%` cho đơn lịch sử, cập nhật đồng bộ kỳ vọng các bộ test nền và tách hàm quy đổi dùng chung giữa `OrderPreviewService` và `OrderService`. |
 
 ### 4.4. Sáu quyết định nghiệp vụ / vận hành đã chốt (`Q1`..`Q6`)
 
@@ -543,3 +604,4 @@ Toàn bộ `6` lựa chọn chính sách và `2` điều chỉnh bổ sung đã 
 5. **`Q5/6` (Pha 1 / `ISS-10` - Dữ liệu ẩn danh trên `/payments/reference/{reference}`):** Khi `userId == null`, chỉ trả dữ liệu tối thiểu (`orderId`, `orderStatus`, `paymentStatus`, `checkoutConfigured`, giao dịch khớp `reference`), đặt `reservation = null` và `statusHistories = []`; chủ đơn đã đăng nhập và Admin vẫn nhận đủ dữ liệu.
 6. **`Q6/6` (Pha 5 / `ISS-28` - Chỉ số trên `DashboardService.getOverview`):** Giữ `paidRevenue` theo `paid_at` (dòng tiền thực thu trong kỳ), bổ sung `eventRevenue` và `grossProfit` theo `event_date_time` (dồn tích theo ngày tổ chức tiệc), và tách riêng chỉ số tiền đã hoàn (`netRefundedAmount`).
 7. **Bổ sung giao diện đặt tiệc (Pha 1 / `ISS-01`, `ISS-02`, `R2`):** Bỏ hoàn toàn `3` ô chọn ca `Morning / Afternoon / Dinner` trên [CheckoutPage.tsx](file:///c:/DATN---Book-catering-services/source_code/frontend/src/pages/CheckoutPage.tsx), thay bằng bộ chọn mốc giờ bước `30` phút (tự động ẩn giờ thuộc khung kín, tạm ngưng hoặc `< minLeadTimeHours` >= 24h) kèm thông báo trước khung giờ không khả dụng khi khách chọn ngày.
+8. **Pha 7 (`V31` - `ISS-29`, Tích hợp sau cùng):** Chuẩn hóa gốc về bàn `6` khách (`100%`), hỗ trợ chọn bàn `6` khách hoặc bàn `10` khách co giãn định lượng theo `%` và cho phép Admin cấu hình `%` toàn hệ thống lẫn chỉnh trực tiếp giá bàn `6` và giá bàn `10` trên từng món ăn.
