@@ -1,7 +1,10 @@
 package com.banquethub.modules.orders.dto;
 
+import jakarta.validation.constraints.Size;
+
 public class CancelOrderRequest {
 
+    @Size(max = 500, message = "Lý do hủy đơn không vượt quá 500 ký tự.")
     private String reason;
 
     public CancelOrderRequest() {}

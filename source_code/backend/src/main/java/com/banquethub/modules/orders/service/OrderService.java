@@ -498,6 +498,9 @@ public class OrderService {
         if (currentUser.getRole() == Role.ROLE_EMPLOYEE) {
             throw new BusinessValidationException("Nhân viên không có quyền hủy đơn hàng của khách hàng.");
         }
+        if (request != null && request.getReason() != null && request.getReason().trim().length() > 500) {
+            throw new BusinessValidationException("Lý do hủy đơn không được vượt quá 500 ký tự.");
+        }
 
         // ISS-17: Đối soát SePay ngoài khóa bi quan DB nếu đơn còn giao dịch PENDING
         var preCheckOrder = orderRepository.findById(id).orElse(null);
