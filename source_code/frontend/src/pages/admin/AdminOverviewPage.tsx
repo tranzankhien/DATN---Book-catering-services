@@ -25,6 +25,7 @@ interface OverviewCounts {
   completed: number;
   paymentReview: number;
   failedEmails: number;
+  pendingCancellationRequests?: number;
 }
 
 export function AdminOverviewPage() {
@@ -112,6 +113,16 @@ export function AdminOverviewPage() {
       badge: 'Cần gửi lại',
       badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
     },
+    {
+      key: 'pendingCancellationRequests' as const,
+      label: 'Yêu cầu hủy tiệc & hoàn tiền',
+      desc: 'Khách gửi yêu cầu chờ duyệt hoặc chờ hoàn tiền',
+      to: '/admin/orders?hasCancellationRequest=true',
+      icon: AlertTriangle,
+      iconBg: 'bg-rose-50 text-rose-700',
+      badge: 'Cần duyệt hủy',
+      badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    },
   ];
 
   return (
@@ -160,11 +171,34 @@ export function AdminOverviewPage() {
         </div>
       )}
 
+      {!loading && (counts?.pendingCancellationRequests ?? 0) > 0 && (
+        <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-rose-900">
+            <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold">
+                Có {counts?.pendingCancellationRequests} yêu cầu hủy tiệc đang chờ Quản trị viên xử lý
+              </p>
+              <p className="text-rose-700 mt-0.5">
+                Tiến độ chế biến bếp trên các đơn này đã được tạm khóa cho tới khi bạn duyệt hoặc từ chối.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/admin/orders?hasCancellationRequest=true"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 px-3.5 py-2 text-xs font-semibold text-white shadow-xs shrink-0 self-start sm:self-center"
+          >
+            <span>Xem đơn yêu cầu hủy</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
       {/* 6 Key Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {metricCards.map((card) => {
           const Icon = card.icon;
-          const count = counts ? counts[card.key] : 0;
+          const count = counts?.[card.key] ?? 0;
           return (
             <Link
               key={card.key}

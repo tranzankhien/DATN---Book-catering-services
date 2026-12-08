@@ -217,6 +217,19 @@ class Phase2CancellationRefundIntegrationTest {
                 .andReturn();
         Long reqId = objectMapper.readTree(reqRes.getResponse().getContentAsString()).path("data").path("id").asLong();
 
+        // Admin Overview & Admin Orders must immediately mark and count the pending cancellation request
+        mockMvc.perform(get("/api/v1/admin/overview")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pendingCancellationRequests").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+        mockMvc.perform(get("/api/v1/admin/orders")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("hasCancellationRequest", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[?(@.id == " + orderId + ")].openCancellationRequestStatus").value("PENDING_REVIEW"))
+                .andExpect(jsonPath("$.data.content[?(@.id == " + orderId + ")].openCancellationRequestId").value(reqId.intValue()));
+
         // Out-of-range refundAmount > totalAmount rejected (400)
         mockMvc.perform(post("/api/v1/admin/cancellation-requests/" + reqId + "/approve")
                         .header("Authorization", "Bearer " + adminToken)

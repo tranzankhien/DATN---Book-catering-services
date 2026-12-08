@@ -75,6 +75,7 @@ public class OrderService {
     private final BookingSettingsService bookingSettingsService;
     private com.banquethub.modules.payments.service.SePayQueryService sePayQueryService;
     private com.banquethub.modules.notifications.service.EmailOutboxService emailOutboxService;
+    private com.banquethub.modules.orders.repository.OrderCancellationRequestRepository cancellationRequestRepository;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setSePayQueryService(com.banquethub.modules.payments.service.SePayQueryService sePayQueryService) {
@@ -84,6 +85,11 @@ public class OrderService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setEmailOutboxService(com.banquethub.modules.notifications.service.EmailOutboxService emailOutboxService) {
         this.emailOutboxService = emailOutboxService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setCancellationRequestRepository(com.banquethub.modules.orders.repository.OrderCancellationRequestRepository cancellationRequestRepository) {
+        this.cancellationRequestRepository = cancellationRequestRepository;
     }
 
     public OrderService(
@@ -414,12 +420,14 @@ public class OrderService {
         if (user == null) {
             throw new BusinessValidationException("Vui lòng đăng nhập để xem lịch sử đơn hàng.");
         }
-        return orderRepository.findUserOrders(user.getId(), status, pageable)
+        Page<OrderResponse> page = orderRepository.findUserOrders(user.getId(), status, pageable)
                 .map(order -> {
                     OrderResponse resp = OrderResponse.fromEntity(order);
                     reservationService.getReservationByOrderId(order.getId()).ifPresent(resp::setReservation);
                     return resp;
                 });
+        populateOpenCancellationSummaries(page.getContent());
+        return page;
     }
 
     @Transactional(readOnly = true)
@@ -446,6 +454,7 @@ public class OrderService {
 
         OrderResponse resp = OrderResponse.fromEntity(order);
         reservationService.getReservationByOrderId(order.getId()).ifPresent(resp::setReservation);
+        populateOpenCancellationSummaries(List.of(resp));
         return resp;
     }
 
@@ -469,6 +478,7 @@ public class OrderService {
 
         OrderResponse resp = OrderResponse.fromEntity(order);
         reservationService.getReservationByOrderId(order.getId()).ifPresent(resp::setReservation);
+        populateOpenCancellationSummaries(List.of(resp));
         return resp;
     }
 
@@ -771,6 +781,20 @@ public class OrderService {
             boolean awaitingPayment,
             Pageable pageable
     ) {
+        return searchAdminOrders(keyword, orderStatus, paymentStatus, fromDate, toDate, awaitingPayment, false, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> searchAdminOrders(
+            String keyword,
+            OrderStatus orderStatus,
+            PaymentStatus paymentStatus,
+            OffsetDateTime fromDate,
+            OffsetDateTime toDate,
+            boolean awaitingPayment,
+            boolean hasCancellationRequest,
+            Pageable pageable
+    ) {
         org.springframework.data.jpa.domain.Specification<Order> spec = (root, query, cb) -> {
             List<jakarta.persistence.criteria.Predicate> predicates = new ArrayList<>();
             if (keyword != null && !keyword.trim().isEmpty()) {
@@ -792,6 +816,19 @@ public class OrderService {
                 predicates.add(cb.equal(root.get("paymentStatus"), PaymentStatus.UNPAID));
                 predicates.add(cb.greaterThan(root.<OffsetDateTime>get("paymentExpiresAt"), OffsetDateTime.now(VN_ZONE)));
             }
+            if (hasCancellationRequest && query != null) {
+                jakarta.persistence.criteria.Subquery<Long> sub = query.subquery(Long.class);
+                jakarta.persistence.criteria.Root<com.banquethub.modules.orders.entity.OrderCancellationRequest> cr =
+                        sub.from(com.banquethub.modules.orders.entity.OrderCancellationRequest.class);
+                sub.select(cr.get("id")).where(
+                        cb.equal(cr.get("order"), root),
+                        cr.get("status").in(List.of(
+                                com.banquethub.modules.orders.entity.CancellationRequestStatus.PENDING_REVIEW,
+                                com.banquethub.modules.orders.entity.CancellationRequestStatus.APPROVED_REFUND_PENDING
+                        ))
+                );
+                predicates.add(cb.exists(sub));
+            }
             if (fromDate != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), fromDate));
             }
@@ -801,12 +838,51 @@ public class OrderService {
             return predicates.isEmpty() ? cb.conjunction() : cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
         };
 
-        return orderRepository.findAll(spec, pageable)
+        Page<OrderResponse> page = orderRepository.findAll(spec, pageable)
                 .map(order -> {
                     OrderResponse resp = OrderResponse.fromEntity(order);
                     reservationService.getReservationByOrderId(order.getId()).ifPresent(resp::setReservation);
                     return resp;
                 });
+        populateOpenCancellationSummaries(page.getContent());
+        return page;
+    }
+
+    private void populateOpenCancellationSummaries(List<OrderResponse> responses) {
+        if (cancellationRequestRepository == null || responses == null || responses.isEmpty()) {
+            return;
+        }
+        List<Long> orderIds = responses.stream()
+                .map(OrderResponse::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (orderIds.isEmpty()) {
+            return;
+        }
+        List<com.banquethub.modules.orders.entity.OrderCancellationRequest> openReqs =
+                cancellationRequestRepository.findByOrderIdInAndStatusIn(
+                        orderIds,
+                        List.of(
+                                com.banquethub.modules.orders.entity.CancellationRequestStatus.PENDING_REVIEW,
+                                com.banquethub.modules.orders.entity.CancellationRequestStatus.APPROVED_REFUND_PENDING
+                        )
+                );
+        Map<Long, com.banquethub.modules.orders.entity.OrderCancellationRequest> byOrderId = new HashMap<>();
+        for (var req : openReqs) {
+            if (req.getOrder() != null) {
+                byOrderId.putIfAbsent(req.getOrder().getId(), req);
+            }
+        }
+        for (OrderResponse resp : responses) {
+            var req = byOrderId.get(resp.getId());
+            if (req != null) {
+                resp.setOpenCancellationRequestId(req.getId());
+                resp.setOpenCancellationRequestStatus(req.getStatus().name());
+                resp.setOpenCancellationReason(req.getReason());
+                resp.setOpenCancellationRequestedAt(req.getCreatedAt());
+            }
+        }
     }
 
     private boolean isAdminOrEmployee(User user) {

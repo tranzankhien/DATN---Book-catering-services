@@ -246,7 +246,19 @@ export const MyOrdersPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div>{getStatusBadge(ord.orderStatus)}</div>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  {getStatusBadge(ord.orderStatus)}
+                  {ord.openCancellationRequestStatus === 'PENDING_REVIEW' && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
+                      Chờ duyệt hủy
+                    </span>
+                  )}
+                  {ord.openCancellationRequestStatus === 'APPROVED_REFUND_PENDING' && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      Chờ hoàn tiền
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Card Body: Banquet Info */}

@@ -431,6 +431,10 @@ export interface OrderDto {
   paymentStatus: PaymentStatus;
   cancellationReason?: string | null;
   cancelledAt?: string | null;
+  openCancellationRequestId?: number | null;
+  openCancellationRequestStatus?: CancellationRequestStatus | null;
+  openCancellationReason?: string | null;
+  openCancellationRequestedAt?: string | null;
   paymentExpiresAt?: string | null;
   secondsRemaining?: number | null;
   items: OrderItemDto[];

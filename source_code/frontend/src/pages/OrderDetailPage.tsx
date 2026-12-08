@@ -37,7 +37,7 @@ import { LoadingState, ErrorState } from '../components/StatusStates';
 import { useToast } from '../hooks/useToast';
 import { extractErrorMessage } from '../services/apiClient';
 import { DEFAULT_DISH_IMAGE, handleImageError } from '../lib/imageConstants';
-import { subscribeOrderUpdated } from '../lib/orderEvents';
+import { notifyOrderUpdated, subscribeOrderUpdated } from '../lib/orderEvents';
 
 export const OrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -111,6 +111,7 @@ export const OrderDetailPage: React.FC = () => {
       );
       setOrder(updated);
       setCancelModalOpen(false);
+      notifyOrderUpdated(order.id, 'ORDER_CANCELLED');
       showToast('Đơn đặt tiệc đã được hủy thành công và giải phóng nguyên liệu kho.', 'success');
     } catch (err) {
       showToast(extractErrorMessage(err), 'error');
@@ -232,6 +233,7 @@ export const OrderDetailPage: React.FC = () => {
       setRequestReason('');
       const updatedReqs = await orderService.getOrderCancellationRequests(order.id);
       setCancellationRequests(updatedReqs);
+      notifyOrderUpdated(order.id, 'ORDER_UPDATED');
     } catch (err) {
       showToast(extractErrorMessage(err, 'Không thể gửi yêu cầu hủy đơn.'), 'error');
     } finally {
