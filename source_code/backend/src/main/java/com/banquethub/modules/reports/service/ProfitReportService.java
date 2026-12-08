@@ -51,11 +51,11 @@ public class ProfitReportService {
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (materialCost == null) materialCost = BigDecimal.ZERO;
 
-        // B2: Chi phí tổn thất nguyên liệu hư hỏng, ôi thiu hoặc hao hụt kiểm kê (StockAdjustment âm)
-        String spoilageSql = "SELECT COALESCE(SUM(ABS(sa.quantity_change) * i.avg_unit_cost), 0) " +
+        // B2: Chi phí tổn thất nguyên liệu hư hỏng, ôi thiu hoặc hao hụt kiểm kê (StockAdjustment âm đã duyệt, neo giá vốn lúc duyệt)
+        String spoilageSql = "SELECT COALESCE(SUM(ABS(sa.quantity_change) * COALESCE(sa.unit_cost_snapshot, i.avg_unit_cost)), 0) " +
                              "FROM stock_adjustments sa " +
                              "JOIN ingredients i ON i.id = sa.ingredient_id " +
-                             "WHERE sa.quantity_change < 0 AND sa.created_at >= ? AND sa.created_at < ?";
+                             "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' AND sa.created_at >= ? AND sa.created_at < ?";
         BigDecimal spoilageCost = jdbcTemplate.queryForObject(spoilageSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (spoilageCost == null) spoilageCost = BigDecimal.ZERO;
@@ -187,9 +187,9 @@ public class ProfitReportService {
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             BigDecimal spoilage = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(ABS(sa.quantity_change) * i.avg_unit_cost), 0) " +
+                    "SELECT COALESCE(SUM(ABS(sa.quantity_change) * COALESCE(sa.unit_cost_snapshot, i.avg_unit_cost)), 0) " +
                     "FROM stock_adjustments sa JOIN ingredients i ON i.id = sa.ingredient_id " +
-                    "WHERE sa.quantity_change < 0 AND sa.created_at >= ? AND sa.created_at < ?",
+                    "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' AND sa.created_at >= ? AND sa.created_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             // Lương đã chốt tháng này

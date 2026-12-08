@@ -1,15 +1,18 @@
 package com.banquethub.modules.inventory.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.catalog.dto.IngredientResponse;
 import com.banquethub.modules.inventory.dto.IngredientStockDetailResponse;
 import com.banquethub.modules.inventory.dto.InventorySummaryResponse;
+import com.banquethub.modules.inventory.dto.ReviewStockAdjustmentRequest;
 import com.banquethub.modules.inventory.dto.StockAdjustmentRequest;
 import com.banquethub.modules.inventory.dto.StockAdjustmentResponse;
 import com.banquethub.modules.inventory.dto.StockMovementResponse;
 import com.banquethub.modules.inventory.entity.MovementType;
+import com.banquethub.modules.inventory.entity.StockAdjustmentApprovalStatus;
+import com.banquethub.modules.inventory.entity.StockAdjustmentCategory;
 import com.banquethub.modules.inventory.service.InventoryService;
-import com.banquethub.modules.users.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -77,15 +80,56 @@ public class AdminInventoryController {
         return ResponseEntity.ok(ApiResponse.ok(inventoryService.getLowStockIngredients()));
     }
 
+    @GetMapping("/adjustments")
+    @Operation(summary = "Danh sách phiếu điều chỉnh tồn kho và báo hỏng nguyên liệu")
+    public ResponseEntity<ApiResponse<List<StockAdjustmentResponse>>> getAdjustments(
+            @RequestParam(required = false) StockAdjustmentCategory category,
+            @RequestParam(required = false) StockAdjustmentApprovalStatus approvalStatus,
+            @RequestParam(required = false) Long ingredientId
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(inventoryService.searchAdjustments(category, approvalStatus, ingredientId)));
+    }
+
+    @GetMapping("/adjustments/pending-count")
+    @Operation(summary = "Đếm số phiếu báo hỏng đang chờ duyệt")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Long>>> getPendingAdjustmentsCount() {
+        return ResponseEntity.ok(ApiResponse.ok(java.util.Map.of("pendingCount", inventoryService.countPendingAdjustments())));
+    }
+
     @PostMapping("/adjustments")
-    @Operation(summary = "Điều chỉnh tồn kho nguyên liệu thủ công (có lý do bắt buộc và ghi nhận sổ biến động)")
+    @Operation(summary = "Điều chỉnh tồn kho nguyên liệu thủ công hoặc lập phiếu báo hỏng (có lý do và ảnh minh chứng nếu là SPOILAGE)")
     public ResponseEntity<ApiResponse<StockAdjustmentResponse>> adjustStock(
             @Valid @RequestBody StockAdjustmentRequest request,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         StockAdjustmentResponse response = inventoryService.adjustStock(request, currentUser);
+        String msg = "PENDING".equals(response.getApprovalStatus())
+                ? "Đã tạo phiếu báo hỏng nguyên liệu (đang chờ duyệt)"
+                : "Điều chỉnh tồn kho thành công";
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Điều chỉnh tồn kho thành công", response));
+                .body(ApiResponse.ok(msg, response));
+    }
+
+    @PostMapping("/adjustments/{id}/approve")
+    @Operation(summary = "Admin duyệt phiếu báo hỏng PENDING (chụp unit_cost_snapshot, trừ tồn kho và ghi sổ)")
+    public ResponseEntity<ApiResponse<StockAdjustmentResponse>> approveAdjustment(
+            @PathVariable Long id,
+            @RequestBody(required = false) @Valid ReviewStockAdjustmentRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        StockAdjustmentResponse response = inventoryService.approveAdjustment(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok("Đã duyệt phiếu báo hỏng và trừ tồn kho thành công", response));
+    }
+
+    @PostMapping("/adjustments/{id}/reject")
+    @Operation(summary = "Admin từ chối phiếu báo hỏng PENDING (bắt buộc nhập ghi chú lý do từ chối)")
+    public ResponseEntity<ApiResponse<StockAdjustmentResponse>> rejectAdjustment(
+            @PathVariable Long id,
+            @RequestBody(required = false) @Valid ReviewStockAdjustmentRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        StockAdjustmentResponse response = inventoryService.rejectAdjustment(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok("Đã từ chối phiếu báo hỏng nguyên liệu", response));
     }
 
     @GetMapping("/movements")

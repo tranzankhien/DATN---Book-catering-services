@@ -130,9 +130,15 @@ export const AdminStockMovementsPage: React.FC = () => {
         return 'Đơn tiệc';
       case 'STOCK_RECEIPT':
         return 'Phiếu nhập';
+      case 'STOCK_RECEIPT_CANCEL':
+        return 'Hủy phiếu nhập';
+      case 'STOCK_EXPORT_REQUEST':
+        return 'Xuất kho bếp';
+      case 'ORDER_CANCELLATION':
+        return 'Hoàn kho hủy đơn';
       case 'MANUAL_ADJUSTMENT':
       case 'STOCK_ADJUSTMENT':
-        return 'Kiểm kê';
+        return 'Kiểm kê / Báo hỏng';
       default:
         return type;
     }

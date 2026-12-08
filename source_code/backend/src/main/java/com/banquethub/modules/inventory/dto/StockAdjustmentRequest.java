@@ -1,5 +1,6 @@
 package com.banquethub.modules.inventory.dto;
 
+import com.banquethub.modules.inventory.entity.StockAdjustmentCategory;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -17,6 +18,11 @@ public class StockAdjustmentRequest {
     @NotBlank(message = "Lý do điều chỉnh tồn kho bắt buộc phải nhập")
     @Size(max = 500, message = "Lý do điều chỉnh không vượt quá 500 ký tự")
     private String reason;
+
+    private StockAdjustmentCategory adjustmentCategory;
+
+    @Size(max = 500, message = "Đường dẫn ảnh minh chứng không vượt quá 500 ký tự")
+    private String evidenceImageUrl;
 
     public StockAdjustmentRequest() {
     }
@@ -49,6 +55,22 @@ public class StockAdjustmentRequest {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public StockAdjustmentCategory getAdjustmentCategory() {
+        return adjustmentCategory;
+    }
+
+    public void setAdjustmentCategory(StockAdjustmentCategory adjustmentCategory) {
+        this.adjustmentCategory = adjustmentCategory;
+    }
+
+    public String getEvidenceImageUrl() {
+        return evidenceImageUrl;
+    }
+
+    public void setEvidenceImageUrl(String evidenceImageUrl) {
+        this.evidenceImageUrl = evidenceImageUrl;
     }
 }
 
