@@ -47,6 +47,32 @@ import { extractErrorMessage } from '../services/apiClient';
 const STORAGE_KEY = 'banquethub_builder_draft';
 const IDEMPOTENCY_STORAGE_KEY = 'banquethub_checkout_idempotency';
 
+const addDaysIsoDate = (isoDate: string, days: number): string => {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const utc = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + days));
+  const yyyy = utc.getUTCFullYear();
+  const mm = String(utc.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(utc.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+const formatShortDateVn = (isoDate: string): string => {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+  const [y, m, d] = isoDate.split('-');
+  return `${d}/${m}/${y}`;
+};
+
+const formatFullDateVn = (isoDate: string): string => {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  const dt = new Date(`${isoDate}T00:00:00+07:00`);
+  if (isNaN(dt.getTime())) return formatShortDateVn(isoDate);
+  const weekday = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    weekday: 'long',
+  }).format(dt);
+  return `${weekday}, ${formatShortDateVn(isoDate)}`;
+};
+
 const getOrGenerateIdempotencyKey = (currentPayloadSignature: string): string => {
   try {
     const savedStr = sessionStorage.getItem(IDEMPOTENCY_STORAGE_KEY);
@@ -126,6 +152,7 @@ export const CheckoutPage: React.FC = () => {
 
   // Stable Idempotency Key across retries of the same booking form
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
+  const userChangedDateRef = useRef<boolean>(false);
 
   // Minimum booking date (today onwards - prevents booking in the past)
   const todayStr = useMemo(() => {
@@ -167,18 +194,39 @@ export const CheckoutPage: React.FC = () => {
     publicSettings?.serviceEndTime ?? availability?.serviceEndTime ?? '21:30';
 
   const minBookableDateStr = useMemo(() => {
-    const minDt = new Date(Date.now() + minLeadTimeHours * 60 * 60 * 1000);
-    const vnParts = new Intl.DateTimeFormat('en-CA', {
+    const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
+    const minDt = new Date(minLeadMs);
+    const baseDate = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     }).format(minDt);
-    return vnParts;
-  }, [minLeadTimeHours]);
+    const endLimit = effectiveServiceHoursEnabled ? effectiveServiceEndTime : '23:30';
+    const latestOnBaseDay = new Date(`${baseDate}T${endLimit}:00+07:00`);
+    if (!isNaN(latestOnBaseDay.getTime()) && latestOnBaseDay.getTime() < minLeadMs) {
+      return addDaysIsoDate(baseDate, 1);
+    }
+    return baseDate;
+  }, [minLeadTimeHours, effectiveServiceHoursEnabled, effectiveServiceEndTime]);
 
-  const timeSlotOptions = useMemo(() => {
-    const options: string[] = [];
+  const firstMorningBookableDateStr = useMemo(() => {
+    const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
+    const startLimit = effectiveServiceHoursEnabled ? effectiveServiceStartTime : '07:30';
+    const morningStartOnMinDate = new Date(`${minBookableDateStr}T${startLimit}:00+07:00`);
+    if (!isNaN(morningStartOnMinDate.getTime()) && morningStartOnMinDate.getTime() < minLeadMs) {
+      return addDaysIsoDate(minBookableDateStr, 1);
+    }
+    return minBookableDateStr;
+  }, [minBookableDateStr, minLeadTimeHours, effectiveServiceHoursEnabled, effectiveServiceStartTime]);
+
+  const timeSlotItems = useMemo(() => {
+    const itemsList: Array<{
+      time: string;
+      disabled: boolean;
+      reasonType?: 'LEAD_TIME' | 'FULL' | 'CLOSED';
+      reasonLabel?: string;
+    }> = [];
     const startLimit = effectiveServiceHoursEnabled ? effectiveServiceStartTime : '00:00';
     const endLimit = effectiveServiceHoursEnabled ? effectiveServiceEndTime : '23:30';
     const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
@@ -191,24 +239,58 @@ export const CheckoutPage: React.FC = () => {
         const t = `${hh}:${mm}`;
         if (t < startLimit || t > endLimit) continue;
 
-        if (eventDate) {
-          const dt = new Date(`${eventDate}T${t}:00+07:00`);
-          if (!isNaN(dt.getTime()) && dt.getTime() < minLeadMs) continue;
-        }
-
         if (slots.length > 0) {
           const matched = slots.find(
             (s) =>
               t >= s.startTime &&
               (t < s.endTime || (t === s.endTime && s.endTime === effectiveServiceEndTime))
           );
-          if (effectiveServiceHoursEnabled && (!matched || !matched.enabled)) continue;
-          if (matched && (!matched.enabled || matched.full)) continue;
+          if (effectiveServiceHoursEnabled && (!matched || !matched.enabled)) {
+            itemsList.push({
+              time: t,
+              disabled: true,
+              reasonType: 'CLOSED',
+              reasonLabel: 'Tạm ngưng nhận đặt',
+            });
+            continue;
+          }
+          if (matched && !matched.enabled) {
+            itemsList.push({
+              time: t,
+              disabled: true,
+              reasonType: 'CLOSED',
+              reasonLabel: 'Tạm ngưng nhận đặt',
+            });
+            continue;
+          }
+          if (matched && matched.full) {
+            itemsList.push({
+              time: t,
+              disabled: true,
+              reasonType: 'FULL',
+              reasonLabel: 'Đã kín lịch',
+            });
+            continue;
+          }
         }
-        options.push(t);
+
+        if (eventDate) {
+          const dt = new Date(`${eventDate}T${t}:00+07:00`);
+          if (!isNaN(dt.getTime()) && dt.getTime() < minLeadMs) {
+            itemsList.push({
+              time: t,
+              disabled: true,
+              reasonType: 'LEAD_TIME',
+              reasonLabel: `Chưa đủ ${minLeadTimeHours}h đặt trước`,
+            });
+            continue;
+          }
+        }
+
+        itemsList.push({ time: t, disabled: false });
       }
     }
-    return options;
+    return itemsList;
   }, [
     availability,
     publicSettings,
@@ -219,14 +301,29 @@ export const CheckoutPage: React.FC = () => {
     effectiveServiceEndTime,
   ]);
 
+  const timeSlotOptions = useMemo(
+    () => timeSlotItems.filter((item) => !item.disabled).map((item) => item.time),
+    [timeSlotItems]
+  );
+
+  const hasLeadTimeLockedMorningSlots = useMemo(
+    () =>
+      Boolean(
+        eventDate &&
+          !availability?.dateFull &&
+          timeSlotItems.some((item) => item.time < '12:00' && item.reasonType === 'LEAD_TIME')
+      ),
+    [eventDate, availability?.dateFull, timeSlotItems]
+  );
+
   const unavailableSlotNotice = useMemo(() => {
     if (!availability) return null;
     if (availability.dateFull) {
-      return `Ngày ${availability.date} đã kín lịch. Vui lòng chọn ngày tổ chức khác.`;
+      return `Ngày ${formatShortDateVn(availability.date)} đã kín lịch. Vui lòng chọn ngày tổ chức khác.`;
     }
     const unavailable = availability.slots.filter((s) => !s.enabled || s.full);
     if (unavailable.length > 0) {
-      return 'Một số khung giờ trong ngày đã kín lịch hoặc tạm ngưng nhận đặt nên đã được ẩn khỏi danh sách.';
+      return 'Một số khung giờ trong ngày đã kín lịch hoặc tạm ngưng nhận đặt nên đã được khóa chọn.';
     }
     return null;
   }, [availability]);
@@ -313,15 +410,12 @@ export const CheckoutPage: React.FC = () => {
     }
   }, [user]);
 
-  // Set default eventDate to tomorrow
+  // Initialize and keep default eventDate synced with minBookableDateStr unless user explicitly picked a date
   useEffect(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const yyyy = tomorrow.getFullYear();
-    const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
-    const dd = String(tomorrow.getDate()).padStart(2, '0');
-    setEventDate(`${yyyy}-${mm}-${dd}`);
-  }, []);
+    if (!eventDate || (!userChangedDateRef.current && eventDate < minBookableDateStr)) {
+      setEventDate(minBookableDateStr);
+    }
+  }, [minBookableDateStr, eventDate]);
 
   // Fetch public booking settings once on mount (fallback baseline if availability fails)
   useEffect(() => {
@@ -966,6 +1060,28 @@ export const CheckoutPage: React.FC = () => {
                 </div>
               )}
 
+              {hasLeadTimeLockedMorningSlots && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
+                  <div className="flex items-start gap-2">
+                    <Info className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>
+                      Các khung giờ buổi sáng ngày <strong>{formatShortDateVn(eventDate)}</strong> chưa đủ thời gian đặt trước tối thiểu <strong>{minLeadTimeHours}h</strong>. Để đặt tiệc buổi sáng, quý khách vui lòng chọn từ ngày <strong>{formatShortDateVn(firstMorningBookableDateStr)}</strong>.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      userChangedDateRef.current = true;
+                      setEventDate(firstMorningBookableDateStr);
+                      setEventTime(effectiveServiceHoursEnabled ? effectiveServiceStartTime : '08:00');
+                    }}
+                    className="shrink-0 rounded-lg bg-amber-700 hover:bg-amber-800 px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-colors cursor-pointer self-start sm:self-center"
+                  >
+                    Chọn sáng {formatShortDateVn(firstMorningBookableDateStr)}
+                  </button>
+                </div>
+              )}
+
               {savedMenuNotice && (
                 <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                   <Info className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
@@ -983,9 +1099,17 @@ export const CheckoutPage: React.FC = () => {
                     required
                     min={minBookableDateStr || todayStr}
                     value={eventDate}
-                    onChange={(e) => setEventDate(e.target.value)}
+                    onChange={(e) => {
+                      userChangedDateRef.current = true;
+                      setEventDate(e.target.value);
+                    }}
                     className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
                   />
+                  {eventDate && (
+                    <p className="text-[11px] text-stone-500">
+                      Ngày tổ chức: <strong className="text-stone-700">{formatFullDateVn(eventDate)}</strong>
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -994,6 +1118,7 @@ export const CheckoutPage: React.FC = () => {
                   </label>
                   <select
                     required
+                    aria-label="Giờ đón khách"
                     value={timeSlotOptions.includes(eventTime) ? eventTime : ''}
                     onChange={(e) => setEventTime(e.target.value)}
                     disabled={availability?.dateFull || timeSlotOptions.length === 0}
@@ -1002,9 +1127,9 @@ export const CheckoutPage: React.FC = () => {
                     {timeSlotOptions.length === 0 ? (
                       <option value="">Không có khung giờ khả dụng</option>
                     ) : (
-                      timeSlotOptions.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
+                      timeSlotItems.map((item) => (
+                        <option key={item.time} value={item.time} disabled={item.disabled}>
+                          {item.disabled && item.reasonLabel ? `${item.time} (${item.reasonLabel})` : item.time}
                         </option>
                       ))
                     )}
