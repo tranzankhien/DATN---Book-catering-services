@@ -1,12 +1,16 @@
 import { apiClient } from './apiClient';
 import type {
   ApiResponse,
+  CancellationRequestDto,
+  CancellationRequestStatus,
   CreateOrderPayload,
   OrderDto,
   OrderPreviewPayload,
   OrderPreviewResponseDto,
   OrderStatus,
   PaymentStatus,
+  RefundMethod,
+  StockResolution,
 } from './types';
 import type { PageResponse } from './menuService';
 
@@ -54,6 +58,89 @@ export const orderService = {
 
   async cancelOrder(id: number, reason: string): Promise<OrderDto> {
     const res = await apiClient.post<ApiResponse<OrderDto>>(`/orders/${id}/cancel`, { reason });
+    return res.data.data;
+  },
+
+  async submitCancellationRequest(orderId: number, reason: string): Promise<CancellationRequestDto> {
+    const res = await apiClient.post<ApiResponse<CancellationRequestDto>>(
+      `/orders/${orderId}/cancellation-requests`,
+      { reason }
+    );
+    return res.data.data;
+  },
+
+  async getOrderCancellationRequests(orderId: number): Promise<CancellationRequestDto[]> {
+    const res = await apiClient.get<ApiResponse<CancellationRequestDto[]>>(
+      `/orders/${orderId}/cancellation-requests`
+    );
+    return res.data.data;
+  },
+
+  async getAdminCancellationRequests(params?: {
+    status?: CancellationRequestStatus;
+    page?: number;
+    size?: number;
+  }): Promise<PageResponse<CancellationRequestDto>> {
+    const res = await apiClient.get<ApiResponse<PageResponse<CancellationRequestDto>>>(
+      '/admin/cancellation-requests',
+      { params }
+    );
+    return res.data.data;
+  },
+
+  async approveCancellationRequest(
+    reqId: number,
+    payload: {
+      decisionNote?: string;
+      stockResolution: StockResolution;
+      refundAmount: number;
+      refundNow: boolean;
+      refundMethod: RefundMethod;
+      refundReference?: string;
+    }
+  ): Promise<CancellationRequestDto> {
+    const res = await apiClient.post<ApiResponse<CancellationRequestDto>>(
+      `/admin/cancellation-requests/${reqId}/approve`,
+      payload
+    );
+    return res.data.data;
+  },
+
+  async rejectCancellationRequest(reqId: number, decisionNote: string): Promise<CancellationRequestDto> {
+    const res = await apiClient.post<ApiResponse<CancellationRequestDto>>(
+      `/admin/cancellation-requests/${reqId}/reject`,
+      { decisionNote }
+    );
+    return res.data.data;
+  },
+
+  async markCancellationRefunded(
+    reqId: number,
+    payload: { refundMethod: RefundMethod; refundReference?: string; decisionNote?: string }
+  ): Promise<CancellationRequestDto> {
+    const res = await apiClient.post<ApiResponse<CancellationRequestDto>>(
+      `/admin/cancellation-requests/${reqId}/mark-refunded`,
+      payload
+    );
+    return res.data.data;
+  },
+
+  async adminCancelAndRefund(
+    orderId: number,
+    payload: {
+      reason: string;
+      decisionNote?: string;
+      stockResolution: StockResolution;
+      refundAmount: number;
+      refundNow: boolean;
+      refundMethod: RefundMethod;
+      refundReference?: string;
+    }
+  ): Promise<CancellationRequestDto> {
+    const res = await apiClient.post<ApiResponse<CancellationRequestDto>>(
+      `/admin/orders/${orderId}/cancel-and-refund`,
+      payload
+    );
     return res.data.data;
   },
 

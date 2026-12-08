@@ -70,8 +70,16 @@ public class CashFlowReportService {
         if (paidExpenses == null) paidExpenses = BigDecimal.ZERO;
         resp.setPaidOperatingExpenses(paidExpenses);
 
-        // Tổng dòng tiền chi ghi nhận = NCC + Lương + Vận hành
-        BigDecimal recordedOutflow = paidSuppliers.add(paidSalaries).add(paidExpenses);
+        // 5. Chi hoàn tiền cho khách hàng (đã hoàn tất REFUNDED trong kỳ theo refunded_at)
+        String refundSql = "SELECT COALESCE(SUM(refund_amount), 0) FROM order_cancellation_requests " +
+                           "WHERE status = 'REFUNDED' AND refunded_at >= ? AND refunded_at < ?";
+        BigDecimal refundedCustomers = jdbcTemplate.queryForObject(refundSql, BigDecimal.class,
+                Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
+        if (refundedCustomers == null) refundedCustomers = BigDecimal.ZERO;
+        resp.setRefundedToCustomers(refundedCustomers);
+
+        // Tổng dòng tiền chi ghi nhận = NCC + Lương + Vận hành + Hoàn tiền khách
+        BigDecimal recordedOutflow = paidSuppliers.add(paidSalaries).add(paidExpenses).add(refundedCustomers);
         resp.setRecordedOutflow(recordedOutflow);
 
         // Dòng tiền thuần mô phỏng = Thu - Chi
@@ -133,6 +141,10 @@ public class CashFlowReportService {
                 Date.valueOf(startDate), Date.valueOf(endDate));
         // Chi phí khác
         jdbcTemplate.query("SELECT DATE(paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh') AS d, SUM(amount) AS amt FROM operating_expenses WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? GROUP BY DATE(paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')",
+                rs -> { outflowsByDate.merge(rs.getDate("d").toLocalDate(), rs.getBigDecimal("amt"), BigDecimal::add); },
+                Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
+        // Chi hoàn tiền khách
+        jdbcTemplate.query("SELECT DATE(refunded_at AT TIME ZONE 'Asia/Ho_Chi_Minh') AS d, SUM(refund_amount) AS amt FROM order_cancellation_requests WHERE status = 'REFUNDED' AND refunded_at >= ? AND refunded_at < ? GROUP BY DATE(refunded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')",
                 rs -> { outflowsByDate.merge(rs.getDate("d").toLocalDate(), rs.getBigDecimal("amt"), BigDecimal::add); },
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
 

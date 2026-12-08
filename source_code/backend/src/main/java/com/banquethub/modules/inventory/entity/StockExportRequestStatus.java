@@ -7,5 +7,6 @@ public enum StockExportRequestStatus {
     ISSUED_SHORT,
     CONFIRMED_FULL,
     CONFIRMED_SHORT,
-    REJECTED
+    REJECTED,
+    CANCELLED
 }

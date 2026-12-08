@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { orderService } from '../services/orderService';
 import type { PaymentState } from '../services/paymentService';
-import type { OrderDto } from '../services/types';
+import type { CancellationRequestDto, OrderDto } from '../services/types';
 import { formatVnd, formatDateTimeVn } from '../hooks/useFormatters';
 import { LoadingState, ErrorState } from '../components/StatusStates';
 import { useToast } from '../hooks/useToast';
@@ -48,11 +48,15 @@ export const OrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Cancellation Modal
+  // Cancellation Modal & Paid-Order Cancellation Requests
   const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
   const [cancelReason, setCancelReason] = useState<string>('');
   const [paymentSnapshot, setPaymentSnapshot] = useState<PaymentState>();
   const [now, setNow] = useState(Date.now());
+  const [cancellationRequests, setCancellationRequests] = useState<CancellationRequestDto[]>([]);
+  const [requestModalOpen, setRequestModalOpen] = useState<boolean>(false);
+  const [requestReason, setRequestReason] = useState<string>('');
+  const [submittingRequest, setSubmittingRequest] = useState<boolean>(false);
   const [cancelling, setCancelling] = useState<boolean>(false);
 
   const fetchOrderDetail = async (showLoading = true) => {
@@ -177,12 +181,62 @@ export const OrderDetailPage: React.FC = () => {
   const hasOpenAttempt = currentPayment?.transactions.some(
     (attempt) => attempt.status === 'PENDING' && Date.parse(attempt.expiresAt) > now
   );
-  const cancellationHint = !currentPayment
-    ? 'Cập nhật trạng thái thanh toán để kiểm tra khả năng hủy đơn.'
-    : hasOpenAttempt
-    ? 'Phiên thanh toán đang mở. Hãy đợi kết quả xác nhận hoặc đợi phiên hết hạn.'
+  const cancellationHint = hasOpenAttempt
+    ? 'Phiên thanh toán đang mở. Hệ thống sẽ tự động đối soát SePay trước khi hủy đơn.'
     : '';
-  const canCancel = eligibleToCancel && !cancellationHint;
+  const canCancel = eligibleToCancel;
+
+  const hasOpenCancellationRequest = cancellationRequests.some(
+    (r) => r.status === 'PENDING_REVIEW' || r.status === 'APPROVED_REFUND_PENDING'
+  );
+  const canSubmitPaidCancelRequest =
+    (order.orderStatus === 'PAID' || order.orderStatus === 'PREPARING') &&
+    order.paymentStatus === 'PAID' &&
+    !hasOpenCancellationRequest;
+
+  useEffect(() => {
+    let active = true;
+    if (
+      order.orderStatus === 'PAID' ||
+      order.orderStatus === 'PREPARING' ||
+      order.orderStatus === 'CANCELLED'
+    ) {
+      orderService
+        .getOrderCancellationRequests(order.id)
+        .then((list) => {
+          if (active) setCancellationRequests(list);
+        })
+        .catch(() => {
+          if (active) setCancellationRequests([]);
+        });
+    } else {
+      setCancellationRequests([]);
+    }
+    return () => {
+      active = false;
+    };
+  }, [order.id, order.orderStatus]);
+
+  const handleSubmitCancellationRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (requestReason.trim().length < 5) {
+      showToast('Lý do hủy đơn phải có ít nhất 5 ký tự.', 'error');
+      return;
+    }
+    try {
+      setSubmittingRequest(true);
+      await orderService.submitCancellationRequest(order.id, requestReason.trim());
+      showToast('Đã gửi yêu cầu hủy & hoàn tiền! Tiến độ phục vụ tạm dừng chờ duyệt.', 'success');
+      setRequestModalOpen(false);
+      setRequestReason('');
+      const updatedReqs = await orderService.getOrderCancellationRequests(order.id);
+      setCancellationRequests(updatedReqs);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể gửi yêu cầu hủy đơn.'), 'error');
+    } finally {
+      setSubmittingRequest(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-up-1">
@@ -273,13 +327,53 @@ export const OrderDetailPage: React.FC = () => {
                 Hủy đơn tiệc
               </button>
             )}
+            {canSubmitPaidCancelRequest && (
+              <button
+                type="button"
+                onClick={() => setRequestModalOpen(true)}
+                className="rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                Gửi yêu cầu hủy &amp; hoàn tiền
+              </button>
+            )}
           </div>
         </div>
 
         {eligibleToCancel && cancellationHint && (
-          <p id="cancel-order-hint" className="text-sm text-stone-600">
+          <p id="cancel-order-hint" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
             {cancellationHint}
           </p>
+        )}
+
+        {cancellationRequests.length > 0 && (
+          <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-2.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700">
+              Trạng thái yêu cầu hủy &amp; hoàn tiền
+            </h4>
+            {cancellationRequests.map((req) => (
+              <div key={req.id} className="rounded-xl border border-stone-200 bg-white p-3 text-xs space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-stone-900">
+                    {req.status === 'PENDING_REVIEW'
+                      ? 'Đang chờ quản trị viên duyệt'
+                      : req.status === 'APPROVED_REFUND_PENDING'
+                      ? 'Đã duyệt hủy — Chờ hoàn tiền'
+                      : req.status === 'REFUNDED'
+                      ? 'Đã hoàn tiền thành công'
+                      : 'Yêu cầu hủy bị từ chối'}
+                  </span>
+                  <span className="text-[11px] text-stone-500 tabular-nums">
+                    Số tiền hoàn: <strong>{formatVnd(req.refundAmount)}</strong>
+                  </span>
+                </div>
+                <p className="text-stone-600">Lý do: {req.reason}</p>
+                {req.decisionNote && <p className="text-stone-700 font-medium">Phản hồi: {req.decisionNote}</p>}
+                {req.refundReference && (
+                  <p className="text-emerald-700 font-semibold">Mã tham chiếu hoàn tiền: {req.refundReference}</p>
+                )}
+              </div>
+            ))}
+          </div>
         )}
 
         {/* Fact Grid: Balanced, non-redundant 4-card overview */}
@@ -631,6 +725,64 @@ export const OrderDetailPage: React.FC = () => {
                     className="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 text-xs font-semibold shadow-xs disabled:opacity-50"
                   >
                     {cancelling ? 'Đang hủy...' : 'Xác nhận hủy đơn'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {requestModalOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-stone-200 space-y-4">
+              <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+                <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-rose-600" />
+                  <span>Gửi yêu cầu hủy &amp; hoàn tiền</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setRequestModalOpen(false)}
+                  className="p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                Đơn <strong>{order.orderCode}</strong> đã thanh toán. Sau khi gửi yêu cầu, tiến độ phục vụ sẽ tạm dừng để Quản trị viên xem xét hoàn kho và hoàn tiền.
+              </p>
+              <form onSubmit={handleSubmitCancellationRequest} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Lý do hủy đơn (5 – 500 ký tự):
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    minLength={5}
+                    maxLength={500}
+                    placeholder="Nhập lý do hủy tiệc..."
+                    value={requestReason}
+                    onChange={(e) => setRequestReason(e.target.value)}
+                    className="w-full rounded-xl border border-stone-300 p-2.5 text-xs focus:border-amber-600 focus:outline-none shadow-xs"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+                  <button
+                    type="button"
+                    onClick={() => setRequestModalOpen(false)}
+                    className="rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-700 shadow-xs"
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingRequest}
+                    className="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 text-xs font-semibold shadow-xs disabled:opacity-50"
+                  >
+                    {submittingRequest ? 'Đang gửi...' : 'Gửi yêu cầu hủy'}
                   </button>
                 </div>
               </form>

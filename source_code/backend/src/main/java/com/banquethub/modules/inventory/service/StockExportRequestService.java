@@ -13,7 +13,10 @@ import com.banquethub.modules.inventory.dto.StockExportRequestResponse;
 import com.banquethub.modules.inventory.entity.*;
 import com.banquethub.modules.inventory.repository.StockExportRequestRepository;
 import com.banquethub.modules.inventory.repository.StockMovementRepository;
+import com.banquethub.modules.orders.entity.CancellationRequestStatus;
 import com.banquethub.modules.orders.entity.Order;
+import com.banquethub.modules.orders.entity.OrderStatus;
+import com.banquethub.modules.orders.repository.OrderCancellationRequestRepository;
 import com.banquethub.modules.orders.repository.OrderRepository;
 import com.banquethub.modules.users.entity.User;
 import com.banquethub.modules.users.repository.UserRepository;
@@ -39,19 +42,22 @@ public class StockExportRequestService {
     private final StockMovementRepository stockMovementRepository;
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
+    private final OrderCancellationRequestRepository cancellationRequestRepository;
 
     public StockExportRequestService(
             StockExportRequestRepository requestRepository,
             IngredientRepository ingredientRepository,
             StockMovementRepository stockMovementRepository,
             OrderRepository orderRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            OrderCancellationRequestRepository cancellationRequestRepository
     ) {
         this.requestRepository = requestRepository;
         this.ingredientRepository = ingredientRepository;
         this.stockMovementRepository = stockMovementRepository;
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
+        this.cancellationRequestRepository = cancellationRequestRepository;
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +93,13 @@ public class StockExportRequestService {
         if (dto.getOrderId() != null) {
             Order order = orderRepository.findById(dto.getOrderId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt tiệc ID: " + dto.getOrderId()));
+            if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+                throw new BusinessValidationException("Đơn đặt tiệc đã hủy, không thể lập phiếu xuất kho.");
+            }
+            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(order.getId(),
+                    List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
+                throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa lập phiếu xuất kho.");
+            }
             req.setOrder(order);
             req.setOrderCodeSnapshot(order.getOrderCode());
         }
@@ -133,6 +146,15 @@ public class StockExportRequestService {
 
         if (req.getStatus() != StockExportRequestStatus.PENDING && req.getStatus() != StockExportRequestStatus.IN_PROGRESS) {
             throw new BusinessValidationException("Chỉ có thể xuất kho thêm đợt mới khi phiếu đang ở trạng thái Chờ xuất hoặc Đang xuất nhiều đợt.");
+        }
+        if (req.getOrder() != null) {
+            if (req.getOrder().getOrderStatus() == OrderStatus.CANCELLED) {
+                throw new BusinessValidationException("Đơn đặt tiệc đã bị hủy, không thể xuất kho.");
+            }
+            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(req.getOrder().getId(),
+                    List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
+                throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa xuất kho.");
+            }
         }
 
         User adminUser = resolveUser(adminActor);

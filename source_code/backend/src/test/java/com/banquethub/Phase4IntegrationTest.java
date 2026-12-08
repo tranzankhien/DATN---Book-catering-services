@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,11 +35,13 @@ class Phase4IntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate db;
     @Autowired com.banquethub.modules.reservations.service.ReservationExpiryScheduler expiryScheduler;
+    @MockitoSpyBean com.banquethub.modules.payments.service.SePayQueryService sePayQueryService;
 
     @BeforeEach
     @AfterEach
     void cleanupP4TestData() {
         db.update("DELETE FROM email_outbox WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE '%@example.test' OR customer_name IN ('Phase Four', 'Map Test'))");
+        db.update("DELETE FROM order_cancellation_requests WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE '%@example.test' OR customer_name IN ('Phase Four', 'Map Test'))");
         db.update("DELETE FROM payment_transactions WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE '%@example.test' OR customer_name IN ('Phase Four', 'Map Test'))");
         db.update("DELETE FROM order_ingredient_consumptions WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE '%@example.test' OR customer_name IN ('Phase Four', 'Map Test'))");
         db.update("DELETE FROM order_status_histories WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE '%@example.test' OR customer_name IN ('Phase Four', 'Map Test'))");
@@ -172,19 +175,31 @@ class Phase4IntegrationTest {
     @Test void openPaymentPreventsCancellationUntilAttemptExpires() throws Exception {
         Fixture f = fixture();
         create(f);
+        // Nhánh 1: SePay đang lỗi/timeout -> fail-safe chặn hủy
+        org.mockito.Mockito.doReturn(new com.banquethub.modules.payments.service.SePayQueryService.ProbeResult(
+                com.banquethub.modules.payments.service.SePayQueryService.ProbeOutcome.UNAVAILABLE,
+                null, null, "Không thể xác minh trạng thái thanh toán từ SePay lúc này."))
+                .when(sePayQueryService).probeOrderStatus(org.mockito.ArgumentMatchers.anyString());
+
         var cancel = post("/api/v1/orders/{id}/cancel", f.order).header("Authorization", "Bearer " + f.token);
         mvc.perform(cancel).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Phiên thanh toán SePay")));
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("SePay")));
         assertThat(orderStatus(f)).isEqualTo("PENDING_PAYMENT");
         assertThat(db.queryForObject("SELECT status FROM stock_reservations WHERE order_id=?", String.class, f.order))
             .isEqualTo("ACTIVE");
 
-        db.update("UPDATE payment_transactions SET expires_at=now()-interval '10 seconds' WHERE order_id=?",f.order);
-        db.update("UPDATE orders SET payment_expires_at=now()+interval '15 minutes' WHERE id=?", f.order);
+        // Nhánh 2: SePay xác nhận chưa thu tiền -> đóng phiên PENDING và hủy đơn ngay
+        org.mockito.Mockito.doReturn(new com.banquethub.modules.payments.service.SePayQueryService.ProbeResult(
+                com.banquethub.modules.payments.service.SePayQueryService.ProbeOutcome.NOT_PAID,
+                null, null, "Chưa thanh toán"))
+                .when(sePayQueryService).probeOrderStatus(org.mockito.ArgumentMatchers.anyString());
+
         mvc.perform(cancel).andExpect(status().isOk());
         assertThat(orderStatus(f)).isEqualTo("CANCELLED");
         assertThat(db.queryForObject("SELECT status FROM stock_reservations WHERE order_id=?", String.class, f.order))
             .isEqualTo("RELEASED");
+        assertThat(db.queryForObject("SELECT count(*) FROM email_outbox WHERE order_id=? AND event_type='ORDER_CANCELLED'", Integer.class, f.order))
+            .isEqualTo(1);
     }
 
     @Test void adminOverviewCountsCurrentOperationalStates() throws Exception {

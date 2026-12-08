@@ -3,23 +3,38 @@ package com.banquethub.modules.orders.service;
 import com.banquethub.common.exception.*;
 import com.banquethub.modules.orders.dto.OrderResponse;
 import com.banquethub.modules.orders.entity.*;
+import com.banquethub.modules.orders.repository.OrderCancellationRequestRepository;
 import com.banquethub.modules.orders.repository.OrderRepository;
 import com.banquethub.modules.notifications.service.EmailOutboxService;
 import com.banquethub.modules.users.entity.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class OrderFulfillmentService {
     private final OrderRepository orders;
     private final EmailOutboxService emails;
-    public OrderFulfillmentService(OrderRepository orders,EmailOutboxService emails) {this.orders=orders;this.emails=emails;}
+    private final OrderCancellationRequestRepository cancellationRequests;
+
+    public OrderFulfillmentService(OrderRepository orders, EmailOutboxService emails,
+                                   OrderCancellationRequestRepository cancellationRequests) {
+        this.orders = orders;
+        this.emails = emails;
+        this.cancellationRequests = cancellationRequests;
+    }
+
     @Transactional
-    public OrderResponse transition(long id,OrderStatus target,User actor) {
-        if(actor==null || (actor.getRole()!=Role.ROLE_ADMIN && actor.getRole()!=Role.ROLE_EMPLOYEE))
+    public OrderResponse transition(long id, OrderStatus target, User actor) {
+        if (actor == null || (actor.getRole() != Role.ROLE_ADMIN && actor.getRole() != Role.ROLE_EMPLOYEE))
             throw new BusinessValidationException("Bạn không có quyền cập nhật tiến độ đơn tiệc.");
-        Order order=orders.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn tiệc."));
-        OrderStatus previous=order.getOrderStatus();
+        Order order = orders.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn tiệc."));
+        if (cancellationRequests.existsByOrderIdAndStatusIn(order.getId(),
+                List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
+            throw new BusinessValidationException("Đơn tiệc đang có yêu cầu hủy chờ duyệt hoặc chờ hoàn tiền, tạm khóa cập nhật tiến độ.");
+        }
+        OrderStatus previous = order.getOrderStatus();
         if(order.getPaymentStatus()!=PaymentStatus.PAID ||
                 !((previous==OrderStatus.PAID && target==OrderStatus.PREPARING) ||
                   (previous==OrderStatus.PREPARING && target==OrderStatus.COMPLETED)))

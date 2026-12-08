@@ -157,7 +157,7 @@ export const AdminCashFlowReportPage: React.FC = () => {
             {formatVnd(cashFlow?.recordedOutflow)}
           </div>
           <div className="mt-1 text-xs text-stone-500">
-            Thực tế trả NCC + Lương + Vận hành
+            Thực tế trả NCC + Lương + Vận hành + Hoàn tiền khách
           </div>
         </div>
 
@@ -224,6 +224,19 @@ export const AdminCashFlowReportPage: React.FC = () => {
               </div>
               <span className="text-sm font-bold text-stone-900 tabular-nums">
                 {formatVnd(cashFlow?.paidOperatingExpenses)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+              <div className="flex items-center gap-2.5">
+                <ArrowUpRight className="h-5 w-5 text-rose-700" />
+                <div>
+                  <p className="text-xs font-bold text-stone-900">Hoàn tiền khách hàng (hủy đơn)</p>
+                  <p className="text-[11px] text-stone-500">Các yêu cầu hủy đã hoàn tất hoàn tiền</p>
+                </div>
+              </div>
+              <span className="text-sm font-bold text-rose-700 tabular-nums">
+                {formatVnd(cashFlow?.refundedToCustomers ?? 0)}
               </span>
             </div>
           </div>

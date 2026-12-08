@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CalendarCheck,
   CreditCard,
@@ -63,6 +63,29 @@ export function OrderProgress({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [hasOpenCancellation, setHasOpenCancellation] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (order.orderStatus !== 'PAID' && order.orderStatus !== 'PREPARING') {
+      setHasOpenCancellation(false);
+      return;
+    }
+    orderService
+      .getOrderCancellationRequests(order.id)
+      .then((list) => {
+        if (!active) return;
+        setHasOpenCancellation(
+          list.some((r) => r.status === 'PENDING_REVIEW' || r.status === 'APPROVED_REFUND_PENDING')
+        );
+      })
+      .catch(() => {
+        if (active) setHasOpenCancellation(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [order.id, order.orderStatus]);
 
   const isCancelled = order.orderStatus === 'CANCELLED';
   const isExpired = order.orderStatus === 'EXPIRED';
@@ -128,9 +151,9 @@ export function OrderProgress({
         {role && next && (
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || hasOpenCancellation}
             onClick={advance}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? (
               <>
@@ -154,6 +177,13 @@ export function OrderProgress({
         )}
       </div>
 
+      {hasOpenCancellation && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+          <span>Đơn hàng đang có yêu cầu hủy chờ duyệt hoặc chờ hoàn tiền — tạm khóa cập nhật tiến độ phục vụ.</span>
+        </div>
+      )}
+
       {error && (
         <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
@@ -167,8 +197,13 @@ export function OrderProgress({
           <XCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
             <div className="font-bold text-sm">Đơn đặt tiệc đã bị hủy</div>
+            {order.cancellationReason && (
+              <p className="text-rose-800 font-medium">Lý do: {order.cancellationReason}</p>
+            )}
             <p className="text-rose-700 leading-relaxed">
-              Hệ thống đã giải phóng toàn bộ nguyên liệu giữ chỗ trong kho về lại tồn khả dụng.
+              {order.paymentStatus === 'REFUNDED'
+                ? 'Đơn đã được xử lý hủy và xác nhận hoàn tiền.'
+                : 'Đơn đã được hủy và cập nhật trạng thái giữ chỗ/tồn kho theo quy định.'}
             </p>
           </div>
         </div>
