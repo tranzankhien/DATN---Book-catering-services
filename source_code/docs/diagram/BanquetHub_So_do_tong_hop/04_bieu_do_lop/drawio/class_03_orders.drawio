@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" version="24.7.17" modified="2026-12-08T13:30:00.000Z">
+  <diagram id="erd_orders" name="erd_orders">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1220" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3" value="Biểu đồ lớp đơn tiệc, giữ kho tuần và yêu cầu hủy" style="text;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="80" y="22" width="1840" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="User &amp; LockSchedule" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=60;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=21;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="110" y="170" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="Tài khoản, vai trò và lịch hẹn khóa/mở tài khoản" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontSize=18;fontColor=#000000;whiteSpace=wrap;" vertex="1" parent="4">
+          <mxGeometry y="60" width="470" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="Order" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=60;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=21;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="760" y="170" width="480" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Ngày giờ tiệc, tổng tiền, trạng thái đơn &amp; thanh toán" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontSize=18;fontColor=#000000;whiteSpace=wrap;" vertex="1" parent="6">
+          <mxGeometry y="60" width="480" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="BookingSettings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=60;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=21;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1430" y="170" width="460" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="Đặt trước &gt;= 24h, trần ngày, giờ phục vụ &amp; giới hạn đơn" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontSize=18;fontColor=#000000;whiteSpace=wrap;" vertex="1" parent="8">
+          <mxGeometry y="60" width="460" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="StockReservation" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=60;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=21;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="380" y="640" width="520" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Giữ chỗ nguyên liệu theo tuần tiệc (Chốt tuần / Đã xuất)" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontSize=18;fontColor=#000000;whiteSpace=wrap;" vertex="1" parent="10">
+          <mxGeometry y="60" width="520" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="CancellationRequest" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=60;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=21;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="640" width="520" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="Yêu cầu hủy, số tiền hoàn, phương thức hoàn kho/chịu phí" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontSize=18;fontColor=#000000;whiteSpace=wrap;" vertex="1" parent="12">
+          <mxGeometry y="60" width="520" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="6" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="6" target="10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="510" />
+              <mxPoint x="640" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="6" target="12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="510" />
+              <mxPoint x="1380" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="Mỗi đơn chỉ có tối đa 1 yêu cầu hủy đang mở và 1 phiếu giữ chỗ kho gắn với tuần tổ chức tiệc." style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1112" width="1640" height="74" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

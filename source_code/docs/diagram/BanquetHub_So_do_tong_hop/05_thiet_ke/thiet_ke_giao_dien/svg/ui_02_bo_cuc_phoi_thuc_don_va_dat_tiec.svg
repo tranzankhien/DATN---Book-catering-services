@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1220" viewBox="0 0 2000 1220">
+<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,3 L19,10 L1,17 Z" fill="#000"/></marker></defs>
+<rect width="2000" height="1220" fill="#fff"/>
+<rect x="40" y="40" width="1920" height="110" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1000.0" y="95.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Logo BanquetHub    Trang chủ    Món tiệc    Thực đơn mẫu    Tự phối thực đơn    Gợi ý AI    Tài khoản</text>
+<rect x="40" y="200" width="400" height="900" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="240.0" y="578.95" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">DANH MỤC MÓN</text>
+<text x="240.0" y="641.3" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tìm món</text>
+<text x="240.0" y="681.9" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Lọc theo danh mục</text>
+<text x="240.0" y="722.5" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tất cả / từng nhóm món</text>
+<rect x="490" y="200" width="310" height="380" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="645.0" y="323.3" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Ảnh món</text>
+<text x="645.0" y="382.75000000000006" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tên món</text>
+<text x="645.0" y="420.45000000000005" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Giá / phần</text>
+<text x="645.0" y="458.15000000000003" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Chọn món ]</text>
+<rect x="825" y="200" width="310" height="380" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="980.0" y="323.3" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Ảnh món</text>
+<text x="980.0" y="382.75000000000006" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tên món</text>
+<text x="980.0" y="420.45000000000005" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Giá / phần</text>
+<text x="980.0" y="458.15000000000003" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Chọn món ]</text>
+<rect x="1160" y="200" width="310" height="380" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1315.0" y="323.3" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Ảnh món</text>
+<text x="1315.0" y="382.75000000000006" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tên món</text>
+<text x="1315.0" y="420.45000000000005" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Giá / phần</text>
+<text x="1315.0" y="458.15000000000003" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Chọn món ]</text>
+<rect x="1510" y="200" width="450" height="380" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1735.0" y="285.6" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">TÓM TẮT THỰC ĐƠN</text>
+<text x="1735.0" y="345.05000000000007" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Quy mô số bàn</text>
+<text x="1735.0" y="382.75000000000006" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Món đã chọn</text>
+<text x="1735.0" y="420.45000000000005" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Cảnh báo tồn kho</text>
+<text x="1735.0" y="458.15000000000003" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tổng tiền tạm tính</text>
+<text x="1735.0" y="495.85" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Tiếp tục đặt tiệc ]</text>
+<rect x="490" y="630" width="760" height="470" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="870.0" y="753.35" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">XÁC NHẬN ĐẶT TIỆC</text>
+<text x="870.0" y="815.6999999999999" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Người đặt tiệc / Người liên hệ</text>
+<text x="870.0" y="856.3" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Ngày tiệc • Giờ đón khách</text>
+<text x="870.0" y="896.9" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Chọn ca phục vụ khả dụng</text>
+<text x="870.0" y="937.5" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Số bàn • Số khách • Ghi chú</text>
+<text x="870.0" y="978.1" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Thanh toán qua SePay</text>
+<rect x="1300" y="630" width="660" height="470" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1630.0" y="744.65" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">TỔNG TIỀN TỪ MÁY CHỦ</text>
+<text x="1630.0" y="785.25" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Đơn giá 01 bàn × Số bàn</text>
+<text x="1630.0" y="825.85" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">− Mã ưu đãi</text>
+<text x="1630.0" y="886.75" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tổng thanh toán (100%)</text>
+<text x="1630.0" y="927.35" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Xác nhận đặt tiệc ]</text>
+<text x="1630.0" y="986.8000000000001" font-family="Arial" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Giữ nguyên liệu 15 phút</text>
+<text x="1000.0" y="1190" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Bố cục thiết kế minh họa; không phải ảnh chụp triển khai thực tế</text>
+</svg>

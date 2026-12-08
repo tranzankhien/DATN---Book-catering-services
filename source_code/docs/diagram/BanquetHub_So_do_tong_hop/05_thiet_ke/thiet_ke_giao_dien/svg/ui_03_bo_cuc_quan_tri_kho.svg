@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1280" viewBox="0 0 2000 1280">
+<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,3 L19,10 L1,17 Z" fill="#000"/></marker></defs>
+<rect width="2000" height="1280" fill="#fff"/>
+<rect x="40" y="40" width="1920" height="110" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1000.0" y="95.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">BanquetHub Quản trị tiệc    Xem trang khách    Tài liệu API    Tài khoản</text>
+<rect x="40" y="200" width="400" height="980" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="240.0" y="471.05" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">ĐIỀU HƯỚNG</text>
+<text x="240.0" y="529.0500000000001" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tổng quan kho &amp; giá vốn</text>
+<text x="240.0" y="563.85" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Thực đơn &amp; công thức</text>
+<text x="240.0" y="598.65" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Nguyên liệu &amp; tồn kho</text>
+<text x="240.0" y="633.4499999999999" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Nhập hàng</text>
+<text x="240.0" y="668.2499999999999" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Xuất kho theo đợt</text>
+<text x="240.0" y="703.0499999999998" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Sổ biến động kho</text>
+<text x="240.0" y="737.8499999999998" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Nhà cung cấp</text>
+<text x="240.0" y="772.6499999999997" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Đơn đặt tiệc</text>
+<text x="240.0" y="807.4499999999997" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Thanh toán &amp; đối soát</text>
+<text x="240.0" y="842.2499999999997" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Nhân sự &amp; Tiền lương</text>
+<text x="240.0" y="877.0499999999996" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Báo cáo &amp; Phân tích</text>
+<text x="240.0" y="911.8499999999996" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Quản lý tài khoản</text>
+<rect x="490" y="200" width="345" height="160" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="662.5" y="280.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tổng mặt hàng kho</text>
+<rect x="860" y="200" width="345" height="160" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1032.5" y="280.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tồn kho an toàn</text>
+<rect x="1230" y="200" width="345" height="160" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1402.5" y="280.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Cảnh báo tồn thấp</text>
+<rect x="1600" y="200" width="360" height="160" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1780.0" y="280.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tổng giá trị kho</text>
+<rect x="490" y="410" width="1470" height="140" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1225.0" y="480.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Tìm kiếm    Lọc trạng thái    [ Thêm nguyên liệu mới ]</text>
+<rect x="490" y="600" width="1470" height="390" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1225.0" y="734.1" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">DANH SÁCH NGUYÊN LIỆU</text>
+<text x="1225.0" y="796.4499999999999" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Mã    Tên    Đơn vị    Tồn hiện tại    Ngưỡng tối thiểu    Giá vốn bình quân    Trạng thái</text>
+<text x="1225.0" y="857.3499999999999" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">[ Chi tiết ]  •  [ Điều chỉnh tồn kho ]</text>
+<rect x="490" y="1040" width="1470" height="140" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1225.0" y="1110.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000" xml:space="preserve">Chi tiết: Món dùng nguyên liệu | Lịch sử biến động | Điều chỉnh kiểm kê (số lượng ±, lý do)</text>
+<text x="1000.0" y="1250" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Bố cục thiết kế minh họa; không phải ảnh chụp triển khai thực tế</text>
+</svg>

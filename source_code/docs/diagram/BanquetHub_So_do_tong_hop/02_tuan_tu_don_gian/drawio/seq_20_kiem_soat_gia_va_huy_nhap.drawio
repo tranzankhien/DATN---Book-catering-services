@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" version="24.7.17" modified="2026-12-08T13:30:00.000Z">
+  <diagram id="seq_04_kiem_soat_gia_va_huy_nhap" name="seq_04_kiem_soat_gia_va_huy_nhap">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1360" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3" value="Biểu đồ tuần tự kiểm soát giá &amp; hủy phiếu nhập" style="text;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="80" y="20" width="2040" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Quản trị viên" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="110" y="112" width="360" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="" style="endArrow=none;dashed=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="186" as="sourcePoint" />
+            <mxPoint x="290" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="Máy chủ Backend" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="650" y="112" width="360" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="" style="endArrow=none;dashed=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="186" as="sourcePoint" />
+            <mxPoint x="830" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" value="Sổ kho &amp; Giá món" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="112" width="360" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="" style="endArrow=none;dashed=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1370" y="186" as="sourcePoint" />
+            <mxPoint x="1370" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" value="Báo cáo P&amp;L &amp; Dashboard" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1730" y="112" width="360" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="endArrow=none;dashed=1;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1910" y="186" as="sourcePoint" />
+            <mxPoint x="1910" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" value="1. Sửa giá bán món ăn trên danh mục" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="290" y="265" as="sourcePoint" />
+            <mxPoint x="830" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" value="2. Giá &lt; vốn -&gt; bắt buộc lý do &amp; lưu Lịch sử giá" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="830" y="355" as="sourcePoint" />
+            <mxPoint x="1370" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" value="3. Bấm Hủy phiếu nhập Đã xác nhận (kèm lý do &amp; ảnh)" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="290" y="445" as="sourcePoint" />
+            <mxPoint x="830" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" value="4. Kiểm tra biến động giảm sau giờ xác nhận" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="830" y="535" as="sourcePoint" />
+            <mxPoint x="1370" y="535" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="Phương án A: nếu đã xuất kho xen giữa hoặc âm giá trị&#10;-&gt; chặn hủy; nếu hợp lệ -&gt; trừ tồn &amp; hoàn ngược giá vốn" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="490" y="575" width="680" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="5. Nếu hỏng/lỗi Đã trả tiền -&gt; ghi tổn thất P&amp;L" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="830" y="770" as="sourcePoint" />
+            <mxPoint x="1910" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="6. Nhầm giá/hàng -&gt; bấm Nhân bản sang phiếu nháp mới" style="endArrow=block;endFill=1;dashed=0;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="290" y="865" as="sourcePoint" />
+            <mxPoint x="830" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="7. Xem P&amp;L theo ngày tiệc &amp; Dashboard tách Tiền thực thu" style="endArrow=block;endFill=0;dashed=1;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry y="16" relative="1" as="geometry">
+            <mxPoint x="1910" y="960" as="sourcePoint" />
+            <mxPoint x="290" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="Đơn khách đã đặt giữ nguyên giá cũ; Dashboard tách biệt tiền thực thu (theo ngày trả) với lãi gộp theo ngày tiệc." style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.5;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1251" width="1940" height="77" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

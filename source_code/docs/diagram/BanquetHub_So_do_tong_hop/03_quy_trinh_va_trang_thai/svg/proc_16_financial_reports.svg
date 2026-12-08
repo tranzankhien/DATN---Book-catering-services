@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" viewBox="0 0 1240 660">
+<rect x="0" y="0" width="1240" height="660" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10.5 6 L 0 10.5 z" fill="#000000"/>
+  </marker>
+</defs>
+<rect x="24" y="24" width="1192" height="612" rx="0" ry="0" fill="#FFFFFF" stroke="#000000" stroke-width="3.4"/>
+<line x1="24" y1="84" x2="1216" y2="84" stroke="#000000" stroke-width="3.0"/>
+<text x="620.0" y="63.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#000000">Quy trình tổng hợp báo cáo tài chính và xuất tệp CSV</text>
+<line x1="24" y1="132" x2="1216" y2="132" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Quản trị viên</text>
+<text x="620.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Website (BanquetHub)</text>
+<line x1="414" y1="84" x2="414" y2="636" stroke="#000000" stroke-width="2.4"/>
+<text x="1021.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Cơ sở dữ liệu</text>
+<line x1="826" y1="84" x2="826" y2="636" stroke="#000000" stroke-width="2.4"/>
+<line x1="219.0" y1="184.5" x2="219.0" y2="208" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="391.5" y1="245" x2="482.5" y2="245" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="300" x2="620.0" y2="381" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="449" x2="620.0" y2="491" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="757.5" y1="245" x2="843.5" y2="245" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<polyline points="1021.0,289 1021.0,560 802.5,560" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<line x1="437.5" y1="560" x2="386.5" y2="560" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="219.0" y1="595" x2="219.0" y2="601" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<circle cx="219.0" cy="175" r="9.5" fill="#000000"/>
+<rect x="46.5" y="208.0" width="345" height="74" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="240.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Chọn loại báo cáo (Doanh thu,</text>
+<text x="219.0" y="263.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Kho, Lợi nhuận, Dòng tiền) và kỳ</text>
+<polygon points="620.0,190.0 757.5,245 620.0,300.0 482.5,245" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="620.0" y="240.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">Ngày bắt đầu không</text>
+<text x="620.0" y="262.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">vượt ngày kết thúc?</text>
+<rect x="455.0" y="381.0" width="330" height="68" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="620.0" y="410.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Báo lỗi khoảng thời gian</text>
+<text x="620.0" y="433.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">chọn chưa hợp lệ</text>
+<circle cx="620.0" cy="505" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="620.0" cy="505" r="8" fill="#000000"/>
+<rect x="843.5" y="201.0" width="355" height="88" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="1021.0" y="227.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Lợi nhuận: Doanh thu - (Giá vốn &amp;</text>
+<text x="1021.0" y="250.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">hao hụt) - Lương - Chi phí khác;</text>
+<text x="1021.0" y="273.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Dòng tiền: Thực thu - Thực chi</text>
+<rect x="437.5" y="524.0" width="365" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="620.0" y="555.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Trả dữ liệu tổng hợp vẽ biểu đồ</text>
+<text x="620.0" y="578.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">hoặc xuất tệp CSV hỗ trợ tiếng Việt</text>
+<rect x="51.5" y="525.0" width="335" height="70" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="555.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Xem bảng đối chiếu theo kỳ</text>
+<text x="219.0" y="578.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">và tải xuống tệp báo cáo CSV</text>
+<circle cx="219.0" cy="615" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="219.0" cy="615" r="8" fill="#000000"/>
+<rect x="621.9" y="326.75" width="60.2" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="652.0" y="346.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Không</text>
+<rect x="771.76" y="213.25" width="32.480000000000004" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="788.0" y="232.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Có</text>
+</svg>

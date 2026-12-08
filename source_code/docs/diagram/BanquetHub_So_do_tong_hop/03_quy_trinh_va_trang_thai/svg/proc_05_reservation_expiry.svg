@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<rect x="0" y="0" width="1280" height="760" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10.5 6 L 0 10.5 z" fill="#000000"/>
+  </marker>
+</defs>
+<rect x="24" y="24" width="1232" height="712" rx="0" ry="0" fill="#FFFFFF" stroke="#000000" stroke-width="3.4"/>
+<line x1="24" y1="84" x2="1256" y2="84" stroke="#000000" stroke-width="3.0"/>
+<text x="640.0" y="63.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#000000">Quy trình thu hồi giữ chỗ và hoàn kho khi đơn quá hạn</text>
+<line x1="24" y1="132" x2="1256" y2="132" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Tác vụ định kỳ / Khách</text>
+<text x="640.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Website (BanquetHub)</text>
+<line x1="414" y1="84" x2="414" y2="736" stroke="#000000" stroke-width="2.4"/>
+<text x="1061.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Cơ sở dữ liệu</text>
+<line x1="866" y1="84" x2="866" y2="736" stroke="#000000" stroke-width="2.4"/>
+<line x1="219.0" y1="184.5" x2="219.0" y2="211" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="394.0" y1="248" x2="445.0" y2="248" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="640.0" y1="285" x2="640.0" y2="328" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="482.5" y1="385" x2="381.5" y2="385" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="219.0" y1="419" x2="219.0" y2="481" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<polyline points="640.0,442 640.0,485 888.5,485" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<line x1="1061.0" y1="521" x2="1061.0" y2="559" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="888.5" y1="595" x2="827.5" y2="595" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="640.0" y1="631" x2="640.0" y2="676" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<circle cx="219.0" cy="175" r="9.5" fill="#000000"/>
+<rect x="44.0" y="211.0" width="350" height="74" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="243.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Quét định kỳ mỗi 60 giây hoặc</text>
+<text x="219.0" y="266.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">khách gửi hủy sau mốc hết hạn</text>
+<rect x="445.0" y="211.0" width="390" height="74" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="640.0" y="243.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Tìm các đơn quá hạn và khóa xử lý</text>
+<text x="640.0" y="266.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">từng đơn để tránh xung đột</text>
+<polygon points="640.0,328.0 797.5,385 640.0,442.0 482.5,385" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="640.0" y="380.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">Vẫn chờ thanh toán và</text>
+<text x="640.0" y="402.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">đã quá hạn 15 phút?</text>
+<rect x="56.5" y="351.0" width="325" height="68" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="219.0" y="380.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Bỏ qua đơn đã được luồng khác</text>
+<text x="219.0" y="403.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">xử lý hoàn tất trước đó</text>
+<circle cx="219.0" cy="495" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="219.0" cy="495" r="8" fill="#000000"/>
+<rect x="888.5" y="449.0" width="345" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="1061.0" y="480.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Chuyển đơn sang Quá hạn</text>
+<text x="1061.0" y="503.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">và ghi lịch sử trạng thái</text>
+<rect x="888.5" y="559.0" width="345" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="1061.0" y="590.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Đóng giữ kho nguyên liệu,</text>
+<text x="1061.0" y="613.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">đóng phiên chờ và trả ưu đãi</text>
+<rect x="452.5" y="559.0" width="375" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="640.0" y="590.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Giải phóng tồn khả dụng cho</text>
+<text x="640.0" y="613.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">các đơn đặt tiệc tiếp theo</text>
+<circle cx="640.0" cy="690" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="640.0" cy="690" r="8" fill="#000000"/>
+<rect x="421.9" y="353.25" width="60.2" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="452.0" y="372.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Không</text>
+<rect x="653.76" y="448.25" width="32.480000000000004" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="670.0" y="467.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Có</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="740" viewBox="0 0 1280 740">
+<rect x="0" y="0" width="1280" height="740" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10.5 6 L 0 10.5 z" fill="#000000"/>
+  </marker>
+</defs>
+<rect x="24" y="24" width="1232" height="692" rx="0" ry="0" fill="#FFFFFF" stroke="#000000" stroke-width="3.4"/>
+<line x1="24" y1="84" x2="1256" y2="84" stroke="#000000" stroke-width="3.0"/>
+<text x="640.0" y="63.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#000000">Quy trình tính, chốt kỳ lương và tra cứu phiếu lương cá nhân</text>
+<line x1="24" y1="132" x2="1256" y2="132" stroke="#000000" stroke-width="2.8"/>
+<text x="224.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Nhân viên / Quản trị viên</text>
+<text x="650.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Website (BanquetHub)</text>
+<line x1="424" y1="84" x2="424" y2="716" stroke="#000000" stroke-width="2.4"/>
+<text x="1066.0" y="115.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20.5" font-weight="700" fill="#000000">Cơ sở dữ liệu</text>
+<line x1="876" y1="84" x2="876" y2="716" stroke="#000000" stroke-width="2.4"/>
+<line x1="224.0" y1="179.5" x2="224.0" y2="202" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="399.0" y1="238" x2="447.5" y2="238" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<polyline points="650.0,276 650.0,310 224.0,310 224.0,355" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<line x1="399.0" y1="390" x2="482.5" y2="390" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="650.0" y1="450" x2="650.0" y2="533" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="650.0" y1="603" x2="650.0" y2="646" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<line x1="817.5" y1="390" x2="893.5" y2="390" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<polyline points="1066.0,431 1066.0,476 419.0,476 419.0,568 399.0,568" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<line x1="224.0" y1="604" x2="224.0" y2="646" stroke="#000000" stroke-width="2.6" marker-end="url(#arrow)"/>
+<circle cx="224.0" cy="170" r="9.5" fill="#000000"/>
+<rect x="49.0" y="202.0" width="350" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="224.0" y="233.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Quản trị lập kỳ nháp, chấm công,</text>
+<text x="224.0" y="256.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">thêm điều chỉnh và mở bản xem trước</text>
+<rect x="447.5" y="200.0" width="405" height="76" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="650.0" y="220.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#000000">Tính lương theo công/26 + phụ cấp</text>
+<text x="650.0" y="243.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#000000">- khấu trừ; sinh mã kiểm soát</text>
+<text x="650.0" y="266.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#000000">nhất quán bản xem trước</text>
+<rect x="49.0" y="355.0" width="350" height="70" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="224.0" y="385.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Quản trị gửi lệnh chốt kỳ lương</text>
+<text x="224.0" y="408.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">kèm mã đối chiếu bản xem trước</text>
+<polygon points="650.0,330.0 817.5,390 650.0,450.0 482.5,390" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="650.0" y="385.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">Dữ liệu khớp bản xem</text>
+<text x="650.0" y="407.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="#000000">trước &amp; thực lĩnh dương?</text>
+<rect x="462.5" y="533.0" width="375" height="70" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="650.0" y="563.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Từ chối chốt kỳ và yêu cầu tải</text>
+<text x="650.0" y="586.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">lại bản xem trước mới nhất</text>
+<circle cx="650.0" cy="660" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="650.0" cy="660" r="8" fill="#000000"/>
+<rect x="893.5" y="349.0" width="345" height="82" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="1066.0" y="372.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Lưu cố định bản chụp phiếu lương;</text>
+<text x="1066.0" y="395.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">khóa sửa công và phụ cấp;</text>
+<text x="1066.0" y="418.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">trả đủ 100% sẽ đóng kỳ lương</text>
+<rect x="49.0" y="532.0" width="350" height="72" rx="12" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+<text x="224.0" y="563.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">Nhân viên tự tra cứu phiếu lương</text>
+<text x="224.0" y="586.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#000000">cá nhân hàng tháng sau khi chốt</text>
+<circle cx="224.0" cy="660" r="13.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<circle cx="224.0" cy="660" r="8" fill="#000000"/>
+<rect x="659.9" y="491.25" width="60.2" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="690.0" y="510.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Không</text>
+<rect x="818.76" y="358.25" width="32.480000000000004" height="27.5" rx="4" ry="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="835.0" y="377.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#000000">Có</text>
+</svg>

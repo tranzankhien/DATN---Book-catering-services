@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1550" height="1071" viewBox="0 0 1550 1071">
+<defs>
+  <marker id="arrowSolid" markerWidth="13" markerHeight="11" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+    <polygon points="0,0 12,5.5 0,11" fill="#000000"/>
+  </marker>
+  <marker id="arrowOpen" markerWidth="13" markerHeight="11" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+    <polygon points="0,0 12,5.5 0,11" fill="#FFFFFF" stroke="#000000" stroke-width="2.0"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1550" height="1071" fill="#FFFFFF"/>
+<line x1="185" y1="176" x2="185" y2="1039" stroke="#000000" stroke-width="2.4" stroke-dasharray="9,7"/>
+<line x1="578" y1="176" x2="578" y2="1039" stroke="#000000" stroke-width="2.4" stroke-dasharray="9,7"/>
+<line x1="972" y1="176" x2="972" y2="1039" stroke="#000000" stroke-width="2.4" stroke-dasharray="9,7"/>
+<line x1="1365" y1="176" x2="1365" y2="1039" stroke="#000000" stroke-width="2.4" stroke-dasharray="9,7"/>
+<line x1="185" y1="267" x2="576" y2="267" stroke="#000000" stroke-width="2.8" marker-end="url(#arrowSolid)"/>
+<line x1="578" y1="381" x2="970" y2="381" stroke="#000000" stroke-width="2.8" marker-end="url(#arrowSolid)"/>
+<line x1="972" y1="633" x2="1363" y2="633" stroke="#000000" stroke-width="2.8" marker-end="url(#arrowSolid)"/>
+<line x1="1365" y1="747" x2="974" y2="747" stroke="#000000" stroke-width="2.4" stroke-dasharray="10,7" marker-end="url(#arrowOpen)"/>
+<line x1="972" y1="861" x2="580" y2="861" stroke="#000000" stroke-width="2.4" stroke-dasharray="10,7" marker-end="url(#arrowOpen)"/>
+<line x1="578" y1="969" x2="187" y2="969" stroke="#000000" stroke-width="2.4" stroke-dasharray="10,7" marker-end="url(#arrowOpen)"/>
+<rect x="719.5" y="450.0" width="505" height="102" fill="#FFFFFF" stroke="#000000" stroke-width="2.6"/>
+<text x="972.0" y="494.7" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23.5" font-weight="700" fill="#000000">Xác định hồ sơ nhân viên</text>
+<text x="972.0" y="523.7" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23.5" font-weight="700" fill="#000000">theo tài khoản đang đăng nhập</text>
+<text x="775.0" y="57.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#000000">Biểu đồ tuần tự xem phiếu lương</text>
+<rect x="22.0" y="92" width="326" height="84" fill="#FFFFFF" stroke="#000000" stroke-width="3.2"/>
+<text x="185.0" y="142.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25.5" font-weight="700" fill="#000000">Nhân viên</text>
+<rect x="415.0" y="92" width="326" height="84" fill="#FFFFFF" stroke="#000000" stroke-width="3.2"/>
+<text x="578.0" y="142.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25.5" font-weight="700" fill="#000000">Màn hình nhân viên</text>
+<rect x="809.0" y="92" width="326" height="84" fill="#FFFFFF" stroke="#000000" stroke-width="3.2"/>
+<text x="972.0" y="142.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25.5" font-weight="700" fill="#000000">Máy chủ Spring Boot</text>
+<rect x="1202.0" y="92" width="326" height="84" fill="#FFFFFF" stroke="#000000" stroke-width="3.2"/>
+<text x="1365.0" y="142.9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25.5" font-weight="700" fill="#000000">Cơ sở dữ liệu</text>
+<text x="381.5" y="228.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">1. Mở mục tra cứu</text>
+<text x="381.5" y="256.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">lương cá nhân</text>
+<text x="775.0" y="342.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">2. Gửi yêu cầu</text>
+<text x="775.0" y="370.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">xem phiếu lương</text>
+<text x="1168.5" y="594.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">3. Đọc các phiếu</text>
+<text x="1168.5" y="622.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">lương của nhân viên</text>
+<text x="1168.5" y="708.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">4. Trả số thực lĩnh</text>
+<text x="1168.5" y="736.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">và tình trạng chi trả</text>
+<text x="775.0" y="822.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">5. Trả danh sách</text>
+<text x="775.0" y="850.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">phiếu lương cá nhân</text>
+<text x="381.5" y="930.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">6. Hiển thị từng kỳ</text>
+<text x="381.5" y="958.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#000000" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round;">lương và ngày nhận</text>
+</svg>
