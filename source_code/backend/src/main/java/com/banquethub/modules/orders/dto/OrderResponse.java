@@ -43,6 +43,10 @@ public class OrderResponse {
     private PaymentStatus paymentStatus;
     private String cancellationReason;
     private OffsetDateTime cancelledAt;
+    private Long openCancellationRequestId;
+    private String openCancellationRequestStatus;
+    private String openCancellationReason;
+    private OffsetDateTime openCancellationRequestedAt;
     private OffsetDateTime paymentExpiresAt;
     private Long secondsRemaining;
     private List<OrderItemResponse> items;
@@ -365,5 +369,37 @@ public class OrderResponse {
 
     public void setSubtotalAmount(BigDecimal subtotalAmount) {
         this.subtotalAmount = subtotalAmount;
+    }
+
+    public Long getOpenCancellationRequestId() {
+        return openCancellationRequestId;
+    }
+
+    public void setOpenCancellationRequestId(Long openCancellationRequestId) {
+        this.openCancellationRequestId = openCancellationRequestId;
+    }
+
+    public String getOpenCancellationRequestStatus() {
+        return openCancellationRequestStatus;
+    }
+
+    public void setOpenCancellationRequestStatus(String openCancellationRequestStatus) {
+        this.openCancellationRequestStatus = openCancellationRequestStatus;
+    }
+
+    public String getOpenCancellationReason() {
+        return openCancellationReason;
+    }
+
+    public void setOpenCancellationReason(String openCancellationReason) {
+        this.openCancellationReason = openCancellationReason;
+    }
+
+    public OffsetDateTime getOpenCancellationRequestedAt() {
+        return openCancellationRequestedAt;
+    }
+
+    public void setOpenCancellationRequestedAt(OffsetDateTime openCancellationRequestedAt) {
+        this.openCancellationRequestedAt = openCancellationRequestedAt;
     }
 }

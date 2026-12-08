@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   UtensilsCrossed,
@@ -32,10 +32,16 @@ import {
   PieChart,
   Activity,
   SlidersHorizontal,
+  Bell,
+  AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { Logo } from '../components/ui/Logo';
+import { orderService } from '../services/orderService';
+import type { CancellationRequestDto } from '../services/types';
+import { subscribeOrderUpdated } from '../lib/orderEvents';
+import { formatVnd, formatDateTimeVn } from '../hooks/useFormatters';
 
 export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -58,6 +64,50 @@ export const AdminLayout: React.FC = () => {
 
   // Sidebar mở nếu đang được Ghim HOẶC đang được rê chuột vào
   const isOpen = isPinned || isHovered;
+
+  const [openCancelRequests, setOpenCancelRequests] = useState<CancellationRequestDto[]>([]);
+  const [notifOpen, setNotifOpen] = useState<boolean>(false);
+  const notifContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const loadOpenCancellationRequests = async () => {
+    try {
+      const page = await orderService.getAdminCancellationRequests({ page: 0, size: 50 });
+      const active = (page?.content || []).filter(
+        (r) => r.status === 'PENDING_REVIEW' || r.status === 'APPROVED_REFUND_PENDING'
+      );
+      setOpenCancelRequests(active);
+    } catch {
+      // ignore polling error silently
+    }
+  };
+
+  useEffect(() => {
+    void loadOpenCancellationRequests();
+    const unsubscribe = subscribeOrderUpdated(() => {
+      void loadOpenCancellationRequests();
+    });
+    const onFocus = () => void loadOpenCancellationRequests();
+    window.addEventListener('focus', onFocus);
+    const interval = window.setInterval(() => {
+      void loadOpenCancellationRequests();
+    }, 30000);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notifContainerRef.current && !notifContainerRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [notifOpen]);
 
   const togglePin = () => {
     setIsPinned((prev) => {
@@ -404,22 +454,41 @@ export const AdminLayout: React.FC = () => {
                     to="/admin/orders"
                     className={({ isActive }) =>
                       `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
-                        isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
+                        isOpen ? 'gap-2.5 px-3 justify-between' : 'justify-center px-0'
                       } ${
                         isActive
                           ? 'bg-amber-700 text-white shadow-sm'
                           : 'text-stone-300 hover:bg-stone-800 hover:text-white'
                       }`
                     }
-                    title={!isOpen ? 'Đơn đặt tiệc' : undefined}
+                    title={
+                      !isOpen
+                        ? openCancelRequests.length > 0
+                          ? `Đơn đặt tiệc (${openCancelRequests.length} yêu cầu hủy)`
+                          : 'Đơn đặt tiệc'
+                        : undefined
+                    }
                   >
-                    <CalendarDays className="h-4 w-4 shrink-0 text-amber-300 group-hover:scale-110 transition-transform" />
-                    {isOpen && (
-                      <span className="whitespace-nowrap truncate">Đơn đặt tiệc</span>
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <CalendarDays className="h-4 w-4 shrink-0 text-amber-300 group-hover:scale-110 transition-transform" />
+                      {isOpen && (
+                        <span className="whitespace-nowrap truncate">Đơn đặt tiệc</span>
+                      )}
+                    </span>
+                    {isOpen && openCancelRequests.length > 0 && (
+                      <span
+                        className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold bg-rose-500 text-white shadow-xs tabular-nums"
+                        title={`${openCancelRequests.length} đơn đang yêu cầu hủy / chờ hoàn tiền`}
+                      >
+                        {openCancelRequests.length}
+                      </span>
+                    )}
+                    {!isOpen && openCancelRequests.length > 0 && (
+                      <span className="absolute top-1.5 right-2 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-stone-900" />
                     )}
                     {!isOpen && (
                       <div className="pointer-events-none absolute left-full ml-2.5 z-50 hidden rounded-lg bg-stone-900 border border-stone-700 px-2.5 py-1 text-xs font-semibold text-white shadow-xl whitespace-nowrap group-hover:block">
-                        Đơn đặt tiệc
+                        Đơn đặt tiệc{openCancelRequests.length > 0 ? ` (${openCancelRequests.length} yêu cầu hủy)` : ''}
                       </div>
                     )}
                   </NavLink>
@@ -971,6 +1040,90 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {/* Notification Bell for Customer Cancellation Requests */}
+            <div className="relative" ref={notifContainerRef}>
+              <button
+                type="button"
+                aria-label="Thông báo yêu cầu hủy tiệc"
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className={`relative inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer shadow-xs ${
+                  openCancelRequests.length > 0
+                    ? 'border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100'
+                    : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                }`}
+              >
+                <Bell className={`h-3.5 w-3.5 ${openCancelRequests.length > 0 ? 'text-rose-600' : 'text-stone-500'}`} />
+                <span className="hidden sm:inline">Yêu cầu hủy</span>
+                {openCancelRequests.length > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold tabular-nums">
+                    {openCancelRequests.length}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-stone-200 bg-white shadow-xl z-50 overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 bg-stone-50/80">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 text-rose-600" />
+                      <span className="text-xs font-bold text-stone-900">
+                        Yêu cầu hủy tiệc cần xử lý ({openCancelRequests.length})
+                      </span>
+                    </div>
+                    <Link
+                      to="/admin/orders?hasCancellationRequest=true"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-[11px] font-semibold text-amber-700 hover:text-amber-800 hover:underline"
+                    >
+                      Xem tất cả
+                    </Link>
+                  </div>
+
+                  {openCancelRequests.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-stone-500">
+                      Hiện không có yêu cầu hủy tiệc nào đang chờ duyệt hoặc chờ hoàn tiền.
+                    </div>
+                  ) : (
+                    <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                      {openCancelRequests.map((req) => (
+                        <button
+                          key={req.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            navigate(`/admin/orders/${req.orderId}`);
+                          }}
+                          className="w-full text-left px-4 py-3 hover:bg-rose-50/50 transition-colors cursor-pointer space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-stone-900 tabular-nums">
+                              {req.orderCode} • {req.customerName}
+                            </span>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                req.status === 'PENDING_REVIEW'
+                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}
+                            >
+                              {req.status === 'PENDING_REVIEW' ? 'Chờ duyệt hủy' : 'Chờ hoàn tiền'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-stone-600 line-clamp-2">
+                            Lý do: {req.reason}
+                          </p>
+                          <div className="flex items-center justify-between text-[10px] text-stone-400 tabular-nums">
+                            <span>Hoàn dự kiến: {formatVnd(req.refundAmount)}</span>
+                            <span>{formatDateTimeVn(req.createdAt)}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <Link
               to="/dishes"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition-colors"

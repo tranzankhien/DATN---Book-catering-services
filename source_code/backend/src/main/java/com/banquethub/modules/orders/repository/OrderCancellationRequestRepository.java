@@ -23,6 +23,12 @@ public interface OrderCancellationRequestRepository extends JpaRepository<OrderC
 
     Optional<OrderCancellationRequest> findFirstByOrderIdAndStatusOrderByCreatedAtDesc(Long orderId, CancellationRequestStatus status);
 
+    @Query("SELECT r FROM OrderCancellationRequest r WHERE r.order.id IN :orderIds AND r.status IN :statuses ORDER BY r.createdAt DESC, r.id DESC")
+    List<OrderCancellationRequest> findByOrderIdInAndStatusIn(
+            @Param("orderIds") Collection<Long> orderIds,
+            @Param("statuses") Collection<CancellationRequestStatus> statuses
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM OrderCancellationRequest r WHERE r.id = :id")
     Optional<OrderCancellationRequest> findByIdForUpdate(@Param("id") Long id);

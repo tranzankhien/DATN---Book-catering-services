@@ -150,6 +150,7 @@ export const orderService = {
     orderStatus?: OrderStatus;
     paymentStatus?: PaymentStatus;
     awaitingPayment?: boolean;
+    hasCancellationRequest?: boolean;
     fromDate?: string;
     toDate?: string;
     page?: number;

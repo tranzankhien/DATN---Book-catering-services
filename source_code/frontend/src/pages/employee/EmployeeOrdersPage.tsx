@@ -11,6 +11,7 @@ import {
   Clock4,
   XCircle,
   Filter,
+  AlertTriangle,
 } from 'lucide-react';
 import { orderService } from '../../services/orderService';
 import type { OrderDto, OrderStatus } from '../../services/types';
@@ -158,10 +159,18 @@ export const EmployeeOrdersPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                orders.map((ord) => (
+                orders.map((ord) => {
+                  const hasOpenCancel =
+                    ord.openCancellationRequestStatus === 'PENDING_REVIEW' ||
+                    ord.openCancellationRequestStatus === 'APPROVED_REFUND_PENDING';
+                  return (
                   <tr
                     key={ord.id}
-                    className="hover:bg-amber-50/30 transition-colors group cursor-pointer"
+                    className={`transition-colors group cursor-pointer ${
+                      hasOpenCancel
+                        ? 'bg-rose-50/45 hover:bg-rose-50/80 border-l-4 border-l-rose-600'
+                        : 'hover:bg-amber-50/30'
+                    }`}
                     onClick={() => navigate(`/employee/orders/${ord.id}`)}
                   >
                     <td className="py-3.5 px-4 tabular-nums font-bold text-stone-900 bg-stone-50/40 whitespace-nowrap">
@@ -190,31 +199,39 @@ export const EmployeeOrdersPage: React.FC = () => {
                       {ord.menuNameSnapshot || 'Thực đơn tự chọn'} ({ord.items.length} món)
                     </td>
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                          ord.orderStatus === 'PAID'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      <div className="flex flex-col items-center gap-1">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                            ord.orderStatus === 'PAID'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : ord.orderStatus === 'PREPARING'
+                              ? 'bg-blue-50 text-blue-800 border-blue-200'
+                              : ord.orderStatus === 'PENDING_PAYMENT'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : ord.orderStatus === 'EXPIRED'
+                              ? 'bg-stone-100 text-stone-500 border-stone-300'
+                              : 'bg-stone-100 text-stone-700 border-stone-200'
+                          }`}
+                        >
+                          {ord.orderStatus === 'PENDING_PAYMENT'
+                            ? 'Chờ thanh toán (15p)'
+                            : ord.orderStatus === 'PAID'
+                            ? 'Đã thanh toán'
                             : ord.orderStatus === 'PREPARING'
-                            ? 'bg-blue-50 text-blue-800 border-blue-200'
-                            : ord.orderStatus === 'PENDING_PAYMENT'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'Đang chuẩn bị tiệc'
+                            : ord.orderStatus === 'COMPLETED'
+                            ? 'Hoàn thành'
                             : ord.orderStatus === 'EXPIRED'
-                            ? 'bg-stone-100 text-stone-500 border-stone-300'
-                            : 'bg-stone-100 text-stone-700 border-stone-200'
-                        }`}
-                      >
-                        {ord.orderStatus === 'PENDING_PAYMENT'
-                          ? 'Chờ thanh toán (15p)'
-                          : ord.orderStatus === 'PAID'
-                          ? 'Đã thanh toán'
-                          : ord.orderStatus === 'PREPARING'
-                          ? 'Đang chuẩn bị tiệc'
-                          : ord.orderStatus === 'COMPLETED'
-                          ? 'Hoàn thành'
-                          : ord.orderStatus === 'EXPIRED'
-                          ? 'Hết hạn giữ chỗ'
-                          : 'Đã hủy'}
-                      </span>
+                            ? 'Hết hạn giữ chỗ'
+                            : 'Đã hủy'}
+                        </span>
+                        {hasOpenCancel && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                            <AlertTriangle className="h-2.5 w-2.5 text-rose-700" />
+                            <span>Tạm dừng — Yêu cầu hủy</span>
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <Link
@@ -226,7 +243,8 @@ export const EmployeeOrdersPage: React.FC = () => {
                       </Link>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

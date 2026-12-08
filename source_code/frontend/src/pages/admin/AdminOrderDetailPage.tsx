@@ -38,7 +38,7 @@ import { formatVnd, formatDateTimeVn, formatQuantity } from '../../hooks/useForm
 import { LoadingState, ErrorState } from '../../components/StatusStates';
 import { useToast } from '../../hooks/useToast';
 import { extractErrorMessage } from '../../services/apiClient';
-import { subscribeOrderUpdated } from '../../lib/orderEvents';
+import { notifyOrderUpdated, subscribeOrderUpdated } from '../../lib/orderEvents';
 
 export const AdminOrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -322,6 +322,7 @@ export const AdminOrderDetailPage: React.FC = () => {
                             refundReference,
                           });
                           showToast('Đã duyệt hủy đơn thành công.', 'success');
+                          notifyOrderUpdated(order.id, 'ORDER_CANCELLED');
                           await fetchOrderDetail(false);
                         } catch (err) {
                           showToast(extractErrorMessage(err), 'error');
@@ -345,6 +346,7 @@ export const AdminOrderDetailPage: React.FC = () => {
                           setProcessingCancelAction(true);
                           await orderService.rejectCancellationRequest(req.id, decisionNote.trim());
                           showToast('Đã từ chối yêu cầu hủy đơn.', 'info');
+                          notifyOrderUpdated(order.id, 'ORDER_UPDATED');
                           await fetchOrderDetail(false);
                         } catch (err) {
                           showToast(extractErrorMessage(err), 'error');
@@ -381,6 +383,7 @@ export const AdminOrderDetailPage: React.FC = () => {
                           decisionNote,
                         });
                         showToast('Đã xác nhận hoàn tiền thành công.', 'success');
+                        notifyOrderUpdated(order.id, 'ORDER_UPDATED');
                         await fetchOrderDetail(false);
                       } catch (err) {
                         showToast(extractErrorMessage(err), 'error');

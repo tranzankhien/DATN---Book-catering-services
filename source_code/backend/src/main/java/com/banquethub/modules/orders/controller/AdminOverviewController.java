@@ -16,7 +16,7 @@ public class AdminOverviewController {
     }
 
     public record Counts(long pendingPayment, long paid, long preparing, long completed,
-                         long paymentReview, long failedEmails) {}
+                         long paymentReview, long failedEmails, long pendingCancellationRequests) {}
 
     @GetMapping("/api/v1/admin/overview")
     public ApiResponse<Counts> overview() {
@@ -28,11 +28,12 @@ public class AdminOverviewController {
                 count(*) FILTER (WHERE order_status='PREPARING') AS preparing,
                 count(*) FILTER (WHERE order_status='COMPLETED') AS completed,
                 (SELECT count(*) FROM payment_transactions WHERE status='REVIEW_REQUIRED') AS payment_review,
-                (SELECT count(*) FROM email_outbox WHERE status='FAILED') AS failed_emails
+                (SELECT count(*) FROM email_outbox WHERE status='FAILED') AS failed_emails,
+                (SELECT count(*) FROM order_cancellation_requests WHERE status IN ('PENDING_REVIEW', 'APPROVED_REFUND_PENDING')) AS pending_cancellation_requests
             FROM orders
             """, (rs, row) -> new Counts(rs.getLong("pending_payment"), rs.getLong("paid"),
                 rs.getLong("preparing"), rs.getLong("completed"), rs.getLong("payment_review"),
-                rs.getLong("failed_emails")));
+                rs.getLong("failed_emails"), rs.getLong("pending_cancellation_requests")));
         return ApiResponse.ok("Tổng quan vận hành", counts);
     }
 }

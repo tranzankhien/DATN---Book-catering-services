@@ -8,11 +8,16 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminCashFlowReportPage } from '@/pages/admin/AdminCashFlowReportPage';
 import { AdminStockExportsPage } from '@/pages/admin/AdminStockExportsPage';
 import { AdminBookingSettingsPage } from '@/pages/admin/AdminBookingSettingsPage';
+import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
+import { EmployeeOrdersPage } from '@/pages/employee/EmployeeOrdersPage';
 import { orderService } from '@/services/orderService';
 import { paymentService } from '@/services/paymentService';
 import { reportService } from '@/services/reportService';
 import { stockExportService } from '@/services/stockExportService';
 import { bookingSettingsService } from '@/services/bookingSettingsService';
+import { apiClient } from '@/services/apiClient';
 import type { OrderDto, Role } from '@/services/types';
 
 const showToastMock = vi.fn();
@@ -351,5 +356,182 @@ describe('Admin & Employee Portals, RBAC Guards, Reports & Stock Exports UI Test
     });
     expect(screen.getAllByText('Chờ xuất kho').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Đang xuất nhiều đợt').length).toBeGreaterThan(0);
+  });
+
+  it('AdminLayout displays cancellation notification bell & sidebar count and opens request dropdown', async () => {
+    vi.spyOn(orderService, 'getAdminCancellationRequests').mockResolvedValueOnce({
+      content: [
+        {
+          id: 91,
+          orderId: 523,
+          orderCode: 'ORD-20261208-0523',
+          orderTotalAmount: 5000000,
+          customerName: 'Nguyễn Văn A',
+          source: 'CUSTOMER',
+          status: 'PENDING_REVIEW',
+          reason: 'Gia đình có việc đột xuất cần dời lịch',
+          stockResolution: 'NONE',
+          refundAmount: 5000000,
+          createdAt: '2026-12-08T11:00:00+07:00',
+          updatedAt: '2026-12-08T11:00:00+07:00',
+          hasStockExportRequests: false,
+        },
+      ],
+      totalPages: 1,
+      totalElements: 1,
+      number: 0,
+      size: 50,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/admin/orders']}>
+        <Routes>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="orders" element={<div>Orders Workspace</div>} />
+            <Route path="orders/:id" element={<div>Admin Detail 523</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const bellBtn = await screen.findByRole('button', { name: /Thông báo yêu cầu hủy tiệc/i });
+    expect(bellBtn).toHaveTextContent('1');
+
+    fireEvent.click(bellBtn);
+    await waitFor(() => {
+      expect(screen.getByText(/Yêu cầu hủy tiệc cần xử lý \(1\)/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Gia đình có việc đột xuất cần dời lịch/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/ORD-20261208-0523 • Nguyễn Văn A/i));
+    await waitFor(() => {
+      expect(screen.getByText('Admin Detail 523')).toBeInTheDocument();
+    });
+  });
+
+  it('AdminOrdersPage highlights pending cancellation orders, shows banner, and filters by hasCancellationRequest', async () => {
+    const cancelOrder = makeOrder({
+      id: 523,
+      orderCode: 'ORD-20261208-0523',
+      orderStatus: 'PAID',
+      paymentStatus: 'PAID',
+      openCancellationRequestId: 91,
+      openCancellationRequestStatus: 'PENDING_REVIEW',
+      openCancellationReason: 'Khách cần hủy do thay đổi kế hoạch',
+    });
+    const normalOrder = makeOrder({
+      id: 524,
+      orderCode: 'ORD-20261208-0524',
+      customerName: 'Trần Thị B',
+      orderStatus: 'PAID',
+      paymentStatus: 'PAID',
+    });
+
+    const ordersSpy = vi.spyOn(orderService, 'getAdminOrders').mockResolvedValue({
+      content: [cancelOrder, normalOrder],
+      totalPages: 1,
+      totalElements: 2,
+      number: 0,
+      size: 10,
+    } as any);
+
+    vi.spyOn(orderService, 'getAdminCancellationRequests').mockResolvedValue({
+      content: [
+        {
+          id: 91,
+          orderId: 523,
+          orderCode: 'ORD-20261208-0523',
+          orderTotalAmount: 5000000,
+          customerName: 'Nguyễn Văn A',
+          source: 'CUSTOMER',
+          status: 'PENDING_REVIEW',
+          reason: 'Khách cần hủy do thay đổi kế hoạch',
+          stockResolution: 'NONE',
+          refundAmount: 5000000,
+          createdAt: '2026-12-08T11:00:00+07:00',
+          updatedAt: '2026-12-08T11:00:00+07:00',
+          hasStockExportRequests: false,
+        },
+      ],
+      totalPages: 1,
+      totalElements: 1,
+      number: 0,
+      size: 50,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/admin/orders']}>
+        <Routes>
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Có 1 đơn tiệc đang yêu cầu hủy \/ chờ hoàn tiền/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Yêu cầu hủy \(Chờ duyệt\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Xử lý hủy/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Yêu cầu hủy \(1\)/i }));
+    await waitFor(() => {
+      expect(ordersSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ hasCancellationRequest: true })
+      );
+    });
+  });
+
+  it('AdminOverviewPage and EmployeeOrdersPage surface pending cancellation warnings clearly', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
+      data: {
+        data: {
+          pendingPayment: 1,
+          paid: 2,
+          preparing: 0,
+          completed: 3,
+          paymentReview: 0,
+          failedEmails: 0,
+          pendingCancellationRequests: 2,
+        },
+      },
+    } as any);
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminOverviewPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Có 2 yêu cầu hủy tiệc đang chờ Quản trị viên xử lý/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Yêu cầu hủy tiệc & hoàn tiền/i)).toBeInTheDocument();
+    unmount();
+
+    vi.spyOn(orderService, 'getEmployeeOrders').mockResolvedValueOnce({
+      content: [
+        makeOrder({
+          id: 523,
+          orderCode: 'ORD-20261208-0523',
+          orderStatus: 'PAID',
+          paymentStatus: 'PAID',
+          openCancellationRequestStatus: 'PENDING_REVIEW',
+        }),
+      ],
+      totalPages: 1,
+      totalElements: 1,
+      number: 0,
+      size: 10,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/employee/orders']}>
+        <EmployeeOrdersPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Tạm dừng — Yêu cầu hủy/i)).toBeInTheDocument();
+    });
   });
 });
