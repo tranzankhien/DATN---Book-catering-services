@@ -33,6 +33,9 @@ public class OrderResponse {
 
     private BigDecimal eventLongitude;
     private Integer guestCount;
+    private Integer guestsPerTable;
+    private BigDecimal portionScalePercent;
+    private BigDecimal priceScalePercent;
     private Long menuId;
     private String menuNameSnapshot;
     private BigDecimal totalAmount;
@@ -76,6 +79,9 @@ public class OrderResponse {
         resp.setEventLatitude(order.getEventLatitude());
         resp.setEventLongitude(order.getEventLongitude());
         resp.setGuestCount(order.getGuestCount());
+        resp.setGuestsPerTable(order.getGuestsPerTable() != null ? order.getGuestsPerTable() : 6);
+        resp.setPortionScalePercent(order.getPortionScalePercent() != null ? order.getPortionScalePercent() : BigDecimal.ZERO);
+        resp.setPriceScalePercent(order.getPriceScalePercent() != null ? order.getPriceScalePercent() : BigDecimal.ZERO);
         if (order.getMenu() != null) {
             resp.setMenuId(order.getMenu().getId());
         }
@@ -233,6 +239,30 @@ public class OrderResponse {
 
     public void setGuestCount(Integer guestCount) {
         this.guestCount = guestCount;
+    }
+
+    public Integer getGuestsPerTable() {
+        return guestsPerTable;
+    }
+
+    public void setGuestsPerTable(Integer guestsPerTable) {
+        this.guestsPerTable = guestsPerTable;
+    }
+
+    public BigDecimal getPortionScalePercent() {
+        return portionScalePercent;
+    }
+
+    public void setPortionScalePercent(BigDecimal portionScalePercent) {
+        this.portionScalePercent = portionScalePercent;
+    }
+
+    public BigDecimal getPriceScalePercent() {
+        return priceScalePercent;
+    }
+
+    public void setPriceScalePercent(BigDecimal priceScalePercent) {
+        this.priceScalePercent = priceScalePercent;
     }
 
     public Long getMenuId() {

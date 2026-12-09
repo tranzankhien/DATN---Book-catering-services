@@ -14,10 +14,15 @@ import com.banquethub.modules.menus.entity.MenuItem;
 import com.banquethub.modules.menus.entity.MenuStatus;
 import com.banquethub.modules.menus.repository.MenuItemRepository;
 import com.banquethub.modules.menus.repository.MenuRepository;
+import com.banquethub.modules.orders.service.BookingSettingsService;
+import com.banquethub.modules.orders.service.TableScalingUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +37,22 @@ public class MenuService {
     private final MenuRepository menuRepository;
     private final MenuItemRepository menuItemRepository;
     private final DishRepository dishRepository;
+    private BookingSettingsService bookingSettingsService;
+
+    @Autowired(required = false)
+    public void setBookingSettingsService(BookingSettingsService bookingSettingsService) {
+        this.bookingSettingsService = bookingSettingsService;
+    }
+
+    private MenuResponse toResponse(Menu menu) {
+        BigDecimal po = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal pr = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        return MenuResponse.fromEntity(menu, po, pr);
+    }
 
     public MenuService(
             MenuRepository menuRepository,
@@ -48,7 +69,7 @@ public class MenuService {
         return menuRepository.findByStatusOrderByCreatedAtDesc(MenuStatus.ACTIVE).stream()
                 .filter(menu -> menu.getMenuItems().stream()
                         .allMatch(item -> item.getDish() != null && item.getDish().getStatus() == DishStatus.ACTIVE))
-                .map(MenuResponse::fromEntity)
+                .map(this::toResponse)
                 .toList();
     }
 
@@ -64,7 +85,7 @@ public class MenuService {
         if (hasInactiveDish) {
             throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
         }
-        return MenuResponse.fromEntity(menu);
+        return toResponse(menu);
     }
 
     @Transactional(readOnly = true)
@@ -79,21 +100,21 @@ public class MenuService {
         if (hasInactiveDish) {
             throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
         }
-        return MenuResponse.fromEntity(menu);
+        return toResponse(menu);
     }
 
     @Transactional(readOnly = true)
     public MenuResponse getMenuById(Long id) {
         Menu menu = menuRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thực đơn với ID: " + id));
-        return MenuResponse.fromEntity(menu);
+        return toResponse(menu);
     }
 
     @Transactional(readOnly = true)
     public MenuResponse getMenuByCode(String code) {
         Menu menu = menuRepository.findByCodeIgnoreCase(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thực đơn với mã: " + code));
-        return MenuResponse.fromEntity(menu);
+        return toResponse(menu);
     }
 
     @Transactional(readOnly = true)
@@ -112,7 +133,7 @@ public class MenuService {
             }
             return cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
         };
-        return menuRepository.findAll(spec, pageable).map(MenuResponse::fromEntity);
+        return menuRepository.findAll(spec, pageable).map(this::toResponse);
     }
 
     @Transactional
@@ -136,7 +157,7 @@ public class MenuService {
         populateMenuItems(menu, request.getItems());
 
         Menu saved = menuRepository.save(menu);
-        return MenuResponse.fromEntity(saved);
+        return toResponse(saved);
     }
 
     @Transactional
@@ -158,7 +179,7 @@ public class MenuService {
         populateMenuItems(menu, request.getItems());
 
         Menu saved = menuRepository.save(menu);
-        return MenuResponse.fromEntity(saved);
+        return toResponse(saved);
     }
 
     @Transactional
@@ -178,7 +199,7 @@ public class MenuService {
 
         menu.setStatus(status);
         Menu saved = menuRepository.save(menu);
-        return MenuResponse.fromEntity(saved);
+        return toResponse(saved);
     }
 
     private void validateMenuItems(List<MenuItemRequest> items) {

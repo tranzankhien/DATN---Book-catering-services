@@ -109,7 +109,7 @@ public class GeminiClientService {
     private Map<String, Object> buildGeminiRequestBody(AiMenuRecommendationRequest request, List<DishCandidateDto> candidates) {
         String systemInstructionText = """
                 Bạn là chuyên gia tư vấn yến tiệc và ẩm thực chuyên nghiệp của BanquetHub.
-                Nhiệm vụ của bạn là xây dựng từ 1 đến tối đa 3 phương án thực đơn cho một bàn tiệc (chuẩn 10 khách), bám sát nhu cầu của khách hàng:
+                Nhiệm vụ của bạn là xây dựng từ 1 đến tối đa 3 phương án thực đơn cho bàn tiệc (hỗ trợ loại bàn 6 khách chuẩn 100% hoặc bàn 10 khách có co giãn định lượng), bám sát nhu cầu của khách hàng:
                 - Mô tả nhu cầu, loại tiệc, khẩu vị, số bàn, số người mỗi bàn.
                 - Ngân sách dự kiến (nếu khách nêu trong mô tả hoặc trong tham số ngân sách).
                 - Danh sách món ăn hợp lệ được cung cấp từ cơ sở dữ liệu thực tế.

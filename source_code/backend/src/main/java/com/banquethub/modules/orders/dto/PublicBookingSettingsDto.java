@@ -1,5 +1,6 @@
 package com.banquethub.modules.orders.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class PublicBookingSettingsDto {
@@ -10,6 +11,8 @@ public class PublicBookingSettingsDto {
     private List<ServiceSlotDto> serviceSlots;
     private Integer minLeadTimeHours;
     private Integer maxAdvanceBookingDays;
+    private BigDecimal table10PortionIncreasePercent;
+    private BigDecimal table10PriceIncreasePercent;
 
     public boolean isServiceHoursEnabled() {
         return serviceHoursEnabled;
@@ -57,5 +60,21 @@ public class PublicBookingSettingsDto {
 
     public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
         this.maxAdvanceBookingDays = maxAdvanceBookingDays;
+    }
+
+    public BigDecimal getTable10PortionIncreasePercent() {
+        return table10PortionIncreasePercent;
+    }
+
+    public void setTable10PortionIncreasePercent(BigDecimal table10PortionIncreasePercent) {
+        this.table10PortionIncreasePercent = table10PortionIncreasePercent;
+    }
+
+    public BigDecimal getTable10PriceIncreasePercent() {
+        return table10PriceIncreasePercent;
+    }
+
+    public void setTable10PriceIncreasePercent(BigDecimal table10PriceIncreasePercent) {
+        this.table10PriceIncreasePercent = table10PriceIncreasePercent;
     }
 }

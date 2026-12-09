@@ -180,7 +180,7 @@ class Phase1R2ComplianceIntegrationTest {
         Long dish1 = activeDishIds.get(0);
         Long dish2 = activeDishIds.get(1);
 
-        // Create saved menu with null defaultGuestCount (defaults to tableCount * 10 = 20)
+        // Create saved menu with null defaultGuestCount (defaults to tableCount * 6 = 12 in Phase 7)
         Map<String, Object> createPayload = new HashMap<>();
         createPayload.put("name", "Tiệc Gia Đình Test");
         createPayload.put("defaultTableCount", 2);
@@ -193,7 +193,8 @@ class Phase1R2ComplianceIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createPayload)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.defaultGuestCount").value(20))
+                .andExpect(jsonPath("$.data.defaultGuestCount").value(12))
+                .andExpect(jsonPath("$.data.defaultGuestsPerTable").value(6))
                 .andReturn();
         Long smId = objectMapper.readTree(createRes.getResponse().getContentAsString()).path("data").path("id").asLong();
         createdSavedMenuIds.add(smId);

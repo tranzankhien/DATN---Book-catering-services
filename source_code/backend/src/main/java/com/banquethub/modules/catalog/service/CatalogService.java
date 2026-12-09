@@ -30,6 +30,9 @@ import com.banquethub.modules.inventory.repository.StockReceiptItemRepository;
 import com.banquethub.modules.menus.entity.Menu;
 import com.banquethub.modules.menus.entity.MenuStatus;
 import com.banquethub.modules.menus.repository.MenuRepository;
+import com.banquethub.modules.orders.service.BookingSettingsService;
+import com.banquethub.modules.orders.service.TableScalingUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -58,6 +61,24 @@ public class CatalogService {
     private final StockMovementRepository stockMovementRepository;
     private final MenuRepository menuRepository;
     private final DishPriceHistoryRepository dishPriceHistoryRepository;
+    private BookingSettingsService bookingSettingsService;
+
+    @Autowired(required = false)
+    public void setBookingSettingsService(BookingSettingsService bookingSettingsService) {
+        this.bookingSettingsService = bookingSettingsService;
+    }
+
+    private BigDecimal portionPct() {
+        return bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+    }
+
+    private BigDecimal pricePct() {
+        return bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+    }
 
     public CatalogService(
             DishCategoryRepository categoryRepository,
@@ -94,11 +115,13 @@ public class CatalogService {
     @Transactional(readOnly = true)
     public List<DishSummaryResponse> getPublicDishes(Long categoryId, String keyword) {
         List<Dish> activeDishes = dishRepository.findByStatusOrderByCategoryDisplayOrderAscNameAsc(DishStatus.ACTIVE);
+        BigDecimal po = portionPct();
+        BigDecimal pr = pricePct();
         return activeDishes.stream()
                 .filter(dish -> dish.getCategory().isActive())
                 .filter(dish -> categoryId == null || dish.getCategory().getId().equals(categoryId))
                 .filter(dish -> matchesKeyword(dish, keyword))
-                .map(DishSummaryResponse::fromEntity)
+                .map(d -> DishSummaryResponse.fromEntity(d, po, pr))
                 .toList();
     }
 
@@ -106,7 +129,7 @@ public class CatalogService {
     public DishDetailResponse getPublicDishDetail(Long id) {
         Dish dish = dishRepository.findWithDetailsByIdAndStatus(id, DishStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn hoặc món ăn đã ngừng phục vụ"));
-        return DishDetailResponse.fromEntity(dish);
+        return DishDetailResponse.fromEntity(dish, portionPct(), pricePct());
     }
 
     // =====================================================================
@@ -232,12 +255,14 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<DishDetailResponse> getAdminDishes(Long categoryId, DishStatus status, String keyword) {
+        BigDecimal po = portionPct();
+        BigDecimal pr = pricePct();
         return dishRepository.findAllByOrderByCategoryDisplayOrderAscNameAsc()
                 .stream()
                 .filter(dish -> categoryId == null || dish.getCategory().getId().equals(categoryId))
                 .filter(dish -> status == null || dish.getStatus() == status)
                 .filter(dish -> matchesKeyword(dish, keyword))
-                .map(DishDetailResponse::fromEntity)
+                .map(d -> DishDetailResponse.fromEntity(d, po, pr))
                 .toList();
     }
 
@@ -245,7 +270,7 @@ public class CatalogService {
     public DishDetailResponse getAdminDishDetail(Long id) {
         Dish dish = dishRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn với ID: " + id));
-        return DishDetailResponse.fromEntity(dish);
+        return DishDetailResponse.fromEntity(dish, portionPct(), pricePct());
     }
 
     @Transactional
@@ -255,6 +280,9 @@ public class CatalogService {
             throw new DuplicateResourceException("Mã món ăn '" + normalizedCode + "' đã tồn tại");
         }
         validatePrice(request.getPrice());
+        if (request.getPriceTable10() != null) {
+            validatePrice(request.getPriceTable10());
+        }
 
         if (request.getRecipeItems() == null || request.getRecipeItems().isEmpty()) {
             throw new BusinessValidationException("Công thức món ăn phải có ít nhất 01 nguyên liệu hợp lệ");
@@ -269,6 +297,7 @@ public class CatalogService {
         dish.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
         dish.setImageUrl(StringUtils.hasText(request.getImageUrl()) ? request.getImageUrl().trim() : null);
         dish.setPrice(normalizeVndPrice(request.getPrice()));
+        dish.setPriceTable10(request.getPriceTable10() != null ? normalizeVndPrice(request.getPriceTable10()) : null);
         dish.setCategory(category);
         dish.setStatus(request.getStatus() != null ? request.getStatus() : DishStatus.ACTIVE);
 
@@ -276,7 +305,7 @@ public class CatalogService {
         ensureDishHasValidRecipe(dish);
 
         Dish saved = dishRepository.save(dish);
-        return DishDetailResponse.fromEntity(saved);
+        return DishDetailResponse.fromEntity(saved, portionPct(), pricePct());
     }
 
     @Transactional
@@ -289,18 +318,24 @@ public class CatalogService {
             throw new DuplicateResourceException("Mã món ăn '" + normalizedCode + "' đã được sử dụng cho món khác");
         }
         validatePrice(request.getPrice());
+        if (request.getPriceTable10() != null) {
+            validatePrice(request.getPriceTable10());
+        }
 
         DishCategory category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục món với ID: " + request.getCategoryId()));
 
         BigDecimal oldPrice = dish.getPrice();
         BigDecimal newPrice = normalizeVndPrice(request.getPrice());
+        BigDecimal oldPrice10 = dish.getPriceTable10();
+        BigDecimal newPrice10 = request.getPriceTable10() != null ? normalizeVndPrice(request.getPriceTable10()) : null;
 
         dish.setCode(normalizedCode);
         dish.setName(request.getName().trim());
         dish.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
         dish.setImageUrl(StringUtils.hasText(request.getImageUrl()) ? request.getImageUrl().trim() : null);
         dish.setPrice(newPrice);
+        dish.setPriceTable10(newPrice10);
         dish.setCategory(category);
         if (request.getStatus() != null) {
             dish.setStatus(request.getStatus());
@@ -317,11 +352,18 @@ public class CatalogService {
 
         Dish saved = dishRepository.save(dish);
 
-        if (oldPrice != null && newPrice != null && oldPrice.compareTo(newPrice) != 0) {
+        boolean price6Changed = oldPrice != null && newPrice != null && oldPrice.compareTo(newPrice) != 0;
+        boolean price10Changed = (oldPrice10 == null && newPrice10 != null)
+                || (oldPrice10 != null && newPrice10 == null)
+                || (oldPrice10 != null && newPrice10 != null && oldPrice10.compareTo(newPrice10) != 0);
+
+        if (price6Changed || price10Changed) {
             DishPriceHistory ph = new DishPriceHistory();
             ph.setDish(saved);
             ph.setOldPrice(oldPrice);
             ph.setNewPrice(newPrice);
+            ph.setPriceTable10Old(oldPrice10);
+            ph.setPriceTable10New(newPrice10);
             ph.setEstimatedCostAtChange(computeEstimatedCost(saved));
             ph.setReason(StringUtils.hasText(request.getPriceChangeReason())
                     ? request.getPriceChangeReason().trim()
@@ -336,7 +378,7 @@ public class CatalogService {
             dishPriceHistoryRepository.save(ph);
         }
 
-        return DishDetailResponse.fromEntity(saved);
+        return DishDetailResponse.fromEntity(saved, portionPct(), pricePct());
     }
 
     @Transactional(readOnly = true)

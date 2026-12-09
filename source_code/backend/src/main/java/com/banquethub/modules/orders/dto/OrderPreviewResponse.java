@@ -9,6 +9,9 @@ public class OrderPreviewResponse {
     private Long menuId;
     private String menuName;
     private Integer tableCount;
+    private Integer guestsPerTable;
+    private BigDecimal portionScalePercent = BigDecimal.ZERO;
+    private BigDecimal priceScalePercent = BigDecimal.ZERO;
     private BigDecimal pricePerTable = BigDecimal.ZERO;
     private BigDecimal totalAmount = BigDecimal.ZERO;
     private List<OrderItemPreviewResponse> items = new ArrayList<>();
@@ -40,6 +43,30 @@ public class OrderPreviewResponse {
 
     public void setTableCount(Integer tableCount) {
         this.tableCount = tableCount;
+    }
+
+    public Integer getGuestsPerTable() {
+        return guestsPerTable;
+    }
+
+    public void setGuestsPerTable(Integer guestsPerTable) {
+        this.guestsPerTable = guestsPerTable;
+    }
+
+    public BigDecimal getPortionScalePercent() {
+        return portionScalePercent;
+    }
+
+    public void setPortionScalePercent(BigDecimal portionScalePercent) {
+        this.portionScalePercent = portionScalePercent;
+    }
+
+    public BigDecimal getPriceScalePercent() {
+        return priceScalePercent;
+    }
+
+    public void setPriceScalePercent(BigDecimal priceScalePercent) {
+        this.priceScalePercent = priceScalePercent;
     }
 
     public BigDecimal getPricePerTable() {

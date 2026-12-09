@@ -29,6 +29,9 @@ public class DishUpsertRequest {
     @DecimalMin(value = "1000", inclusive = true, message = "Giá bán một phần món phải từ 1.000 VND trở lên")
     private BigDecimal price;
 
+    @DecimalMin(value = "1000", inclusive = true, message = "Giá bán bàn 10 người (nếu nhập) phải từ 1.000 VND trở lên")
+    private BigDecimal priceTable10;
+
     @Size(max = 500, message = "Lý do thay đổi giá không vượt quá 500 ký tự")
     private String priceChangeReason;
 
@@ -113,5 +116,13 @@ public class DishUpsertRequest {
 
     public void setPriceChangeReason(String priceChangeReason) {
         this.priceChangeReason = priceChangeReason;
+    }
+
+    public BigDecimal getPriceTable10() {
+        return priceTable10;
+    }
+
+    public void setPriceTable10(BigDecimal priceTable10) {
+        this.priceTable10 = priceTable10;
     }
 }

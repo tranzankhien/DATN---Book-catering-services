@@ -5,6 +5,8 @@ import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.catalog.entity.Dish;
 import com.banquethub.modules.catalog.entity.DishStatus;
 import com.banquethub.modules.catalog.repository.DishRepository;
+import com.banquethub.modules.orders.service.BookingSettingsService;
+import com.banquethub.modules.orders.service.TableScalingUtils;
 import com.banquethub.modules.savedmenus.dto.SavedMenuItemRequest;
 import com.banquethub.modules.savedmenus.dto.SavedMenuItemResponse;
 import com.banquethub.modules.savedmenus.dto.SavedMenuResponse;
@@ -15,6 +17,7 @@ import com.banquethub.modules.savedmenus.repository.CustomerSavedMenuRepository;
 import com.banquethub.modules.users.entity.Role;
 import com.banquethub.modules.users.entity.User;
 import com.banquethub.modules.users.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +37,12 @@ public class CustomerSavedMenuService {
     private final CustomerSavedMenuRepository savedMenuRepository;
     private final DishRepository dishRepository;
     private final UserRepository userRepository;
+    private BookingSettingsService bookingSettingsService;
+
+    @Autowired(required = false)
+    public void setBookingSettingsService(BookingSettingsService bookingSettingsService) {
+        this.bookingSettingsService = bookingSettingsService;
+    }
 
     public CustomerSavedMenuService(
             CustomerSavedMenuRepository savedMenuRepository,
@@ -67,8 +76,12 @@ public class CustomerSavedMenuService {
         }
 
         int resolvedTables = request.getDefaultTableCount() != null ? request.getDefaultTableCount() : 5;
-        int resolvedGuests = request.getDefaultGuestCount() != null ? request.getDefaultGuestCount() : resolvedTables * 10;
-        validateTableAndGuest(resolvedTables, resolvedGuests);
+        Integer rawGuestsPerTable = request.getDefaultGuestsPerTable();
+        int resolvedGuestsPerTable = TableScalingUtils.normalizeGuestsPerTable(rawGuestsPerTable);
+        int resolvedGuests = request.getDefaultGuestCount() != null
+                ? request.getDefaultGuestCount()
+                : resolvedTables * resolvedGuestsPerTable;
+        TableScalingUtils.validateGuestCount(resolvedTables, rawGuestsPerTable, resolvedGuests);
         validateItems(request.getItems());
 
         CustomerSavedMenu menu = new CustomerSavedMenu();
@@ -77,6 +90,7 @@ public class CustomerSavedMenuService {
         menu.setNote(request.getNote() != null ? request.getNote().trim() : null);
         menu.setDefaultTableCount(resolvedTables);
         menu.setDefaultGuestCount(resolvedGuests);
+        menu.setDefaultGuestsPerTable(resolvedGuestsPerTable);
         menu.setSource(request.getSource() != null ? request.getSource() : "MANUAL");
 
         populateItems(menu, request.getItems(), Set.of());
@@ -91,10 +105,14 @@ public class CustomerSavedMenuService {
         int resolvedTables = request.getDefaultTableCount() != null
                 ? request.getDefaultTableCount()
                 : (menu.getDefaultTableCount() != null ? menu.getDefaultTableCount() : 5);
+        Integer rawGuestsPerTable = request.getDefaultGuestsPerTable();
+        int resolvedGuestsPerTable = rawGuestsPerTable != null
+                ? TableScalingUtils.normalizeGuestsPerTable(rawGuestsPerTable)
+                : (menu.getDefaultGuestsPerTable() != null ? menu.getDefaultGuestsPerTable() : 6);
         int resolvedGuests = request.getDefaultGuestCount() != null
                 ? request.getDefaultGuestCount()
-                : (menu.getDefaultGuestCount() != null ? menu.getDefaultGuestCount() : resolvedTables * 10);
-        validateTableAndGuest(resolvedTables, resolvedGuests);
+                : (menu.getDefaultGuestCount() != null ? menu.getDefaultGuestCount() : resolvedTables * resolvedGuestsPerTable);
+        TableScalingUtils.validateGuestCount(resolvedTables, rawGuestsPerTable, resolvedGuests);
         validateItems(request.getItems());
 
         Set<Long> existingDishIds = menu.getItems().stream()
@@ -106,6 +124,7 @@ public class CustomerSavedMenuService {
         menu.setNote(request.getNote() != null ? request.getNote().trim() : null);
         menu.setDefaultTableCount(resolvedTables);
         menu.setDefaultGuestCount(resolvedGuests);
+        menu.setDefaultGuestsPerTable(resolvedGuestsPerTable);
 
         menu.clearItems();
         savedMenuRepository.flush();
@@ -192,6 +211,11 @@ public class CustomerSavedMenuService {
         resp.setNote(menu.getNote());
         resp.setDefaultTableCount(menu.getDefaultTableCount());
         resp.setDefaultGuestCount(menu.getDefaultGuestCount());
+        int guestsPerTable = menu.getDefaultGuestsPerTable() != null && menu.getDefaultGuestsPerTable() == 10 ? 10 : 6;
+        resp.setDefaultGuestsPerTable(guestsPerTable);
+        BigDecimal pricePct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
         resp.setSource(menu.getSource());
         resp.setCreatedAt(menu.getCreatedAt());
         resp.setUpdatedAt(menu.getUpdatedAt());
@@ -215,8 +239,10 @@ public class CustomerSavedMenuService {
                 ir.setDishImageUrl(dish.getImageUrl());
                 ir.setCategoryName(dish.getCategory() != null ? dish.getCategory().getName() : null);
                 ir.setDishStatus(dish.getStatus().name());
-                ir.setCurrentUnitPrice(dish.getPrice());
-                BigDecimal lineTotal = dish.getPrice().multiply(BigDecimal.valueOf(item.getQuantityPerTable()));
+                BigDecimal unitPrice = TableScalingUtils.effectivePrice(
+                        dish.getPrice(), dish.getPriceTable10(), guestsPerTable, pricePct);
+                ir.setCurrentUnitPrice(unitPrice);
+                BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(item.getQuantityPerTable()));
                 ir.setLineTotalPerTable(lineTotal);
                 if (isActive) {
                     activePricePerTable = activePricePerTable.add(lineTotal);

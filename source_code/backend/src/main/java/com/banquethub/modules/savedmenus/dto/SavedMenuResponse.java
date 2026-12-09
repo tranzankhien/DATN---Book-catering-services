@@ -12,6 +12,7 @@ public class SavedMenuResponse {
     private String note;
     private Integer defaultTableCount;
     private Integer defaultGuestCount;
+    private Integer defaultGuestsPerTable;
     private String source;
     private BigDecimal activePricePerTable;
     private BigDecimal estimatedTotalAmount;
@@ -69,6 +70,14 @@ public class SavedMenuResponse {
 
     public void setDefaultGuestCount(Integer defaultGuestCount) {
         this.defaultGuestCount = defaultGuestCount;
+    }
+
+    public Integer getDefaultGuestsPerTable() {
+        return defaultGuestsPerTable;
+    }
+
+    public void setDefaultGuestsPerTable(Integer defaultGuestsPerTable) {
+        this.defaultGuestsPerTable = defaultGuestsPerTable;
     }
 
     public String getSource() {

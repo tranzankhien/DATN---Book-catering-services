@@ -4,11 +4,15 @@ import com.banquethub.modules.ai.dto.DishCandidateDto;
 import com.banquethub.modules.catalog.entity.Dish;
 import com.banquethub.modules.catalog.entity.DishStatus;
 import com.banquethub.modules.catalog.repository.DishRepository;
+import com.banquethub.modules.orders.service.BookingSettingsService;
+import com.banquethub.modules.orders.service.TableScalingUtils;
 import com.banquethub.modules.reservations.service.StockReservationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -24,15 +28,38 @@ public class MenuCandidateService {
 
     private final DishRepository dishRepository;
     private final StockReservationService reservationService;
+    private BookingSettingsService bookingSettingsService;
 
     public MenuCandidateService(DishRepository dishRepository, StockReservationService reservationService) {
         this.dishRepository = dishRepository;
         this.reservationService = reservationService;
     }
 
+    @Autowired(required = false)
+    public void setBookingSettingsService(BookingSettingsService bookingSettingsService) {
+        this.bookingSettingsService = bookingSettingsService;
+    }
+
     @Transactional(readOnly = true)
     public List<DishCandidateDto> getEligibleCandidates(String excludedIngredientsStr, Integer tableCount) {
+        return getEligibleCandidates(excludedIngredientsStr, tableCount, 6);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DishCandidateDto> getEligibleCandidates(
+            String excludedIngredientsStr,
+            Integer tableCount,
+            Integer guestsPerTable
+    ) {
         int requiredTables = tableCount != null && tableCount > 0 ? tableCount : 1;
+        int normalizedGpt = (guestsPerTable != null && guestsPerTable == 10) ? 10 : 6;
+        BigDecimal portionPct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal pricePct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal portionMult = TableScalingUtils.portionMultiplier(normalizedGpt, portionPct);
         List<Dish> activeDishes = dishRepository.findByStatusOrderByCategoryDisplayOrderAscNameAsc(DishStatus.ACTIVE);
         if (activeDishes == null || activeDishes.isEmpty()) {
             return Collections.emptyList();
@@ -81,16 +108,25 @@ public class MenuCandidateService {
                         if (r.getIngredient() == null || r.getQuantity() == null) return false;
                         Long ingId = r.getIngredient().getId();
                         BigDecimal avail = availableStockMap.getOrDefault(ingId, r.getIngredient().getCurrentStock());
-                        BigDecimal neededForBanquet = r.getQuantity().multiply(BigDecimal.valueOf(requiredTables));
+                        BigDecimal neededForBanquet = r.getQuantity()
+                                .multiply(BigDecimal.valueOf(requiredTables))
+                                .multiply(portionMult)
+                                .setScale(3, RoundingMode.HALF_UP);
                         return avail != null && avail.compareTo(neededForBanquet) >= 0;
                     });
 
+            BigDecimal effectiveDishPrice = TableScalingUtils.effectivePrice(
+                    dish.getPrice(),
+                    dish.getPriceTable10(),
+                    normalizedGpt,
+                    pricePct
+            );
             DishCandidateDto dto = new DishCandidateDto(
                     dish.getId(),
                     dish.getCode(),
                     dish.getName(),
                     dish.getCategory() != null ? dish.getCategory().getName() : "Món tiệc",
-                    dish.getPrice(),
+                    effectiveDishPrice,
                     dish.getDescription() != null ? dish.getDescription() : "",
                     dish.getImageUrl(),
                     ingredientNames
@@ -120,8 +156,17 @@ public class MenuCandidateService {
 
     @Transactional(readOnly = true)
     public boolean isSetMenuStockSufficient(List<Dish> dishes, int tableCount) {
+        return isSetMenuStockSufficient(dishes, tableCount, 6);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isSetMenuStockSufficient(List<Dish> dishes, int tableCount, int guestsPerTable) {
         if (dishes == null || dishes.isEmpty()) return false;
         int tables = Math.max(1, tableCount);
+        BigDecimal portionPct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal portionMult = TableScalingUtils.portionMultiplier(guestsPerTable, portionPct);
         Map<Long, BigDecimal> cumulativeDemand = new HashMap<>();
         for (Dish dish : dishes) {
             if (dish.getRecipeItems() == null) continue;
@@ -129,7 +174,7 @@ public class MenuCandidateService {
                 if (r.getIngredient() == null || r.getIngredient().getId() == null || r.getQuantity() == null) continue;
                 cumulativeDemand.merge(
                         r.getIngredient().getId(),
-                        r.getQuantity().multiply(BigDecimal.valueOf(tables)),
+                        r.getQuantity().multiply(BigDecimal.valueOf(tables)).multiply(portionMult).setScale(3, RoundingMode.HALF_UP),
                         BigDecimal::add
                 );
             }

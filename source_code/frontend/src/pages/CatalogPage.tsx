@@ -47,6 +47,7 @@ export const CatalogPage: React.FC = () => {
   // Bảng tính thử thực đơn bàn tiệc
   const [draftLines, setDraftLines] = useState<DraftMenuLine[]>([]);
   const [tableCount, setTableCount] = useState<number>(6);
+  const [previewGuestsPerTable, setPreviewGuestsPerTable] = useState<6 | 10>(6);
 
   const latestRequestIdRef = useRef<number>(0);
 
@@ -166,13 +167,16 @@ export const CatalogPage: React.FC = () => {
     setCurrentPage(1);
   }, [selectedCategoryId, keyword, sortBy, setCurrentPage]);
 
+  const getDishDisplayPrice = (dish: DishSummaryDto) =>
+    previewGuestsPerTable === 10 ? Number(dish.effectivePriceTable10 ?? dish.price) : Number(dish.price);
+
   const pricePerTable = useMemo(
     () =>
       draftLines.reduce(
-        (sum, line) => sum + Number(line.dish.price) * line.portionsPerTable,
+        (sum, line) => sum + getDishDisplayPrice(line.dish) * line.portionsPerTable,
         0
       ),
-    [draftLines]
+    [draftLines, previewGuestsPerTable]
   );
 
   const totalOrderPrice = useMemo(
@@ -180,18 +184,34 @@ export const CatalogPage: React.FC = () => {
     [pricePerTable, tableCount]
   );
 
-  const estimatedGuests = tableCount * 10;
+  const estimatedGuests = tableCount * previewGuestsPerTable;
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Centered Clean Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-1.5 pt-1 pb-2">
+      <div className="text-center max-w-2xl mx-auto space-y-2 pt-1 pb-2">
         <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
           Danh mục món tiệc chuẩn vị
         </h1>
         <p className="text-xs sm:text-sm text-stone-500 leading-relaxed">
-          Định mức nguyên liệu và đơn giá chuẩn hóa cho từng món ăn trên bàn tiệc 10 khách.
+          Mốc chuẩn bàn 6 khách (100% định lượng) và co giãn định lượng khi chọn bàn 10 khách.
         </p>
+        <div className="inline-flex items-center rounded-xl border border-stone-200 bg-white p-1 shadow-2xs">
+          {([6, 10] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setPreviewGuestsPerTable(g)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                previewGuestsPerTable === g
+                  ? 'bg-amber-700 text-white'
+                  : 'text-stone-600 hover:bg-stone-50'
+              }`}
+            >
+              Xem giá Bàn {g} người
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -354,10 +374,10 @@ export const CatalogPage: React.FC = () => {
                       <div className="pt-3.5 border-t border-stone-100 flex items-center justify-between gap-3">
                         <div>
                           <span className="block text-[10px] text-stone-400 font-medium">
-                            Giá / 01 bàn (10 khách)
+                            Giá / 01 phần (Bàn {previewGuestsPerTable} khách)
                           </span>
                           <span className="text-base font-bold text-stone-900 tabular-nums">
-                            {formatVnd(dish.price)}
+                            {formatVnd(getDishDisplayPrice(dish))}
                           </span>
                         </div>
 
@@ -437,9 +457,11 @@ export const CatalogPage: React.FC = () => {
 
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="text-right">
-                        <span className="block text-[10px] text-stone-400 font-medium">Giá / 01 bàn (10 khách)</span>
+                        <span className="block text-[10px] text-stone-400 font-medium">
+                          Giá / 01 phần (Bàn {previewGuestsPerTable} khách)
+                        </span>
                         <span className="text-sm font-bold text-amber-700 tabular-nums">
-                          {formatVnd(dish.price)}
+                          {formatVnd(getDishDisplayPrice(dish))}
                         </span>
                       </div>
 

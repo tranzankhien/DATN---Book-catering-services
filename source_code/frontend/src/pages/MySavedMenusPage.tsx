@@ -69,7 +69,8 @@ export const MySavedMenusPage: React.FC = () => {
         name: editName.trim(),
         note: editNote.trim() || null,
         defaultTableCount: Math.max(1, editTables),
-        defaultGuestCount: Math.max(1, editTables) * 10,
+        defaultGuestCount: Math.max(1, editTables) * (editingMenu.defaultGuestsPerTable === 10 ? 10 : 6),
+        defaultGuestsPerTable: editingMenu.defaultGuestsPerTable === 10 ? 10 : 6,
         source: editingMenu.source === 'AI_RECOMMENDATION' ? 'AI_RECOMMENDATION' : 'MANUAL',
         items: editingMenu.items.map((it) => ({
           dishId: it.dishId,

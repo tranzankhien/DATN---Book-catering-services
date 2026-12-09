@@ -27,9 +27,10 @@ export const DishDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Tính lượng tiêu hao = Số bàn × Số phần/bàn × Định lượng 01 phần
+  // Tính lượng tiêu hao = Số bàn × Số phần/bàn × Định lượng 01 phần (bàn 6 = 1.0x, bàn 10 = co giãn %)
   const [portionsPerTable, setPortionsPerTable] = useState<number>(1);
   const [tableCount, setTableCount] = useState<number>(6);
+  const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(6);
 
   const handleAddToMenuBuilder = () => {
     if (!dish) return;
@@ -51,7 +52,12 @@ export const DishDetailPage: React.FC = () => {
       }
       sessionStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ items, tableCount: savedTables, guestCount: savedTables * 10 })
+        JSON.stringify({
+          items,
+          tableCount: savedTables,
+          guestsPerTable,
+          guestCount: savedTables * guestsPerTable,
+        })
       );
     } catch {
       // ignore
@@ -119,8 +125,12 @@ export const DishDetailPage: React.FC = () => {
   }
 
   const totalPortions = Math.max(1, portionsPerTable) * Math.max(1, tableCount);
-  const totalDishCost = Number(dish.price) * totalPortions;
-  const estimatedGuests = tableCount * 10;
+  const portionScalePct = Number(dish.table10PortionIncreasePercent ?? 60);
+  const portionMultiplier = guestsPerTable === 10 ? 1 + portionScalePct / 100 : 1;
+  const activeUnitPrice =
+    guestsPerTable === 10 ? Number(dish.effectivePriceTable10 ?? dish.price) : Number(dish.price);
+  const totalDishCost = activeUnitPrice * totalPortions;
+  const estimatedGuests = tableCount * guestsPerTable;
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-up-1">
@@ -176,9 +186,21 @@ export const DishDetailPage: React.FC = () => {
 
             {/* Clean Specifications Row */}
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
-                <Users className="h-3.5 w-3.5 text-amber-700" />
-                <span>Tiêu chuẩn bàn: <strong>10 khách</strong></span>
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 p-1">
+                {([6, 10] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGuestsPerTable(g)}
+                    className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      guestsPerTable === g
+                        ? 'bg-amber-700 text-white'
+                        : 'text-stone-600 hover:bg-white'
+                    }`}
+                  >
+                    Bàn {g} khách {g === 10 ? `(+${portionScalePct}% ĐL)` : '(Chuẩn 100%)'}
+                  </button>
+                ))}
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
                 <Layers className="h-3.5 w-3.5 text-amber-700" />
@@ -189,9 +211,11 @@ export const DishDetailPage: React.FC = () => {
             {/* Price & Primary Actions Bar */}
             <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-stone-100">
               <div>
-                <span className="text-xs text-stone-500 font-medium block">Đơn giá niêm yết (01 phần / bàn 10 khách)</span>
+                <span className="text-xs text-stone-500 font-medium block">
+                  Đơn giá niêm yết (01 phần / Bàn {guestsPerTable} khách)
+                </span>
                 <p className="text-2xl sm:text-3xl font-bold text-amber-900 tracking-tight mt-0.5 tabular-nums">
-                  {formatVnd(dish.price)}
+                  {formatVnd(activeUnitPrice)}
                 </p>
               </div>
 
@@ -328,7 +352,8 @@ export const DishDetailPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-stone-100 bg-white">
                 {dish.recipeItems.map((item) => {
-                  const totalNeeded = Number(item.quantity) * totalPortions;
+                  const perPortion = Number(item.quantity) * portionMultiplier;
+                  const totalNeeded = perPortion * totalPortions;
                   return (
                     <tr key={item.id} className="hover:bg-amber-50/20 transition-colors">
                       <td className="py-3 px-4 font-semibold text-stone-900">
@@ -340,7 +365,7 @@ export const DishDetailPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right font-medium text-stone-700 tabular-nums">
-                        {formatQuantity(item.quantity)} {item.unit}
+                        {formatQuantity(perPortion)} {item.unit}
                       </td>
                       <td className="py-3 px-4 text-right font-bold text-amber-800 tabular-nums">
                         {formatQuantity(totalNeeded)} {item.unit}
@@ -450,9 +475,9 @@ export const DishDetailPage: React.FC = () => {
               </strong>
             </div>
             <div className="flex justify-between items-center text-xs text-stone-600">
-              <span>Đơn giá niêm yết:</span>
+              <span>Đơn giá niêm yết ({estimatedGuests} khách):</span>
               <span className="tabular-nums font-medium text-stone-800">
-                {formatVnd(dish.price)} / phần
+                {formatVnd(activeUnitPrice)} / phần
               </span>
             </div>
             <div className="pt-2 border-t border-amber-200 flex justify-between items-baseline">

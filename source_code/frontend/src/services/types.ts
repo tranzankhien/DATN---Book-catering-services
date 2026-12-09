@@ -88,9 +88,16 @@ export interface DishSummaryDto {
   description?: string | null;
   imageUrl?: string | null;
   price: number;
+  priceTable10?: number | null;
+  effectivePriceTable10?: number;
   estimatedCost?: number;
   grossMarginPercent?: number;
   lowMarginWarning?: boolean;
+  estimatedCostTable10?: number;
+  grossMarginPercentTable10?: number;
+  lowMarginWarningTable10?: boolean;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
   status: DishStatus;
   categoryId: number;
   categoryName: string;
@@ -104,9 +111,16 @@ export interface DishDetailDto {
   description?: string | null;
   imageUrl?: string | null;
   price: number;
+  priceTable10?: number | null;
+  effectivePriceTable10?: number;
   estimatedCost?: number;
   grossMarginPercent?: number;
   lowMarginWarning?: boolean;
+  estimatedCostTable10?: number;
+  grossMarginPercentTable10?: number;
+  lowMarginWarningTable10?: boolean;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
   status: DishStatus;
   categoryId: number;
   categoryCode: string;
@@ -128,6 +142,7 @@ export interface DishUpsertPayload {
   description?: string;
   imageUrl?: string;
   price: number;
+  priceTable10?: number | null;
   priceChangeReason?: string;
   categoryId: number;
   status: DishStatus;
@@ -139,6 +154,8 @@ export interface DishPriceHistoryDto {
   dishId: number;
   oldPrice: number;
   newPrice: number;
+  priceTable10Old?: number | null;
+  priceTable10New?: number | null;
   estimatedCostAtChange?: number | null;
   reason?: string | null;
   changedByName: string;
@@ -366,8 +383,10 @@ export interface MenuItemDto {
   dishImageUrl?: string | null;
   categoryName?: string;
   dishPrice: number;
+  dishEffectivePriceTable10?: number;
   quantityPerTable: number;
   lineTotalPerTable: number;
+  lineTotalPerTable10?: number;
   displayOrder: number;
 }
 
@@ -379,6 +398,10 @@ export interface MenuDto {
   imageUrl?: string | null;
   status: MenuStatus;
   pricePerTable: number;
+  pricePerTable6?: number;
+  pricePerTable10?: number;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
   itemsCount: number;
   items: MenuItemDto[];
   createdAt: string;
@@ -467,6 +490,9 @@ export interface OrderDto {
   eventLatitude?: number | null;
   eventLongitude?: number | null;
   guestCount?: number | null;
+  guestsPerTable?: number | null;
+  portionScalePercent?: number | null;
+  priceScalePercent?: number | null;
   menuId?: number | null;
   menuNameSnapshot?: string | null;
   voucherCode?: string | null;
@@ -519,6 +545,9 @@ export interface OrderPreviewResponseDto {
   menuId?: number | null;
   menuName?: string | null;
   tableCount: number;
+  guestsPerTable?: number;
+  portionScalePercent?: number;
+  priceScalePercent?: number;
   pricePerTable: number;
   totalAmount: number;
   items: OrderItemPreviewDto[];
@@ -545,6 +574,7 @@ export interface CreateOrderPayload {
   eventLatitude?: number;
   eventLongitude?: number;
   guestCount?: number;
+  guestsPerTable?: number;
   menuId?: number;
   items: CreateOrderItemPayload[];
   idempotencyKey?: string;
@@ -555,6 +585,7 @@ export interface CreateOrderPayload {
 export interface OrderPreviewPayload {
   menuId?: number;
   tableCount: number;
+  guestsPerTable?: number;
   eventDateTime?: string;
   items?: CreateOrderItemPayload[];
 }
@@ -1249,6 +1280,8 @@ export interface BookingSettingsDto {
   serviceSlots: ServiceSlotDto[];
   minLeadTimeHours: number;
   maxAdvanceBookingDays?: number | null;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
   updatedBy?: string | null;
   updatedAt?: string | null;
 }
@@ -1265,6 +1298,8 @@ export interface UpdateBookingSettingsRequest {
   serviceSlots: ServiceSlotDto[];
   minLeadTimeHours: number;
   maxAdvanceBookingDays?: number | null;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
 }
 
 export interface SlotAvailabilityDto {
@@ -1304,6 +1339,8 @@ export interface PublicBookingSettingsDto {
   serviceSlots: ServiceSlotDto[];
   minLeadTimeHours: number;
   maxAdvanceBookingDays?: number | null;
+  table10PortionIncreasePercent?: number;
+  table10PriceIncreasePercent?: number;
 }
 
 export interface PublicSlotAvailabilityDto {
@@ -1372,6 +1409,7 @@ export interface UpsertSavedMenuRequest {
   note?: string | null;
   defaultTableCount?: number | null;
   defaultGuestCount?: number | null;
+  defaultGuestsPerTable?: number | null;
   source?: 'MANUAL' | 'AI_RECOMMENDATION';
   items: SavedMenuItemRequest[];
 }
@@ -1398,6 +1436,7 @@ export interface SavedMenuResponse {
   note?: string | null;
   defaultTableCount?: number | null;
   defaultGuestCount?: number | null;
+  defaultGuestsPerTable?: number | null;
   source: string;
   activePricePerTable: number;
   estimatedTotalAmount: number;

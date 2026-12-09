@@ -21,6 +21,8 @@ public class OrderPreviewRequest {
 
     private OffsetDateTime eventDateTime;
 
+    private Integer guestsPerTable;
+
     public OrderPreviewRequest() {}
 
     public OrderPreviewRequest(Long menuId, Integer tableCount, List<OrderPreviewItemRequest> items) {
@@ -59,5 +61,13 @@ public class OrderPreviewRequest {
 
     public void setEventDateTime(OffsetDateTime eventDateTime) {
         this.eventDateTime = eventDateTime;
+    }
+
+    public Integer getGuestsPerTable() {
+        return guestsPerTable;
+    }
+
+    public void setGuestsPerTable(Integer guestsPerTable) {
+        this.guestsPerTable = guestsPerTable;
     }
 }

@@ -1,6 +1,8 @@
 package com.banquethub.modules.orders.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -8,6 +10,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class UpdateBookingSettingsRequest {
@@ -54,6 +57,14 @@ public class UpdateBookingSettingsRequest {
     @Min(value = 7, message = "Số ngày cho phép đặt trước tối đa phải từ 7 ngày trở lên")
     @Max(value = 365, message = "Số ngày cho phép đặt trước tối đa không được vượt quá 365 ngày")
     private Integer maxAdvanceBookingDays;
+
+    @DecimalMin(value = "0", message = "Tỷ lệ tăng định lượng bàn 10 người không được âm")
+    @DecimalMax(value = "200", message = "Tỷ lệ tăng định lượng bàn 10 người không được vượt quá 200%")
+    private BigDecimal table10PortionIncreasePercent;
+
+    @DecimalMin(value = "0", message = "Tỷ lệ tăng giá bàn 10 người không được âm")
+    @DecimalMax(value = "200", message = "Tỷ lệ tăng giá bàn 10 người không được vượt quá 200%")
+    private BigDecimal table10PriceIncreasePercent;
 
     public Boolean getDailyLimitEnabled() {
         return dailyLimitEnabled;
@@ -141,5 +152,21 @@ public class UpdateBookingSettingsRequest {
 
     public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
         this.maxAdvanceBookingDays = maxAdvanceBookingDays;
+    }
+
+    public BigDecimal getTable10PortionIncreasePercent() {
+        return table10PortionIncreasePercent;
+    }
+
+    public void setTable10PortionIncreasePercent(BigDecimal table10PortionIncreasePercent) {
+        this.table10PortionIncreasePercent = table10PortionIncreasePercent;
+    }
+
+    public BigDecimal getTable10PriceIncreasePercent() {
+        return table10PriceIncreasePercent;
+    }
+
+    public void setTable10PriceIncreasePercent(BigDecimal table10PriceIncreasePercent) {
+        this.table10PriceIncreasePercent = table10PriceIncreasePercent;
     }
 }

@@ -472,7 +472,7 @@ export const AdminOrderDetailPage: React.FC = () => {
               {formatDateTimeVn(order.eventDateTime)}
             </span>
             <span className="text-stone-500 tabular-nums">
-              {order.tableCount} bàn {order.guestCount ? `(~${order.guestCount} khách)` : `(~${order.tableCount * 10} người)`}
+              {order.tableCount} bàn (Bàn {order.guestsPerTable === 10 ? 10 : 6} khách) • {order.guestCount || order.tableCount * (order.guestsPerTable || 6)} khách
             </span>
           </div>
 

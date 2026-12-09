@@ -353,7 +353,12 @@ export const AdminMenusPage: React.FC = () => {
                       {m.itemsCount} món
                     </td>
                     <td className="py-3.5 px-4 text-right font-bold text-amber-900 text-sm whitespace-nowrap tabular-nums">
-                      {formatVnd(m.pricePerTable)}
+                      <div>Bàn 6: {formatVnd(m.pricePerTable)}</div>
+                      {m.pricePerTable10 != null && (
+                        <div className="text-[11px] font-semibold text-stone-500">
+                          Bàn 10: {formatVnd(m.pricePerTable10)}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <button

@@ -28,6 +28,7 @@ export const MenuDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [tableCount, setTableCount] = useState<number>(6);
+  const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(6);
 
   useEffect(() => {
     if (!id) return;
@@ -83,8 +84,10 @@ export const MenuDetailPage: React.FC = () => {
     );
   }
 
-  const totalEstimate = menu.pricePerTable * tableCount;
-  const estimatedGuests = tableCount * 10;
+  const unitTablePrice =
+    guestsPerTable === 10 ? Number(menu.pricePerTable10 ?? menu.pricePerTable) : Number(menu.pricePerTable);
+  const totalEstimate = unitTablePrice * tableCount;
+  const estimatedGuests = tableCount * guestsPerTable;
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-up-1">
@@ -113,10 +116,22 @@ export const MenuDetailPage: React.FC = () => {
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Thực đơn chuẩn ({menu.itemsCount} món)</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-600">
-                <Users className="h-3.5 w-3.5 text-stone-500" />
-                <span>10 khách / bàn</span>
-              </span>
+              <div className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1">
+                {([6, 10] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGuestsPerTable(g)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      guestsPerTable === g
+                        ? 'bg-amber-700 text-white'
+                        : 'text-stone-600 hover:bg-white'
+                    }`}
+                  >
+                    Bàn {g} khách
+                  </button>
+                ))}
+              </div>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-bold text-stone-900 tracking-tight leading-tight">
@@ -137,10 +152,10 @@ export const MenuDetailPage: React.FC = () => {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 px-5 py-3">
                 <span className="block text-[11px] text-stone-500 font-semibold uppercase tracking-wider">
-                  Đơn giá bàn tiêu chuẩn (10 khách)
+                  Đơn giá bàn ({guestsPerTable} khách)
                 </span>
                 <span className="text-2xl sm:text-3xl font-bold text-amber-900 tracking-tight">
-                  {formatVnd(menu.pricePerTable)}
+                  {formatVnd(unitTablePrice)}
                 </span>
               </div>
 
@@ -237,7 +252,10 @@ export const MenuDetailPage: React.FC = () => {
                       {item.dishName}
                     </Link>
                     <p className="text-xs text-stone-500">
-                      Đơn giá món lẻ: <span className="font-semibold text-stone-700 tabular-nums">{formatVnd(item.dishPrice)}</span>
+                      Đơn giá món lẻ:{' '}
+                      <span className="font-semibold text-stone-700 tabular-nums">
+                        {formatVnd(guestsPerTable === 10 ? (item.dishEffectivePriceTable10 ?? item.dishPrice) : item.dishPrice)}
+                      </span>
                       <Link
                         to={`/dishes/${item.dishId}`}
                         className="ml-2 text-amber-700 hover:underline text-[11px] font-medium"
@@ -252,7 +270,7 @@ export const MenuDetailPage: React.FC = () => {
                       {item.quantityPerTable} phần/bàn
                     </div>
                     <div className="font-bold text-sm text-stone-900 tabular-nums">
-                      {formatVnd(item.lineTotalPerTable)}
+                      {formatVnd(guestsPerTable === 10 ? (item.lineTotalPerTable10 ?? item.lineTotalPerTable) : item.lineTotalPerTable)}
                     </div>
                   </div>
                 </div>
@@ -308,8 +326,8 @@ export const MenuDetailPage: React.FC = () => {
 
             <div className="rounded-xl bg-stone-50 p-4 border border-stone-100 space-y-2.5 text-xs">
               <div className="flex justify-between text-stone-600">
-                <span>Đơn giá 01 bàn:</span>
-                <span className="font-semibold text-stone-900 tabular-nums">{formatVnd(menu.pricePerTable)}</span>
+                <span>Đơn giá 01 bàn ({guestsPerTable} khách):</span>
+                <span className="font-semibold text-stone-900 tabular-nums">{formatVnd(unitTablePrice)}</span>
               </div>
               <div className="flex justify-between text-stone-600">
                 <span>Số lượng bàn tiệc:</span>
@@ -326,7 +344,7 @@ export const MenuDetailPage: React.FC = () => {
             <div className="space-y-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => navigate(`/checkout?menuId=${menu.id}&tables=${tableCount}`)}
+                onClick={() => navigate(`/checkout?menuId=${menu.id}&tables=${tableCount}&guests=${estimatedGuests}&guestsPerTable=${guestsPerTable}`)}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs py-3 shadow-xs transition-all cursor-pointer"
               >
                 <Calendar className="h-4 w-4" />

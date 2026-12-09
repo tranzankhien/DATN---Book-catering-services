@@ -47,6 +47,9 @@ public class Dish {
     @Column(name = "price", nullable = false, precision = 15, scale = 2)
     private BigDecimal price;
 
+    @Column(name = "price_table_10", precision = 15, scale = 2)
+    private BigDecimal priceTable10;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
     private DishStatus status = DishStatus.ACTIVE;
@@ -127,6 +130,14 @@ public class Dish {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public BigDecimal getPriceTable10() {
+        return priceTable10;
+    }
+
+    public void setPriceTable10(BigDecimal priceTable10) {
+        this.priceTable10 = priceTable10;
     }
 
     public DishStatus getStatus() {

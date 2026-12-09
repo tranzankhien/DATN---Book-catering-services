@@ -25,6 +25,12 @@ public class DishPriceHistory {
     @Column(name = "new_price", nullable = false, precision = 15, scale = 2)
     private BigDecimal newPrice;
 
+    @Column(name = "price_table_10_old", precision = 15, scale = 2)
+    private BigDecimal priceTable10Old;
+
+    @Column(name = "price_table_10_new", precision = 15, scale = 2)
+    private BigDecimal priceTable10New;
+
     @Column(name = "estimated_cost_at_change", precision = 15, scale = 2)
     private BigDecimal estimatedCostAtChange;
 
@@ -55,6 +61,10 @@ public class DishPriceHistory {
     public void setOldPrice(BigDecimal oldPrice) { this.oldPrice = oldPrice; }
     public BigDecimal getNewPrice() { return newPrice; }
     public void setNewPrice(BigDecimal newPrice) { this.newPrice = newPrice; }
+    public BigDecimal getPriceTable10Old() { return priceTable10Old; }
+    public void setPriceTable10Old(BigDecimal priceTable10Old) { this.priceTable10Old = priceTable10Old; }
+    public BigDecimal getPriceTable10New() { return priceTable10New; }
+    public void setPriceTable10New(BigDecimal priceTable10New) { this.priceTable10New = priceTable10New; }
     public BigDecimal getEstimatedCostAtChange() { return estimatedCostAtChange; }
     public void setEstimatedCostAtChange(BigDecimal estimatedCostAtChange) { this.estimatedCostAtChange = estimatedCostAtChange; }
     public String getReason() { return reason; }

@@ -65,6 +65,8 @@ public class CreateOrderRequest {
     @Min(value = 1, message = "Số lượng khách tham dự phải từ 1 người trở lên")
     private Integer guestCount;
 
+    private Integer guestsPerTable;
+
     private Long menuId;
 
     @Valid
@@ -164,6 +166,14 @@ public class CreateOrderRequest {
 
     public void setGuestCount(Integer guestCount) {
         this.guestCount = guestCount;
+    }
+
+    public Integer getGuestsPerTable() {
+        return guestsPerTable;
+    }
+
+    public void setGuestsPerTable(Integer guestsPerTable) {
+        this.guestsPerTable = guestsPerTable;
     }
 
     public Long getMenuId() {
