@@ -77,15 +77,25 @@ class Phase4IntegrationTest {
         JsonNode order = body(mvc.perform(post("/api/v1/orders").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of(
                         "customerName", "Phase Four", "customerPhone", "0912345678", "customerEmail", "payment-test@example.test",
-                        "eventDateTime", OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString(), "tableCount", 5, "guestCount", 50,
+                        "eventDateTime", sameWeekEventDate(), "tableCount", 5, "guestCount", 50,
                         "eventLocation", "Test Hall", "items", List.of(Map.of("dishId", dish, "quantityPerTable", 1))))))).path("data");
         return new Fixture(order.path("id").asLong(), ingredient, dish, token, order.path("totalAmount").decimalValue());
+    }
+
+    private String sameWeekEventDate() {
+        OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        java.time.LocalDate weekEnd = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+        OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
+        if (cand.getHour() < 8) cand = cand.withHour(10);
+        else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
+        if (!cand.toLocalDate().isAfter(weekEnd)) return cand.toString();
+        return weekEnd.atTime(20, 0).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime().toString();
     }
     @Test void selectedMapPointIsPersistedAndReturned() throws Exception {
         Fixture f = fixture();
         Map<String,Object> payload = Map.of(
             "customerName", "Map Test", "customerPhone", "0912345678", "customerEmail", "map@example.test",
-            "eventDateTime", OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString(), "tableCount", 1, "guestCount", 10,
+            "eventDateTime", sameWeekEventDate(), "tableCount", 1, "guestCount", 10,
             "eventLocation", "Chương Mỹ, Hà Nội", "eventLatitude", new BigDecimal("20.913456"),
             "eventLongitude", new BigDecimal("105.697890"), "items", List.of(Map.of("dishId", f.dish, "quantityPerTable", 1)));
         JsonNode order = body(mvc.perform(post("/api/v1/orders").header("Authorization", "Bearer " + f.token)

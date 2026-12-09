@@ -299,8 +299,17 @@ public class PaymentService {
             || !paidAt.isBefore(order.getEventDateTime()) || !paidAt.isBefore(payment.getExpiresAt()) || !paidAt.isBefore(order.getPaymentExpiresAt()))
             return "Thời điểm thanh toán nằm ngoài thời hạn giữ kho.";
         var reservation=reservations.findSnapshotByOrderId(order.getId()).orElse(null);
-        if(reservation==null || !Set.of(ReservationStatus.ACTIVE,ReservationStatus.EXPIRED).contains(reservation.getStatus())
-            || !consume(order,reservation)) return "Không thể bảo đảm đủ nguyên liệu theo đơn.";
+        if(reservation==null || !Set.of(ReservationStatus.ACTIVE,ReservationStatus.EXPIRED).contains(reservation.getStatus()))
+            return "Không thể bảo đảm đủ nguyên liệu theo đơn.";
+        OffsetDateTime now = OffsetDateTime.now(ZONE);
+        LocalDate nowWeek = StockReservation.computeWeekStart(now);
+        LocalDate orderWeek = reservation.getEventWeekStart() != null
+                ? reservation.getEventWeekStart()
+                : StockReservation.computeWeekStart(order.getEventDateTime());
+        boolean ok = orderWeek.isAfter(nowWeek)
+                ? commitFutureWeek(order, reservation, orderWeek, now)
+                : consume(order, reservation, nowWeek, now);
+        if (!ok) return "Không thể bảo đảm đủ nguyên liệu theo đơn.";
 
         OrderStatus previous=order.getOrderStatus();
         payment.setStatus("SUCCESS");
@@ -313,15 +322,40 @@ public class PaymentService {
         return null;
     }
 
-    private boolean consume(Order order, StockReservation reservation) {
+    private boolean commitFutureWeek(Order order, StockReservation reservation, LocalDate orderWeek, OffsetDateTime now) {
+        Map<Long, BigDecimal> demand = new TreeMap<>();
+        for (var row : reservation.getItems()) demand.put(row.getIngredient().getId(), row.getReservedQuantity());
+        if (demand.isEmpty()) return false;
+        List<Ingredient> locked = ingredients.findAllByIdInForUpdate(demand.keySet());
+        if (locked.size() != demand.size()) return false;
+
+        Map<Long, BigDecimal> weekHolds = new HashMap<>();
+        reservations.getWeekReservedQuantitiesByIds(demand.keySet(), orderWeek, now)
+                .forEach(row -> weekHolds.put(((Number) row[0]).longValue(), (BigDecimal) row[1]));
+
+        boolean ownHold = reservation.getStatus() == ReservationStatus.ACTIVE && reservation.getExpiresAt().isAfter(now);
+        for (Ingredient ingredient : locked) {
+            if (ingredient.getWeeklySupplyCapacity() == null) continue;
+            BigDecimal used = demand.get(ingredient.getId());
+            BigDecimal others = weekHolds.getOrDefault(ingredient.getId(), BigDecimal.ZERO);
+            if (ownHold) others = others.subtract(used).max(BigDecimal.ZERO);
+            if (ingredient.getWeeklySupplyCapacity().subtract(others).compareTo(used) < 0) return false;
+        }
+        reservation.setEventWeekStart(orderWeek);
+        reservation.setEventWeekEnd(StockReservation.computeWeekEnd(orderWeek));
+        reservation.markWeeklyCommitted();
+        return true;
+    }
+
+    private boolean consume(Order order, StockReservation reservation, LocalDate nowWeek, OffsetDateTime now) {
         Map<Long,BigDecimal> demand=new TreeMap<>();
         for(var row:reservation.getItems()) demand.put(row.getIngredient().getId(),row.getReservedQuantity());
         if(demand.isEmpty()) return false;
         List<Ingredient> locked=ingredients.findAllByIdInForUpdate(demand.keySet());
         if(locked.size()!=demand.size()) return false;
-        OffsetDateTime now=OffsetDateTime.now();
         Map<Long,BigDecimal> holds=new HashMap<>();
-        reservations.getActiveReservedQuantitiesByIds(demand.keySet(),now).forEach(row->holds.put((Long)row[0],(BigDecimal)row[1]));
+        reservations.getPhysicalActiveReservedQuantitiesByIds(demand.keySet(), nowWeek, now).forEach(row->holds.put(((Number)row[0]).longValue(),(BigDecimal)row[1]));
+        reservations.getWeeklyCommittedQuantitiesByIds(demand.keySet(), nowWeek).forEach(row->holds.merge(((Number)row[0]).longValue(),(BigDecimal)row[1],BigDecimal::add));
         boolean ownHold=reservation.getStatus()==ReservationStatus.ACTIVE && reservation.getExpiresAt().isAfter(now);
         for(Ingredient ingredient:locked) {
             BigDecimal used=demand.get(ingredient.getId());

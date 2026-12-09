@@ -139,7 +139,14 @@ class Phase2StrictValidationAndEdgeTest {
 
     private Long createOrder(String userToken, int dayOffset) throws Exception {
         Long dishId = jdbcTemplate.queryForObject("SELECT id FROM dishes WHERE status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
-        OffsetDateTime eventTime = OffsetDateTime.now(VN_ZONE).plusDays(dayOffset).withHour(18).withMinute(0).withSecond(0).withNano(0);
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        java.time.LocalDate weekEnd = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+        OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
+        if (cand.getHour() < 8) cand = cand.withHour(10);
+        else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
+        OffsetDateTime eventTime = !cand.toLocalDate().isAfter(weekEnd)
+                ? cand
+                : weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
         MvcResult res = mockMvc.perform(post("/api/v1/orders")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)

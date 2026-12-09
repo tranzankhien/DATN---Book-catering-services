@@ -90,6 +90,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
     name: '',
     unit: 'kg',
     minStockThreshold: 5,
+    weeklySupplyCapacity: null,
     active: true,
   });
   const [submittingCreate, setSubmittingCreate] = useState<boolean>(false);
@@ -295,7 +296,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       await catalogService.createIngredient(createForm);
       showToast('Thêm nguyên liệu thành công!', 'success');
       setShowCreateModal(false);
-      setCreateForm({ code: '', name: '', unit: 'kg', minStockThreshold: 5, active: true });
+      setCreateForm({ code: '', name: '', unit: 'kg', minStockThreshold: 5, weeklySupplyCapacity: null, active: true });
       loadIngredients();
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Lỗi khi thêm nguyên liệu';
@@ -1408,6 +1409,26 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                     className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 tabular-nums font-semibold"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-stone-700 mb-1">
+                  Hạn mức cung ứng tuần (để trống = không giới hạn)
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.001"
+                  value={createForm.weeklySupplyCapacity ?? ''}
+                  onChange={(e) =>
+                    setCreateForm({
+                      ...createForm,
+                      weeklySupplyCapacity: e.target.value ? parseFloat(e.target.value) : null,
+                    })
+                  }
+                  placeholder="VD: 100"
+                  className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 tabular-nums font-semibold"
+                />
               </div>
             </div>
 

@@ -17,11 +17,14 @@ import com.banquethub.modules.orders.dto.OrderItemPreviewResponse;
 import com.banquethub.modules.orders.dto.OrderPreviewItemRequest;
 import com.banquethub.modules.orders.dto.OrderPreviewRequest;
 import com.banquethub.modules.orders.dto.OrderPreviewResponse;
+import com.banquethub.modules.reservations.entity.StockReservation;
 import com.banquethub.modules.reservations.repository.StockReservationRepository;
+import com.banquethub.modules.reservations.service.StockReservationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -42,6 +45,7 @@ public class OrderPreviewService {
     private final IngredientRepository ingredientRepository;
     private final StockReservationRepository reservationRepository;
     private final BookingSettingsService bookingSettingsService;
+    private final StockReservationService stockReservationService;
 
     @org.springframework.beans.factory.annotation.Autowired
     public OrderPreviewService(
@@ -49,13 +53,15 @@ public class OrderPreviewService {
             MenuRepository menuRepository,
             IngredientRepository ingredientRepository,
             StockReservationRepository reservationRepository,
-            BookingSettingsService bookingSettingsService
+            BookingSettingsService bookingSettingsService,
+            StockReservationService stockReservationService
     ) {
         this.dishRepository = dishRepository;
         this.menuRepository = menuRepository;
         this.ingredientRepository = ingredientRepository;
         this.reservationRepository = reservationRepository;
         this.bookingSettingsService = bookingSettingsService;
+        this.stockReservationService = stockReservationService;
     }
 
     @Transactional(readOnly = true)
@@ -192,11 +198,15 @@ public class OrderPreviewService {
             Map<Long, Ingredient> ingredientMap = ingredients.stream()
                     .collect(Collectors.toMap(Ingredient::getId, Function.identity()));
 
-            List<Object[]> activeReservedList = reservationRepository.getActiveReservedQuantitiesByIds(ingIds, now);
-            Map<Long, BigDecimal> activeReservedMap = new HashMap<>();
-            for (Object[] row : activeReservedList) {
-                activeReservedMap.put((Long) row[0], (BigDecimal) row[1]);
-            }
+            LocalDate currentWeekStart = StockReservation.computeWeekStart(now);
+            LocalDate eventWeekStart = request.getEventDateTime() != null
+                    ? StockReservation.computeWeekStart(request.getEventDateTime())
+                    : currentWeekStart;
+            boolean futureWeek = eventWeekStart.isAfter(currentWeekStart);
+
+            Map<Long, BigDecimal> reservedMap = futureWeek
+                    ? stockReservationService.queryRemainingReservedByIds(ingIds, eventWeekStart, "=", now)
+                    : stockReservationService.queryRemainingReservedByIds(ingIds, currentWeekStart, "<=", now);
 
             for (Long ingId : ingIds) {
                 Ingredient ing = ingredientMap.get(ingId);
@@ -204,23 +214,41 @@ public class OrderPreviewService {
 
                 BigDecimal reqQty = totalDemandMap.get(ingId);
                 BigDecimal physicalStock = ing.getCurrentStock();
-                BigDecimal activeReserved = activeReservedMap.getOrDefault(ingId, BigDecimal.ZERO);
-                BigDecimal availableStock = physicalStock.subtract(activeReserved);
-                if (availableStock.compareTo(BigDecimal.ZERO) < 0) {
-                    availableStock = BigDecimal.ZERO;
-                }
+                BigDecimal reservedInScope = reservedMap.getOrDefault(ingId, BigDecimal.ZERO);
 
-                boolean sufficient = availableStock.compareTo(reqQty) >= 0;
-                BigDecimal shortage = sufficient ? BigDecimal.ZERO : reqQty.subtract(availableStock);
-
-                if (!sufficient) {
-                    canProceed = false;
-                    validationMessages.add(String.format("Nguyên liệu '%s' (%s) không đủ: cần %s %s, khả dụng chỉ còn %s %s (thiếu %s %s).",
-                            ing.getName(), ing.getCode(),
-                            reqQty.stripTrailingZeros().toPlainString(), ing.getUnit(),
-                            availableStock.stripTrailingZeros().toPlainString(), ing.getUnit(),
-                            shortage.stripTrailingZeros().toPlainString(), ing.getUnit()
-                    ));
+                BigDecimal availableStock;
+                boolean sufficient;
+                BigDecimal shortage;
+                if (!futureWeek) {
+                    availableStock = physicalStock.subtract(reservedInScope).max(BigDecimal.ZERO);
+                    sufficient = availableStock.compareTo(reqQty) >= 0;
+                    shortage = sufficient ? BigDecimal.ZERO : reqQty.subtract(availableStock);
+                    if (!sufficient) {
+                        canProceed = false;
+                        validationMessages.add(String.format("Nguyên liệu '%s' (%s) không đủ: cần %s %s, khả dụng chỉ còn %s %s (thiếu %s %s).",
+                                ing.getName(), ing.getCode(),
+                                reqQty.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                                availableStock.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                                shortage.stripTrailingZeros().toPlainString(), ing.getUnit()
+                        ));
+                    }
+                } else if (ing.getWeeklySupplyCapacity() != null) {
+                    availableStock = ing.getWeeklySupplyCapacity().subtract(reservedInScope).max(BigDecimal.ZERO);
+                    sufficient = availableStock.compareTo(reqQty) >= 0;
+                    shortage = sufficient ? BigDecimal.ZERO : reqQty.subtract(availableStock);
+                    if (!sufficient) {
+                        canProceed = false;
+                        validationMessages.add(String.format("Nguyên liệu '%s' (%s) vượt hạn mức tuần (%s): cần %s %s, hạn mức còn %s %s (thiếu %s %s).",
+                                ing.getName(), ing.getCode(), eventWeekStart,
+                                reqQty.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                                availableStock.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                                shortage.stripTrailingZeros().toPlainString(), ing.getUnit()
+                        ));
+                    }
+                } else {
+                    availableStock = physicalStock.max(reqQty);
+                    sufficient = true;
+                    shortage = BigDecimal.ZERO;
                 }
 
                 IngredientDemandPreview demandPreview = new IngredientDemandPreview();
@@ -230,7 +258,7 @@ public class OrderPreviewService {
                 demandPreview.setUnit(ing.getUnit());
                 demandPreview.setRequiredQuantity(reqQty);
                 demandPreview.setPhysicalStock(physicalStock);
-                demandPreview.setActiveReservedStock(activeReserved);
+                demandPreview.setActiveReservedStock(reservedInScope);
                 demandPreview.setAvailableStock(availableStock);
                 demandPreview.setSufficient(sufficient);
                 demandPreview.setShortageQuantity(shortage);

@@ -16,8 +16,11 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,6 +51,12 @@ public class StockReservation {
     @Column(name = "released_at")
     private OffsetDateTime releasedAt;
 
+    @Column(name = "event_week_start", nullable = false)
+    private LocalDate eventWeekStart;
+
+    @Column(name = "event_week_end", nullable = false)
+    private LocalDate eventWeekEnd;
+
     @OneToMany(mappedBy = "reservation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<StockReservationItem> items = new ArrayList<>();
 
@@ -57,6 +66,20 @@ public class StockReservation {
         this.order = order;
         this.expiresAt = expiresAt;
         this.status = ReservationStatus.ACTIVE;
+        if (order != null && order.getEventDateTime() != null) {
+            this.eventWeekStart = computeWeekStart(order.getEventDateTime());
+            this.eventWeekEnd = computeWeekEnd(this.eventWeekStart);
+        }
+    }
+
+    public static LocalDate computeWeekStart(OffsetDateTime dt) {
+        OffsetDateTime safe = dt != null ? dt : OffsetDateTime.now(VN_ZONE);
+        return safe.atZoneSameInstant(VN_ZONE).toLocalDate()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    }
+
+    public static LocalDate computeWeekEnd(LocalDate weekStart) {
+        return weekStart.plusDays(6);
     }
 
     @PrePersist
@@ -68,6 +91,15 @@ public class StockReservation {
         }
         if (this.expiresAt == null) {
             this.expiresAt = now.plusMinutes(15);
+        }
+        if (this.eventWeekStart == null) {
+            OffsetDateTime ref = (this.order != null && this.order.getEventDateTime() != null)
+                    ? this.order.getEventDateTime()
+                    : now;
+            this.eventWeekStart = computeWeekStart(ref);
+        }
+        if (this.eventWeekEnd == null) {
+            this.eventWeekEnd = computeWeekEnd(this.eventWeekStart);
         }
     }
 
@@ -82,6 +114,18 @@ public class StockReservation {
                 && OffsetDateTime.now(VN_ZONE).isBefore(this.expiresAt);
     }
 
+    public boolean isHoldingStock() {
+        return isActive() || this.status == ReservationStatus.WEEKLY_COMMITTED;
+    }
+
+    public void markWeeklyCommitted() {
+        this.status = ReservationStatus.WEEKLY_COMMITTED;
+    }
+
+    public void markConsumed() {
+        this.status = ReservationStatus.CONSUMED;
+    }
+
     public void release() {
         this.status = ReservationStatus.RELEASED;
         this.releasedAt = OffsetDateTime.now(VN_ZONE);
@@ -94,6 +138,22 @@ public class StockReservation {
 
     public void fulfill() {
         this.status = ReservationStatus.FULFILLED;
+    }
+
+    public LocalDate getEventWeekStart() {
+        return eventWeekStart;
+    }
+
+    public void setEventWeekStart(LocalDate eventWeekStart) {
+        this.eventWeekStart = eventWeekStart;
+    }
+
+    public LocalDate getEventWeekEnd() {
+        return eventWeekEnd;
+    }
+
+    public void setEventWeekEnd(LocalDate eventWeekEnd) {
+        this.eventWeekEnd = eventWeekEnd;
     }
 
     public Long getId() {

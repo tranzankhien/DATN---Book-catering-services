@@ -18,8 +18,12 @@ import com.banquethub.modules.orders.entity.Order;
 import com.banquethub.modules.orders.entity.OrderStatus;
 import com.banquethub.modules.orders.repository.OrderCancellationRequestRepository;
 import com.banquethub.modules.orders.repository.OrderRepository;
+import com.banquethub.modules.reservations.entity.ReservationStatus;
+import com.banquethub.modules.reservations.entity.StockReservation;
+import com.banquethub.modules.reservations.repository.StockReservationRepository;
 import com.banquethub.modules.users.entity.User;
 import com.banquethub.modules.users.repository.UserRepository;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -43,6 +47,8 @@ public class StockExportRequestService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final OrderCancellationRequestRepository cancellationRequestRepository;
+    private final StockReservationRepository stockReservationRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     public StockExportRequestService(
             StockExportRequestRepository requestRepository,
@@ -50,7 +56,9 @@ public class StockExportRequestService {
             StockMovementRepository stockMovementRepository,
             OrderRepository orderRepository,
             UserRepository userRepository,
-            OrderCancellationRequestRepository cancellationRequestRepository
+            OrderCancellationRequestRepository cancellationRequestRepository,
+            StockReservationRepository stockReservationRepository,
+            JdbcTemplate jdbcTemplate
     ) {
         this.requestRepository = requestRepository;
         this.ingredientRepository = ingredientRepository;
@@ -58,6 +66,8 @@ public class StockExportRequestService {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.cancellationRequestRepository = cancellationRequestRepository;
+        this.stockReservationRepository = stockReservationRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Transactional(readOnly = true)
@@ -148,13 +158,17 @@ public class StockExportRequestService {
             throw new BusinessValidationException("Chỉ có thể xuất kho thêm đợt mới khi phiếu đang ở trạng thái Chờ xuất hoặc Đang xuất nhiều đợt.");
         }
         if (req.getOrder() != null) {
-            if (req.getOrder().getOrderStatus() == OrderStatus.CANCELLED) {
+            // LK-01..LK-06: Khóa orders trước rồi kiểm tra hủy & giữ kho
+            Order lockedOrder = orderRepository.findByIdForUpdate(req.getOrder().getId())
+                    .orElse(req.getOrder());
+            if (lockedOrder.getOrderStatus() == OrderStatus.CANCELLED) {
                 throw new BusinessValidationException("Đơn đặt tiệc đã bị hủy, không thể xuất kho.");
             }
-            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(req.getOrder().getId(),
+            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(lockedOrder.getId(),
                     List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
                 throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa xuất kho.");
             }
+            stockReservationRepository.findByOrderIdForUpdate(lockedOrder.getId());
         }
 
         User adminUser = resolveUser(adminActor);
@@ -162,6 +176,21 @@ public class StockExportRequestService {
 
         Map<Long, StockExportRequestItem> reqItemMap = req.getItems().stream()
                 .collect(Collectors.toMap(i -> i.getIngredient().getId(), Function.identity()));
+
+        Set<Long> seenBatchIng = new HashSet<>();
+        for (IssueStockExportBatchDto.BatchItemRequest bItemDto : dto.getItems()) {
+            if (!seenBatchIng.add(bItemDto.getIngredientId())) {
+                throw new BusinessValidationException("Nguyên liệu bị trùng lặp trong cùng một đợt xuất kho.");
+            }
+            if (!reqItemMap.containsKey(bItemDto.getIngredientId())) {
+                throw new BusinessValidationException("Nguyên liệu ID " + bItemDto.getIngredientId() + " không thuộc phiếu yêu cầu xuất kho này.");
+            }
+        }
+
+        // LK-06: Khóa ingredients theo thứ tự ID tăng dần trước khi kiểm tra & trừ kho
+        List<Long> sortedIngIds = seenBatchIng.stream().sorted().toList();
+        Map<Long, Ingredient> lockedIngredients = ingredientRepository.findAllByIdInForUpdate(sortedIngIds).stream()
+                .collect(Collectors.toMap(Ingredient::getId, Function.identity()));
 
         int nextBatchNo = (req.getExportBatchCount() != null ? req.getExportBatchCount() : 0) + 1;
         StockExportBatch batch = new StockExportBatch();
@@ -172,17 +201,12 @@ public class StockExportRequestService {
         batch.setIssuedBy(adminUser);
         batch.setIssuedByName(adminName);
 
-        Set<Long> seenBatchIng = new HashSet<>();
         for (IssueStockExportBatchDto.BatchItemRequest bItemDto : dto.getItems()) {
-            if (!seenBatchIng.add(bItemDto.getIngredientId())) {
-                throw new BusinessValidationException("Nguyên liệu bị trùng lặp trong cùng một đợt xuất kho.");
-            }
             StockExportRequestItem reqItem = reqItemMap.get(bItemDto.getIngredientId());
-            if (reqItem == null) {
-                throw new BusinessValidationException("Nguyên liệu ID " + bItemDto.getIngredientId() + " không thuộc phiếu yêu cầu xuất kho này.");
+            Ingredient ing = lockedIngredients.get(bItemDto.getIngredientId());
+            if (ing == null) {
+                throw new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + bItemDto.getIngredientId());
             }
-
-            Ingredient ing = reqItem.getIngredient();
             BigDecimal qtyToIssue = bItemDto.getQuantity().setScale(3, RoundingMode.HALF_UP);
             BigDecimal oldStock = ing.getCurrentStock();
 
@@ -201,12 +225,13 @@ public class StockExportRequestService {
 
             reqItem.setIssuedQuantity(reqItem.getIssuedQuantity().add(qtyToIssue).setScale(3, RoundingMode.HALF_UP));
 
+            BigDecimal unitCost = ing.getAvgUnitCost() != null ? ing.getAvgUnitCost() : BigDecimal.ZERO;
             StockExportBatchItem batchItem = new StockExportBatchItem();
             batchItem.setBatch(batch);
             batchItem.setIngredient(ing);
             batchItem.setUnit(ing.getUnit());
             batchItem.setQuantity(qtyToIssue);
-            batchItem.setUnitCostSnapshot(ing.getAvgUnitCost());
+            batchItem.setUnitCostSnapshot(unitCost);
             batch.getItems().add(batchItem);
 
             StockMovement movement = new StockMovement();
@@ -215,9 +240,9 @@ public class StockExportRequestService {
             movement.setQuantityChange(qtyToIssue.negate());
             movement.setStockBefore(oldStock);
             movement.setStockAfter(newStock);
-            movement.setUnitCost(ing.getAvgUnitCost());
-            movement.setAvgCostBefore(ing.getAvgUnitCost());
-            movement.setAvgCostAfter(ing.getAvgUnitCost());
+            movement.setUnitCost(unitCost);
+            movement.setAvgCostBefore(unitCost);
+            movement.setAvgCostAfter(unitCost);
             movement.setReferenceType(ReferenceType.STOCK_EXPORT_REQUEST);
             movement.setReferenceId(req.getId());
             movement.setReferenceCode(req.getCode() + "-L" + nextBatchNo);
@@ -225,6 +250,21 @@ public class StockExportRequestService {
             movement.setPerformedByName(adminName);
             movement.setNote(String.format("Xuất kho đợt %d phiếu %s giao cho %s", nextBatchNo, req.getCode(), dto.getHandedOverTo().trim()));
             stockMovementRepository.save(movement);
+
+            if (req.getOrder() != null) {
+                BigDecimal lineCost = qtyToIssue.multiply(unitCost).setScale(4, RoundingMode.HALF_UP);
+                jdbcTemplate.update(
+                        "INSERT INTO order_ingredient_consumptions (order_id, ingredient_id, quantity_used, unit_cost_snapshot, total_cost, restocked) " +
+                        "VALUES (?, ?, ?, ?, ?, FALSE) " +
+                        "ON CONFLICT (order_id, ingredient_id) DO UPDATE SET " +
+                        "quantity_used = CASE WHEN order_ingredient_consumptions.restocked THEN EXCLUDED.quantity_used ELSE order_ingredient_consumptions.quantity_used + EXCLUDED.quantity_used END, " +
+                        "total_cost = CASE WHEN order_ingredient_consumptions.restocked THEN EXCLUDED.total_cost ELSE order_ingredient_consumptions.total_cost + EXCLUDED.total_cost END, " +
+                        "unit_cost_snapshot = ROUND(CASE WHEN order_ingredient_consumptions.restocked THEN EXCLUDED.total_cost ELSE order_ingredient_consumptions.total_cost + EXCLUDED.total_cost END / NULLIF(CASE WHEN order_ingredient_consumptions.restocked THEN EXCLUDED.quantity_used ELSE order_ingredient_consumptions.quantity_used + EXCLUDED.quantity_used END, 0), 4), " +
+                        "restocked = FALSE, " +
+                        "recorded_at = CURRENT_TIMESTAMP",
+                        req.getOrder().getId(), ing.getId(), qtyToIssue, unitCost, lineCost
+                );
+            }
         }
 
         req.getBatches().add(batch);
@@ -342,6 +382,15 @@ public class StockExportRequestService {
         req.setCompletedBy(adminUser);
         req.setCompletedByName(adminName);
         req.setCompletedAt(OffsetDateTime.now(VN_ZONE));
+
+        if (req.getOrder() != null) {
+            stockReservationRepository.findByOrderIdForUpdate(req.getOrder().getId()).ifPresent(res -> {
+                if (res.getStatus() == ReservationStatus.WEEKLY_COMMITTED) {
+                    res.fulfill();
+                    stockReservationRepository.save(res);
+                }
+            });
+        }
     }
 
     private User resolveUser(CustomUserDetails actor) {

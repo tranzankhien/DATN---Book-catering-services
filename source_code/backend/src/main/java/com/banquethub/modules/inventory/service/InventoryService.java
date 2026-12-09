@@ -353,9 +353,11 @@ public class InventoryService {
             ));
         }
 
-        // Chỉ kiểm tra sàn giữ chỗ khi điều chỉnh giảm (< 0) để cho phép điều chỉnh dương sau chuyển giao tuần
+        // Chỉ kiểm tra sàn giữ chỗ vật lý tuần hiện tại khi điều chỉnh giảm (< 0) để cho phép điều chỉnh dương sau chuyển giao tuần
         if (change.compareTo(BigDecimal.ZERO) < 0) {
-            BigDecimal activeReserved = stockReservationRepository.getActiveReservedQuantity(ingredient.getId(), OffsetDateTime.now(VN_ZONE));
+            OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+            java.time.LocalDate currentWeekStart = com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(now);
+            BigDecimal activeReserved = stockReservationRepository.getPhysicalActiveReservedQuantity(ingredient.getId(), currentWeekStart, now);
             if (activeReserved != null && newStock.compareTo(activeReserved) < 0) {
                 throw new BusinessValidationException(String.format(
                         "Không thể điều chỉnh tồn kho xuống dưới lượng nguyên liệu đang được giữ cho các đơn tiệc còn hiệu lực! Tồn sau điều chỉnh: %s %s, nhưng hiện đang có %s %s được giữ bởi các đơn đặt tiệc.",

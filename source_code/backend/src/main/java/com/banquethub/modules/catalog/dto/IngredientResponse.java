@@ -13,6 +13,7 @@ public class IngredientResponse {
     private BigDecimal minStockThreshold;
     private BigDecimal currentStock;
     private BigDecimal avgUnitCost;
+    private BigDecimal weeklySupplyCapacity;
     private boolean lowStock;
     private boolean active;
     private boolean usedInRecipe;
@@ -33,6 +34,7 @@ public class IngredientResponse {
         dto.setMinStockThreshold(entity.getMinStockThreshold());
         dto.setCurrentStock(entity.getCurrentStock());
         dto.setAvgUnitCost(entity.getAvgUnitCost());
+        dto.setWeeklySupplyCapacity(entity.getWeeklySupplyCapacity());
         dto.setLowStock(entity.getCurrentStock().compareTo(entity.getMinStockThreshold()) <= 0);
         dto.setActive(entity.isActive());
         dto.setUsedInRecipe(usedInRecipe);
@@ -93,6 +95,14 @@ public class IngredientResponse {
 
     public void setAvgUnitCost(BigDecimal avgUnitCost) {
         this.avgUnitCost = avgUnitCost;
+    }
+
+    public BigDecimal getWeeklySupplyCapacity() {
+        return weeklySupplyCapacity;
+    }
+
+    public void setWeeklySupplyCapacity(BigDecimal weeklySupplyCapacity) {
+        this.weeklySupplyCapacity = weeklySupplyCapacity;
     }
 
     public boolean isLowStock() {

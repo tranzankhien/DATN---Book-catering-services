@@ -19,14 +19,18 @@ import com.banquethub.modules.reservations.service.ReservationExpiryScheduler;
 import com.banquethub.modules.reservations.service.StockReservationService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -55,6 +59,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class Phase3IntegrationTest {
 
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -64,6 +69,33 @@ class Phase3IntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    private long maxOrderIdBefore;
+
+    @BeforeAll
+    void captureMaxOrderId() {
+        Long maxId = jdbcTemplate.queryForObject("SELECT COALESCE(MAX(id), 0) FROM orders", Long.class);
+        maxOrderIdBefore = maxId != null ? maxId : 0L;
+    }
+
+    @AfterAll
+    void cleanupPhase3CreatedOrders() {
+        if (maxOrderIdBefore < 0) return;
+        jdbcTemplate.update("DELETE FROM stock_export_batch_items WHERE batch_id IN (SELECT id FROM stock_export_batches WHERE request_id IN (SELECT id FROM stock_export_requests WHERE order_id > ?))", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM stock_export_batches WHERE request_id IN (SELECT id FROM stock_export_requests WHERE order_id > ?)", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM stock_export_request_items WHERE request_id IN (SELECT id FROM stock_export_requests WHERE order_id > ?)", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM stock_export_requests WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM email_outbox WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM order_cancellation_requests WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM payment_transactions WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM order_ingredient_consumptions WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM order_status_histories WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM stock_reservation_items WHERE reservation_id IN (SELECT id FROM stock_reservations WHERE order_id > ?)", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM stock_reservations WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM voucher_usages WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM order_items WHERE order_id > ?", maxOrderIdBefore);
+        jdbcTemplate.update("DELETE FROM orders WHERE id > ?", maxOrderIdBefore);
+    }
 
     @Autowired
     private DishRepository dishRepository;
@@ -369,7 +401,7 @@ class Phase3IntegrationTest {
     @DisplayName("TC-06: Backend tự tính giá từ CSDL, hoàn toàn bỏ qua giá can thiệp từ client")
     void tc06_clientPriceManipulationIgnored() throws Exception {
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         // Attempting to send manipulated client total (1000đ)
         String payload = String.format("""
@@ -452,7 +484,7 @@ class Phase3IntegrationTest {
     void tc08_sufficientStockCreatesOrderAndReservation() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(5);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(5).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         String payload = String.format("""
                 {
@@ -495,7 +527,14 @@ class Phase3IntegrationTest {
     void tc09_insufficientStockRejectsBooking() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(5);
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        java.time.LocalDate weekEnd = StockReservation.computeWeekEnd(StockReservation.computeWeekStart(now));
+        OffsetDateTime futureDate = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
+        if (futureDate.getHour() < 8) futureDate = futureDate.withHour(10);
+        else if (futureDate.getHour() > 20) futureDate = futureDate.plusDays(1).withHour(10);
+        if (futureDate.toLocalDate().isAfter(weekEnd)) {
+            futureDate = weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
+        }
 
         // 400 tables demands 400 * 0.8 = 320kg, which exceeds available stock in inventory
         String payload = String.format("""
@@ -533,7 +572,7 @@ class Phase3IntegrationTest {
 
         // Create order with 1 table
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-003").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(3);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(3).withHour(18).withMinute(0).withSecond(0).withNano(0);
         String payload = String.format("""
                 {
                   "customerName": "Khách Kiểm Tra Tồn Kho",
@@ -607,7 +646,7 @@ class Phase3IntegrationTest {
     void tc13_cancelledOrderImmediatelyReleasesStock() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(4);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(4).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         // Create new active order
         String payload = String.format("""
@@ -656,7 +695,9 @@ class Phase3IntegrationTest {
     void tc14_concurrencySafeStockReservation() throws Exception {
         // Guarantee exact 10.000 kg available stock for ING-TOM-SU (DISH-003 has single ingredient ING-TOM-SU 0.8kg/table)
         Ingredient tomSu = ingredientRepository.findByCodeIgnoreCase("ING-TOM-SU").orElseThrow();
-        BigDecimal active = reservationRepository.getActiveReservedQuantity(tomSu.getId(), OffsetDateTime.now(VN_ZONE));
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        java.time.LocalDate currentWeekStart = StockReservation.computeWeekStart(now);
+        BigDecimal active = reservationRepository.getPhysicalActiveReservedQuantity(tomSu.getId(), currentWeekStart, now);
         BigDecimal base = active != null ? active : BigDecimal.ZERO;
         tomSu.setCurrentStock(base.add(new BigDecimal("10.000")));
         ingredientRepository.save(tomSu);
@@ -665,7 +706,13 @@ class Phase3IntegrationTest {
         // 8 tables = 6.4kg (< 10kg, succeeds). 2 orders = 12.8kg (> 10kg, one must fail).
         int tablesPerOrder = 8;
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-003").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(6);
+        java.time.LocalDate weekEnd = StockReservation.computeWeekEnd(currentWeekStart);
+        OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
+        if (cand.getHour() < 8) cand = cand.withHour(10);
+        else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
+        OffsetDateTime futureDate = !cand.toLocalDate().isAfter(weekEnd)
+                ? cand
+                : weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
 
         String payload1 = String.format("""
                 {
@@ -733,7 +780,7 @@ class Phase3IntegrationTest {
     void tc15_idempotencyKeyPreventsDuplicateOrders() throws Exception {
         String idempotencyKey = "IDEM-" + UUID.randomUUID();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(10);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(10).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         String payload = String.format("""
                 {
@@ -783,7 +830,7 @@ class Phase3IntegrationTest {
     void tc16_userIsolationCannotAccessOtherOrders() throws Exception {
         String userBToken = createAndObtainSecondUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(10);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(10).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         // User B creates order
         String payload = String.format("""
@@ -853,7 +900,7 @@ class Phase3IntegrationTest {
         BigDecimal originalPrice = dish.getPrice();
 
         // Create order at original price
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8).withHour(18).withMinute(0).withSecond(0).withNano(0);
         String orderPayload = String.format("""
                 {
                   "customerName": "Khách Kiểm Tra Bất Biến Giá",
@@ -966,7 +1013,7 @@ class Phase3IntegrationTest {
     @DisplayName("TC-23: Khách vãng lai bị từ chối truy cập (401) khi tạo hoặc xem chi tiết đơn hàng")
     void tc23_guestAuthorizationEnforced() throws Exception {
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(5);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(5).withHour(18).withMinute(0).withSecond(0).withNano(0);
         String payload = String.format("""
                 {
                   "customerName": "Khách Vãng Lai",
@@ -1019,8 +1066,10 @@ class Phase3IntegrationTest {
         String adminToken = obtainAdminToken();
         Ingredient tomSu = ingredientRepository.findByCodeIgnoreCase("ING-TOM-SU").orElseThrow();
 
-        // Query active reserved quantity for tomSu
-        BigDecimal activeReserved = reservationRepository.getActiveReservedQuantity(tomSu.getId(), OffsetDateTime.now(VN_ZONE));
+        // Query physical current-week active reserved quantity for tomSu
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        BigDecimal activeReserved = reservationRepository.getPhysicalActiveReservedQuantity(
+                tomSu.getId(), StockReservation.computeWeekStart(now), now);
         if (activeReserved != null && activeReserved.compareTo(BigDecimal.ZERO) > 0) {
             // Attempt to reduce stock so that remaining stock is positive (> 0) but < activeReserved
             BigDecimal currentStock = tomSu.getCurrentStock();
@@ -1065,7 +1114,7 @@ class Phase3IntegrationTest {
         String userToken = obtainUserToken();
         String concurrentKey = "CONCURRENT-" + UUID.randomUUID();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(12);
+        OffsetDateTime futureDate = OffsetDateTime.now(VN_ZONE).plusDays(12).withHour(18).withMinute(0).withSecond(0).withNano(0);
 
         String payload = String.format("""
                 {
@@ -1137,7 +1186,7 @@ class Phase3IntegrationTest {
         String adminToken = obtainAdminToken();
         String employeeToken = obtainEmployeeToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
 
         String payload = String.format("""
                 {
@@ -1176,7 +1225,7 @@ class Phase3IntegrationTest {
     void tc29_missingLocationOrGuestCountRejected() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
 
         // Thiếu eventLocation
         String noLocationPayload = String.format("""
@@ -1231,7 +1280,7 @@ class Phase3IntegrationTest {
     void tc30_idempotencyDifferentPayloadRejected() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
         String idempotencyKey = UUID.randomUUID().toString();
 
         String originalPayload = String.format("""
@@ -1290,7 +1339,7 @@ class Phase3IntegrationTest {
     void tc31_cancellingExpiredOrderPersistsExpiredAndHistory() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
 
         String payload = String.format("""
                 {
@@ -1353,7 +1402,7 @@ class Phase3IntegrationTest {
     void tc32_idempotencyDifferentNoteRejected() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(7).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
         String idempotencyKey = UUID.randomUUID().toString();
 
         String originalPayload = String.format("""
@@ -1413,7 +1462,7 @@ class Phase3IntegrationTest {
     @DisplayName("TC-33: Gửi lại đơn đặt từ thực đơn mẫu vẫn trả về thành công kể cả khi Admin đã ẩn thực đơn đó")
     void tc33_retrySucceedsEvenIfMenuHiddenAfterwards() throws Exception {
         String userToken = obtainUserToken();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
         String idempotencyKey = UUID.randomUUID().toString();
 
         // 1. Tạo đơn theo menuId mẫu
@@ -1473,7 +1522,7 @@ class Phase3IntegrationTest {
     void tc34_switchingFromCustomToDefaultItemsWithSameKeyFailsWithConflict() throws Exception {
         String userToken = obtainUserToken();
         Dish dish = dishRepository.findByCodeIgnoreCase("DISH-001").orElseThrow();
-        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8).toString();
+        String futureDate = OffsetDateTime.now(VN_ZONE).plusDays(8).withHour(18).withMinute(0).withSecond(0).withNano(0).toString();
         String idempotencyKey = UUID.randomUUID().toString();
 
         // 1. Gửi lần đầu: menuId kèm items tùy chỉnh

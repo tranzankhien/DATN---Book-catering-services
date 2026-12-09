@@ -41,6 +41,9 @@ public class Ingredient {
     @Column(name = "avg_unit_cost", nullable = false, precision = 18, scale = 4)
     private BigDecimal avgUnitCost = BigDecimal.ZERO;
 
+    @Column(name = "weekly_supply_capacity", precision = 12, scale = 3)
+    private BigDecimal weeklySupplyCapacity;
+
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
@@ -125,6 +128,14 @@ public class Ingredient {
 
     public void setAvgUnitCost(BigDecimal avgUnitCost) {
         this.avgUnitCost = avgUnitCost;
+    }
+
+    public BigDecimal getWeeklySupplyCapacity() {
+        return weeklySupplyCapacity;
+    }
+
+    public void setWeeklySupplyCapacity(BigDecimal weeklySupplyCapacity) {
+        this.weeklySupplyCapacity = weeklySupplyCapacity;
     }
 
     public boolean isActive() {

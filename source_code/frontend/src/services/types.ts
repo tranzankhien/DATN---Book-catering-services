@@ -66,6 +66,7 @@ export interface IngredientDto {
   currentStock: number;
   avgUnitCost: number;
   lowStock: boolean;
+  weeklySupplyCapacity?: number | null;
   active: boolean;
   usedInRecipe?: boolean;
 }
@@ -131,6 +132,7 @@ export interface IngredientUpsertPayload {
   name: string;
   unit: string;
   minStockThreshold: number;
+  weeklySupplyCapacity?: number | null;
   active?: boolean;
 }
 
@@ -197,6 +199,7 @@ export interface StockReceiptDto {
   supplierPhone: string;
   supplierAddress?: string | null;
   receiptDate: string;
+  plannedReceiptDate?: string | null;
   status: StockReceiptStatus;
   paymentStatus: PaymentStatus;
   totalAmount: number;
@@ -228,6 +231,7 @@ export interface StockReceiptItemRequestPayload {
 export interface StockReceiptCreatePayload {
   supplierId: number;
   receiptDate?: string;
+  plannedReceiptDate?: string | null;
   note?: string;
   paymentNote?: string;
   amountPaid?: number;
@@ -334,7 +338,7 @@ export interface InventorySummaryDto {
 
 export type MenuStatus = 'ACTIVE' | 'HIDDEN' | 'ARCHIVED';
 export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'PREPARING' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED';
-export type ReservationStatus = 'ACTIVE' | 'RELEASED' | 'CONSUMED' | 'FULFILLED' | 'EXPIRED';
+export type ReservationStatus = 'ACTIVE' | 'RELEASED' | 'CONSUMED' | 'WEEKLY_COMMITTED' | 'FULFILLED' | 'EXPIRED';
 
 export interface MenuItemDto {
   id: number;
@@ -419,6 +423,9 @@ export interface StockReservationDto {
   orderId?: number;
   orderCode?: string;
   customerName?: string;
+  eventDateTime?: string;
+  eventWeekStart?: string;
+  eventWeekEnd?: string;
   status: ReservationStatus;
   expiresAt: string;
   createdAt: string;
@@ -544,6 +551,26 @@ export interface StockAvailabilityDto {
   availableStock: number;
   minStockThreshold: number;
   lowStock: boolean;
+  weeklySupplyCapacity?: number | null;
+  currentWeekReserved?: number;
+  futureWeeksReserved?: number;
+  plannedReceiptQty?: number;
+  needToPurchase?: number;
+  weekStart?: string;
+  weekEnd?: string;
+}
+
+export interface WeeklyPurchaseSchedulePayload {
+  weekStart: string;
+  supplierId: number;
+  plannedReceiptDate?: string;
+  note?: string;
+  items?: Array<{
+    ingredientId: number;
+    quantity: number;
+    unitPrice?: number;
+    note?: string;
+  }>;
 }
 
 // ==========================================

@@ -24,6 +24,9 @@ public class IngredientRequest {
     @DecimalMin(value = "0.0", inclusive = true, message = "Ngưỡng tồn tối thiểu phải lớn hơn hoặc bằng 0")
     private BigDecimal minStockThreshold = BigDecimal.ZERO;
 
+    @DecimalMin(value = "0.001", inclusive = true, message = "Hạn mức cung ứng tuần phải lớn hơn 0")
+    private BigDecimal weeklySupplyCapacity;
+
     private Boolean active = true;
 
     public IngredientRequest() {
@@ -59,6 +62,14 @@ public class IngredientRequest {
 
     public void setMinStockThreshold(BigDecimal minStockThreshold) {
         this.minStockThreshold = minStockThreshold;
+    }
+
+    public BigDecimal getWeeklySupplyCapacity() {
+        return weeklySupplyCapacity;
+    }
+
+    public void setWeeklySupplyCapacity(BigDecimal weeklySupplyCapacity) {
+        this.weeklySupplyCapacity = weeklySupplyCapacity;
     }
 
     public Boolean getActive() {

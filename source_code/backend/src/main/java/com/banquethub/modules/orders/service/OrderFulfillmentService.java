@@ -6,6 +6,8 @@ import com.banquethub.modules.orders.entity.*;
 import com.banquethub.modules.orders.repository.OrderCancellationRequestRepository;
 import com.banquethub.modules.orders.repository.OrderRepository;
 import com.banquethub.modules.notifications.service.EmailOutboxService;
+import com.banquethub.modules.reservations.entity.ReservationStatus;
+import com.banquethub.modules.reservations.repository.StockReservationRepository;
 import com.banquethub.modules.users.entity.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,12 +19,15 @@ public class OrderFulfillmentService {
     private final OrderRepository orders;
     private final EmailOutboxService emails;
     private final OrderCancellationRequestRepository cancellationRequests;
+    private final StockReservationRepository stockReservations;
 
     public OrderFulfillmentService(OrderRepository orders, EmailOutboxService emails,
-                                   OrderCancellationRequestRepository cancellationRequests) {
+                                   OrderCancellationRequestRepository cancellationRequests,
+                                   StockReservationRepository stockReservations) {
         this.orders = orders;
         this.emails = emails;
         this.cancellationRequests = cancellationRequests;
+        this.stockReservations = stockReservations;
     }
 
     @Transactional
@@ -39,6 +44,15 @@ public class OrderFulfillmentService {
                 !((previous==OrderStatus.PAID && target==OrderStatus.PREPARING) ||
                   (previous==OrderStatus.PREPARING && target==OrderStatus.COMPLETED)))
             throw new BusinessValidationException("Chỉ được chuyển đơn đã thanh toán từ PAID → PREPARING → COMPLETED.");
+        if (target == OrderStatus.PREPARING) {
+            stockReservations.findByOrderId(order.getId()).ifPresent(res -> {
+                if (res.getStatus() == ReservationStatus.WEEKLY_COMMITTED) {
+                    throw new BusinessValidationException(
+                            "Đơn tiệc giữ chỗ theo tuần chưa hoàn tất xuất kho nguyên liệu. Vui lòng hoàn thành phiếu xuất kho trước khi chuyển sang Đang chuẩn bị."
+                    );
+                }
+            });
+        }
         order.setOrderStatus(target);
         order.addStatusHistory(new OrderStatusHistory(order,previous,target,actor,actor.getFullName(),
                 target==OrderStatus.PREPARING ? "Nhân viên bắt đầu chuẩn bị tiệc" : "Đã hoàn thành phục vụ tiệc"));

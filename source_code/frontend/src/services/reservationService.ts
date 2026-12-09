@@ -3,13 +3,17 @@ import type {
   ApiResponse,
   ReservationStatus,
   StockAvailabilityDto,
+  StockReceiptDto,
   StockReservationDto,
+  WeeklyPurchaseSchedulePayload,
 } from './types';
 import type { PageResponse } from './menuService';
 
 export const reservationService = {
   async getReservations(params?: {
+    keyword?: string;
     status?: ReservationStatus;
+    weekStart?: string;
     page?: number;
     size?: number;
   }): Promise<PageResponse<StockReservationDto>> {
@@ -20,9 +24,18 @@ export const reservationService = {
     return res.data.data;
   },
 
-  async getAvailability(): Promise<StockAvailabilityDto[]> {
+  async getAvailability(weekStart?: string): Promise<StockAvailabilityDto[]> {
     const res = await apiClient.get<ApiResponse<StockAvailabilityDto[]>>(
-      '/admin/inventory/availability'
+      '/admin/inventory/availability',
+      { params: weekStart ? { weekStart } : undefined }
+    );
+    return res.data.data;
+  },
+
+  async schedulePurchase(payload: WeeklyPurchaseSchedulePayload): Promise<StockReceiptDto> {
+    const res = await apiClient.post<ApiResponse<StockReceiptDto>>(
+      '/admin/inventory/reservations/schedule-purchase',
+      payload
     );
     return res.data.data;
   },
