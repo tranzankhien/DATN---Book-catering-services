@@ -7,8 +7,11 @@ import java.math.BigDecimal;
 
 @Component
 public class SePayConfig {
-    public static final String CHECKOUT_URL = "https://pay-sandbox.sepay.vn/v1/checkout/init";
-    public static final String API_URL = "https://pgapi-sandbox.sepay.vn";
+    @Value("${SEPAY_CHECKOUT_URL:https://pay-sandbox.sepay.vn/v1/checkout/init}")
+    public String checkoutUrl;
+
+    @Value("${SEPAY_API_URL:https://pgapi-sandbox.sepay.vn}")
+    public String apiUrl;
 
     @Value("${SEPAY_MERCHANT_ID:}") public String merchantId;
     @Value("${SEPAY_SECRET_KEY:}") public String secretKey;

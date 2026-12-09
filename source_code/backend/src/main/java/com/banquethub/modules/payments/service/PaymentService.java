@@ -117,7 +117,7 @@ public class PaymentService {
         payment.setCreatedAt(now);
         payment.setUpdatedAt(now);
         payment.setExpiresAt(expiry);
-        payment.setPaymentUrl(SePayConfig.CHECKOUT_URL);
+        payment.setPaymentUrl(config.checkoutUrl);
         return attempt(payments.save(payment), customReturnUrl);
     }
 
@@ -140,7 +140,7 @@ public class PaymentService {
         fields.put("cancel_url", callback);
         fields.put("merchant", config.merchantId);
         fields.put("signature", signer.sign(config.secretKey, fields));
-        return new Attempt(SePayConfig.CHECKOUT_URL, fields, payment.getId(), reference, payment.getExpiresAt());
+        return new Attempt(config.checkoutUrl, fields, payment.getId(), reference, payment.getExpiresAt());
     }
 
     @Transactional
@@ -472,7 +472,7 @@ public class PaymentService {
                     p.setCreatedAt(now);
                     p.setUpdatedAt(now);
                     p.setExpiresAt(now.plusMinutes(15));
-                    p.setPaymentUrl(SePayConfig.CHECKOUT_URL);
+                    p.setPaymentUrl(config.checkoutUrl);
                     return payments.save(p);
                 });
 

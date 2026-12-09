@@ -119,4 +119,35 @@ public class AdminUserController {
         userService.deleteUser(id, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Đã xóa tài khoản người dùng thành công", null));
     }
+
+    @GetMapping("/{id}/lock-schedules")
+    @Operation(summary = "Danh sách lịch khóa / mở khóa tự động của tài khoản")
+    public ResponseEntity<ApiResponse<List<UserLockScheduleResponse>>> listLockSchedules(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(userService.listLockSchedules(id)));
+    }
+
+    @PostMapping("/{id}/lock-schedules")
+    @Operation(summary = "Đặt lịch khóa hoặc hẹn giờ mở khóa tài khoản")
+    public ResponseEntity<ApiResponse<UserLockScheduleResponse>> createLockSchedule(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateUserLockScheduleRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        UserLockScheduleResponse response = userService.createLockSchedule(id, request, currentUser.getId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("Đã thiết lập lịch khóa/mở khóa tài khoản", response));
+    }
+
+    @PostMapping("/{id}/lock-schedules/{scheduleId}/cancel")
+    @Operation(summary = "Hủy lịch khóa / mở khóa tài khoản đang chờ")
+    public ResponseEntity<ApiResponse<UserLockScheduleResponse>> cancelLockSchedule(
+            @PathVariable Long id,
+            @PathVariable Long scheduleId,
+            @Valid @RequestBody(required = false) CancelUserLockScheduleRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        String reason = request != null ? request.getCancelReason() : null;
+        UserLockScheduleResponse response = userService.cancelLockSchedule(id, scheduleId, reason, currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Đã hủy lịch khóa tài khoản", response));
+    }
 }

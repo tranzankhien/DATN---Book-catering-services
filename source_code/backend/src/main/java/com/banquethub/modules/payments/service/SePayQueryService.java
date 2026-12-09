@@ -43,7 +43,7 @@ public class SePayQueryService {
         if (changed==0) throw new BusinessValidationException("Chỉ truy vấn giao dịch SePay, cách nhau ít nhất 30 giây.");
         String auth = Base64.getEncoder().encodeToString((config.merchantId+":"+config.secretKey).getBytes(StandardCharsets.UTF_8));
         try {
-            var request = HttpRequest.newBuilder(URI.create(SePayConfig.API_URL+"/v1/order/detail/"+reference))
+            var request = HttpRequest.newBuilder(URI.create(config.apiUrl+"/v1/order/detail/"+reference))
                 .timeout(Duration.ofSeconds(12)).header("Authorization","Basic "+auth).GET().build();
             var response = client.send(request,HttpResponse.BodyHandlers.ofString());
             if (response.statusCode()!=200) throw new BusinessValidationException("SePay chưa trả chi tiết hóa đơn (HTTP "+response.statusCode()+").");
@@ -89,7 +89,7 @@ public class SePayQueryService {
         }
         String auth = Base64.getEncoder().encodeToString((config.merchantId + ":" + config.secretKey).getBytes(StandardCharsets.UTF_8));
         try {
-            var request = HttpRequest.newBuilder(URI.create(SePayConfig.API_URL + "/v1/order/detail/" + reference))
+            var request = HttpRequest.newBuilder(URI.create(config.apiUrl + "/v1/order/detail/" + reference))
                     .timeout(Duration.ofSeconds(10)).header("Authorization", "Basic " + auth).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             int code = response.statusCode();
