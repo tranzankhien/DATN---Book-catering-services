@@ -35,6 +35,7 @@ import {
   type UserEmployeeInfo,
   type CreateUserPayload,
   type UpdateUserPayload,
+  type UserLockSchedule,
 } from '../../services/userService';
 import type { Role } from '../../services/types';
 import { useAuth } from '../../hooks/useAuth';
@@ -95,6 +96,11 @@ export const AdminUsersPage: React.FC = () => {
 
   // Lock state
   const [lockReason, setLockReason] = useState<string>('');
+  const [lockMode, setLockMode] = useState<'IMMEDIATE' | 'SCHEDULED'>('IMMEDIATE');
+  const [scheduledLockAt, setScheduledLockAt] = useState<string>('');
+  const [scheduledUnlockAt, setScheduledUnlockAt] = useState<string>('');
+  const [userLockSchedules, setUserLockSchedules] = useState<UserLockSchedule[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState<boolean>(false);
 
   // Reset password state
   const [customNewPassword, setCustomNewPassword] = useState<string>('');
@@ -226,19 +232,99 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   // Open Lock / Unlock Modal
+  const loadUserSchedules = async (userId: number) => {
+    if (typeof userService.getLockSchedules !== 'function') {
+      setUserLockSchedules([]);
+      return;
+    }
+    try {
+      setSchedulesLoading(true);
+      const list = await userService.getLockSchedules(userId);
+      setUserLockSchedules(Array.isArray(list) ? list : []);
+    } catch {
+      setUserLockSchedules([]);
+    } finally {
+      setSchedulesLoading(false);
+    }
+  };
+
   const handleOpenLock = (user: AdminUserSummary) => {
     setSelectedUser(user);
     setLockReason('');
+    setLockMode('IMMEDIATE');
+    setScheduledLockAt('');
+    setScheduledUnlockAt('');
     setShowLockModal(true);
+    void loadUserSchedules(user.id);
   };
 
-  // Submit Lock / Unlock
+  const toOffsetIso = (localDateTime: string) => {
+    if (!localDateTime) return null;
+    const d = new Date(localDateTime);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  };
+
+  // Submit Lock / Unlock (immediate or scheduled)
   const handleToggleStatus = async () => {
     if (!selectedUser) return;
+    const unlockIso = toOffsetIso(scheduledUnlockAt);
+
+    if (lockMode === 'SCHEDULED') {
+      if (selectedUser.active) {
+        const lockIso = toOffsetIso(scheduledLockAt);
+        if (!lockIso) {
+          showToast('Vui lòng chọn thời điểm hẹn khóa tài khoản.', 'error');
+          return;
+        }
+        try {
+          setActionLoading(true);
+          await userService.createLockSchedule(selectedUser.id, {
+            actionType: 'LOCK_AND_OPTIONAL_UNLOCK',
+            scheduledLockAt: lockIso,
+            scheduledUnlockAt: unlockIso,
+            reason: lockReason.trim() || undefined,
+          });
+          showToast('Đã đặt lịch khóa tài khoản thành công!', 'success');
+          setShowLockModal(false);
+          void fetchUsers();
+        } catch (err: any) {
+          showToast(err?.response?.data?.message || 'Đặt lịch khóa thất bại.', 'error');
+        } finally {
+          setActionLoading(false);
+        }
+      } else {
+        if (!unlockIso) {
+          showToast('Vui lòng chọn thời điểm hẹn mở khóa tài khoản.', 'error');
+          return;
+        }
+        try {
+          setActionLoading(true);
+          await userService.createLockSchedule(selectedUser.id, {
+            actionType: 'UNLOCK_ONLY',
+            scheduledUnlockAt: unlockIso,
+            reason: lockReason.trim() || undefined,
+          });
+          showToast('Đã đặt lịch mở khóa tài khoản thành công!', 'success');
+          setShowLockModal(false);
+          void fetchUsers();
+        } catch (err: any) {
+          showToast(err?.response?.data?.message || 'Đặt lịch mở khóa thất bại.', 'error');
+        } finally {
+          setActionLoading(false);
+        }
+      }
+      return;
+    }
+
     const nextStatus = !selectedUser.active;
     try {
       setActionLoading(true);
-      await userService.updateUserStatus(selectedUser.id, nextStatus, lockReason);
+      await userService.updateUserStatus(
+        selectedUser.id,
+        nextStatus,
+        lockReason,
+        !nextStatus ? unlockIso : null
+      );
       showToast(
         nextStatus ? 'Đã kích hoạt mở khóa tài khoản!' : 'Đã khóa tài khoản thành công!',
         'success'
@@ -247,6 +333,21 @@ export const AdminUsersPage: React.FC = () => {
       void fetchUsers();
     } catch (err: any) {
       showToast(err?.response?.data?.message || 'Thao tác trạng thái thất bại.', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleCancelLockSchedule = async (scheduleId: number) => {
+    if (!selectedUser) return;
+    try {
+      setActionLoading(true);
+      await userService.cancelLockSchedule(selectedUser.id, scheduleId);
+      showToast('Đã hủy lịch khóa/mở khóa!', 'success');
+      await loadUserSchedules(selectedUser.id);
+      void fetchUsers();
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Không thể hủy lịch.', 'error');
     } finally {
       setActionLoading(false);
     }
@@ -583,6 +684,16 @@ export const AdminUsersPage: React.FC = () => {
                             <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
                             <span>Đã khóa</span>
                           </span>
+                        )}
+                        {u.activeLockSchedule && (
+                          <div className="mt-1">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap">
+                              <Clock className="h-2.5 w-2.5" />
+                              {u.activeLockSchedule.status === 'LOCKED_WAITING_UNLOCK'
+                                ? 'Chờ tự mở khóa'
+                                : 'Có lịch hẹn'}
+                            </span>
+                          </div>
                         )}
                       </td>
 
@@ -1145,17 +1256,72 @@ export const AdminUsersPage: React.FC = () => {
                 {selectedUser.active ? <Lock className="h-6 w-6" /> : <Unlock className="h-6 w-6" />}
               </div>
               <h3 className="font-bold text-stone-900 text-base">
-                {selectedUser.active ? 'Xác nhận khóa tài khoản' : 'Xác nhận mở khóa tài khoản'}
+                {selectedUser.active ? 'Khóa tài khoản & Lịch tự động' : 'Mở khóa tài khoản & Lịch tự động'}
               </h3>
               <p className="text-xs text-stone-500">
                 {selectedUser.active
-                  ? `Bạn có chắc chắn muốn vô hiệu hóa tài khoản '${selectedUser.fullName}' (${selectedUser.email})? Người dùng sẽ bị chấm dứt phiên làm việc ngay lập tức.`
-                  : `Kích hoạt lại tài khoản '${selectedUser.fullName}' (${selectedUser.email}) để người dùng có thể đăng nhập bình thường.`}
+                  ? `Quản lý trạng thái tài khoản '${selectedUser.fullName}' (${selectedUser.email}).`
+                  : `Kích hoạt lại tài khoản '${selectedUser.fullName}' (${selectedUser.email}) ngay hoặc hẹn giờ tự mở khóa.`}
               </p>
 
-              {selectedUser.active && (
-                <div className="text-left pt-2">
-                  <label className="block text-xs font-bold text-stone-700 mb-1">Lý do khóa tài khoản (tùy chọn)</label>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-left">
+                <button
+                  type="button"
+                  onClick={() => setLockMode('IMMEDIATE')}
+                  className={`px-3 py-2 text-xs font-semibold rounded-xl border transition-colors ${
+                    lockMode === 'IMMEDIATE'
+                      ? 'bg-stone-900 text-white border-stone-900'
+                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                  }`}
+                >
+                  {selectedUser.active ? 'Khóa ngay' : 'Mở khóa ngay'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLockMode('SCHEDULED')}
+                  className={`px-3 py-2 text-xs font-semibold rounded-xl border transition-colors ${
+                    lockMode === 'SCHEDULED'
+                      ? 'bg-amber-600 text-white border-amber-600'
+                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                  }`}
+                >
+                  {selectedUser.active ? 'Đặt lịch khóa' : 'Hẹn giờ mở khóa'}
+                </button>
+              </div>
+
+              {lockMode === 'SCHEDULED' && selectedUser.active && (
+                <div className="text-left pt-1">
+                  <label htmlFor="scheduled-lock-at" className="block text-xs font-bold text-stone-700 mb-1">
+                    Thời điểm hẹn khóa *
+                  </label>
+                  <input
+                    id="scheduled-lock-at"
+                    type="datetime-local"
+                    value={scheduledLockAt}
+                    onChange={(e) => setScheduledLockAt(e.target.value)}
+                    className="w-full text-xs rounded-xl border border-stone-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600"
+                  />
+                </div>
+              )}
+
+              {(selectedUser.active || lockMode === 'SCHEDULED') && (
+                <div className="text-left pt-1">
+                  <label htmlFor="scheduled-unlock-at" className="block text-xs font-bold text-stone-700 mb-1">
+                    {!selectedUser.active ? 'Thời điểm hẹn mở khóa *' : 'Thời điểm tự mở khóa lại (tùy chọn)'}
+                  </label>
+                  <input
+                    id="scheduled-unlock-at"
+                    type="datetime-local"
+                    value={scheduledUnlockAt}
+                    onChange={(e) => setScheduledUnlockAt(e.target.value)}
+                    className="w-full text-xs rounded-xl border border-stone-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600"
+                  />
+                </div>
+              )}
+
+              {(selectedUser.active || lockMode === 'SCHEDULED') && (
+                <div className="text-left pt-1">
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Lý do (tùy chọn)</label>
                   <input
                     type="text"
                     value={lockReason}
@@ -1163,6 +1329,42 @@ export const AdminUsersPage: React.FC = () => {
                     placeholder="Ví dụ: Vi phạm quy chế bảo mật"
                     className="w-full text-xs rounded-xl border border-stone-200 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
                   />
+                </div>
+              )}
+
+              {(schedulesLoading || userLockSchedules.length > 0) && (
+                <div className="text-left pt-2 border-t border-stone-100 space-y-1.5 max-h-40 overflow-y-auto">
+                  <p className="text-[11px] font-bold text-stone-700">Lịch khóa / mở khóa đã thiết lập</p>
+                  {schedulesLoading ? (
+                    <p className="text-[11px] text-stone-400">Đang tải lịch...</p>
+                  ) : (
+                    userLockSchedules.map((sch) => (
+                      <div
+                        key={sch.id}
+                        className="flex items-center justify-between gap-2 text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-stone-800">{sch.status}</span>
+                          {sch.scheduledLockAt && (
+                            <span className="block text-stone-500 truncate">Khóa: {formatSimpleDate(sch.scheduledLockAt)}</span>
+                          )}
+                          {sch.scheduledUnlockAt && (
+                            <span className="block text-stone-500 truncate">Mở: {formatSimpleDate(sch.scheduledUnlockAt)}</span>
+                          )}
+                        </div>
+                        {(sch.status === 'PENDING' || sch.status === 'LOCKED_WAITING_UNLOCK') && (
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() => handleCancelLockSchedule(sch.id)}
+                            className="shrink-0 px-2 py-1 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200"
+                          >
+                            Hủy lịch
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
             </div>
@@ -1180,10 +1382,20 @@ export const AdminUsersPage: React.FC = () => {
                 disabled={actionLoading}
                 onClick={handleToggleStatus}
                 className={`px-5 py-2 text-xs font-semibold text-white rounded-xl transition-colors shadow-sm disabled:opacity-50 ${
-                  selectedUser.active ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'
+                  lockMode === 'SCHEDULED'
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : selectedUser.active
+                    ? 'bg-rose-600 hover:bg-rose-700'
+                    : 'bg-emerald-600 hover:bg-emerald-700'
                 }`}
               >
-                {actionLoading ? 'Đang xử lý...' : selectedUser.active ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+                {actionLoading
+                  ? 'Đang xử lý...'
+                  : lockMode === 'SCHEDULED'
+                  ? 'Lưu lịch hẹn'
+                  : selectedUser.active
+                  ? 'Khóa tài khoản'
+                  : 'Mở khóa tài khoản'}
               </button>
             </div>
           </div>

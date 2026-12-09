@@ -1,6 +1,34 @@
 import { apiClient } from './apiClient';
 import type { ApiResponse, Role, UserDto } from './types';
 
+export type UserLockScheduleActionType = 'LOCK_AND_OPTIONAL_UNLOCK' | 'UNLOCK_ONLY';
+export type UserLockScheduleStatus = 'PENDING' | 'LOCKED_WAITING_UNLOCK' | 'EXECUTED' | 'CANCELLED';
+
+export interface UserLockSchedule {
+  id: number;
+  userId: number;
+  actionType: UserLockScheduleActionType;
+  scheduledLockAt?: string | null;
+  scheduledUnlockAt?: string | null;
+  status: UserLockScheduleStatus;
+  reason?: string | null;
+  createdById?: number | null;
+  createdByName?: string | null;
+  executedLockAt?: string | null;
+  executedUnlockAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateUserLockSchedulePayload {
+  actionType: UserLockScheduleActionType;
+  scheduledLockAt?: string | null;
+  scheduledUnlockAt?: string | null;
+  reason?: string;
+}
+
 export interface AdminUserSummary {
   id: number;
   fullName: string;
@@ -15,6 +43,9 @@ export interface AdminUserSummary {
   employeeCode?: string | null;
   employeePosition?: string | null;
   orderCount: number;
+  lockReason?: string | null;
+  lockedAt?: string | null;
+  activeLockSchedule?: UserLockSchedule | null;
 }
 
 export interface UserOrderSummary {
@@ -51,6 +82,9 @@ export interface AdminUserDetail {
   totalSpent: number;
   recentOrders: UserOrderSummary[];
   employeeInfo?: UserEmployeeInfo | null;
+  lockReason?: string | null;
+  lockedAt?: string | null;
+  activeLockSchedule?: UserLockSchedule | null;
 }
 
 export interface CreateUserPayload {
@@ -147,11 +181,45 @@ export const userService = {
     return res.data.data;
   },
 
-  async updateUserStatus(id: number, active: boolean, reason?: string): Promise<UserDto> {
+  async updateUserStatus(
+    id: number,
+    active: boolean,
+    reason?: string,
+    scheduledUnlockAt?: string | null
+  ): Promise<UserDto> {
     const res = await apiClient.patch<ApiResponse<UserDto>>(`/admin/users/${id}/status`, {
       active,
       reason,
+      ...(scheduledUnlockAt ? { scheduledUnlockAt } : {}),
     });
+    return res.data.data;
+  },
+
+  async getLockSchedules(id: number): Promise<UserLockSchedule[]> {
+    const res = await apiClient.get<ApiResponse<UserLockSchedule[]>>(`/admin/users/${id}/lock-schedules`);
+    return res.data.data;
+  },
+
+  async createLockSchedule(
+    id: number,
+    payload: CreateUserLockSchedulePayload
+  ): Promise<UserLockSchedule> {
+    const res = await apiClient.post<ApiResponse<UserLockSchedule>>(
+      `/admin/users/${id}/lock-schedules`,
+      payload
+    );
+    return res.data.data;
+  },
+
+  async cancelLockSchedule(
+    id: number,
+    scheduleId: number,
+    cancelReason?: string
+  ): Promise<UserLockSchedule> {
+    const res = await apiClient.post<ApiResponse<UserLockSchedule>>(
+      `/admin/users/${id}/lock-schedules/${scheduleId}/cancel`,
+      cancelReason ? { cancelReason } : {}
+    );
     return res.data.data;
   },
 

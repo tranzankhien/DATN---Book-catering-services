@@ -20,6 +20,9 @@ public class AdminUserSummaryDto {
     private String employeeCode;
     private String employeePosition;
     private long orderCount;
+    private String lockReason;
+    private OffsetDateTime lockedAt;
+    private UserLockScheduleResponse activeLockSchedule;
 
     public AdminUserSummaryDto() {
     }
@@ -126,5 +129,29 @@ public class AdminUserSummaryDto {
 
     public void setOrderCount(long orderCount) {
         this.orderCount = orderCount;
+    }
+
+    public String getLockReason() {
+        return lockReason;
+    }
+
+    public void setLockReason(String lockReason) {
+        this.lockReason = lockReason;
+    }
+
+    public OffsetDateTime getLockedAt() {
+        return lockedAt;
+    }
+
+    public void setLockedAt(OffsetDateTime lockedAt) {
+        this.lockedAt = lockedAt;
+    }
+
+    public UserLockScheduleResponse getActiveLockSchedule() {
+        return activeLockSchedule;
+    }
+
+    public void setActiveLockSchedule(UserLockScheduleResponse activeLockSchedule) {
+        this.activeLockSchedule = activeLockSchedule;
     }
 }

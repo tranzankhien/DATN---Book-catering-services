@@ -231,6 +231,10 @@ public class AuthService {
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email: " + normalizedEmail));
 
+        if (!user.isActive()) {
+            throw new BadCredentialsException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        }
+
         if (user.isEmailVerified()) {
             CustomUserDetails userDetails = new CustomUserDetails(user);
             String token = jwtTokenProvider.generateToken(userDetails);
@@ -261,6 +265,10 @@ public class AuthService {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email: " + normalizedEmail));
+
+        if (!user.isActive()) {
+            throw new BadCredentialsException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        }
 
         if (user.isEmailVerified()) {
             throw new com.banquethub.common.exception.BusinessValidationException("Tài khoản này đã được xác thực email trước đó.");

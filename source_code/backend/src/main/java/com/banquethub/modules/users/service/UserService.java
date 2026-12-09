@@ -11,6 +11,10 @@ import com.banquethub.modules.orders.repository.OrderRepository;
 import com.banquethub.modules.users.dto.*;
 import com.banquethub.modules.users.entity.Role;
 import com.banquethub.modules.users.entity.User;
+import com.banquethub.modules.users.entity.UserLockSchedule;
+import com.banquethub.modules.users.entity.UserLockScheduleActionType;
+import com.banquethub.modules.users.entity.UserLockScheduleStatus;
+import com.banquethub.modules.users.repository.UserLockScheduleRepository;
 import com.banquethub.modules.users.repository.UserRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
@@ -24,16 +28,27 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
 
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    public static final List<UserLockScheduleStatus> OPEN_SCHEDULE_STATUSES = List.of(
+            UserLockScheduleStatus.PENDING,
+            UserLockScheduleStatus.LOCKED_WAITING_UNLOCK
+    );
+
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
     private final OrderRepository orderRepository;
+    private final UserLockScheduleRepository userLockScheduleRepository;
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -41,11 +56,13 @@ public class UserService {
             UserRepository userRepository,
             EmployeeRepository employeeRepository,
             OrderRepository orderRepository,
+            UserLockScheduleRepository userLockScheduleRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.employeeRepository = employeeRepository;
         this.orderRepository = orderRepository;
+        this.userLockScheduleRepository = userLockScheduleRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -74,6 +91,15 @@ public class UserService {
         };
 
         Page<User> usersPage = userRepository.findAll(spec, pageable);
+        List<Long> pageUserIds = usersPage.getContent().stream().map(User::getId).toList();
+        Map<Long, UserLockScheduleResponse> openScheduleMap = pageUserIds.isEmpty()
+                ? Map.of()
+                : userLockScheduleRepository.findByUserIdInAndStatusIn(pageUserIds, OPEN_SCHEDULE_STATUSES).stream()
+                        .collect(Collectors.toMap(
+                                UserLockSchedule::getUserId,
+                                UserLockScheduleResponse::fromEntity,
+                                (a, b) -> a
+                        ));
 
         return usersPage.map(user -> {
             AdminUserSummaryDto dto = new AdminUserSummaryDto();
@@ -86,6 +112,9 @@ public class UserService {
             dto.setLastLoginAt(user.getLastLoginAt());
             dto.setCreatedAt(user.getCreatedAt());
             dto.setUpdatedAt(user.getUpdatedAt());
+            dto.setLockReason(user.getLockReason());
+            dto.setLockedAt(user.getLockedAt());
+            dto.setActiveLockSchedule(openScheduleMap.get(user.getId()));
 
             dto.setOrderCount(orderRepository.countByUserId(user.getId()));
 
@@ -114,6 +143,11 @@ public class UserService {
         dto.setLastLoginAt(user.getLastLoginAt());
         dto.setCreatedAt(user.getCreatedAt());
         dto.setUpdatedAt(user.getUpdatedAt());
+        dto.setLockReason(user.getLockReason());
+        dto.setLockedAt(user.getLockedAt());
+        userLockScheduleRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(user.getId(), OPEN_SCHEDULE_STATUSES)
+                .map(UserLockScheduleResponse::fromEntity)
+                .ifPresent(dto::setActiveLockSchedule);
 
         long orderCount = orderRepository.countByUserId(user.getId());
         dto.setTotalOrders(orderCount);
@@ -266,7 +300,7 @@ public class UserService {
 
     @Transactional
     public UserResponse updateUserStatus(Long id, UpdateUserStatusRequest request, Long currentUserId) {
-        User user = userRepository.findById(id)
+        User user = userRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với ID: " + id));
 
         if (user.getId().equals(currentUserId) && !request.getActive()) {
@@ -280,9 +314,154 @@ public class UserService {
             }
         }
 
-        user.setActive(request.getActive());
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        if (Boolean.FALSE.equals(request.getActive())) {
+            if (request.getScheduledUnlockAt() != null && !request.getScheduledUnlockAt().isAfter(now)) {
+                throw new BusinessValidationException("Thời điểm tự động mở khóa phải nằm ở tương lai.");
+            }
+            String trimmedReason = StringUtils.hasText(request.getReason()) ? request.getReason().trim() : null;
+            user.setActive(false);
+            user.setLockReason(trimmedReason);
+            user.setLockedAt(now);
+            user.setLockedBy(currentUserId);
+
+            if (request.getScheduledUnlockAt() != null) {
+                userLockScheduleRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(id, OPEN_SCHEDULE_STATUSES)
+                        .ifPresent(existing -> {
+                            throw new DuplicateResourceException("Tài khoản này đang có một lịch khóa/mở khóa chờ thực thi.");
+                        });
+
+                User actor = currentUserId != null ? userRepository.findById(currentUserId).orElse(null) : null;
+                UserLockSchedule unlockSchedule = new UserLockSchedule();
+                unlockSchedule.setUserId(id);
+                unlockSchedule.setActionType(UserLockScheduleActionType.UNLOCK_ONLY);
+                unlockSchedule.setScheduledLockAt(null);
+                unlockSchedule.setScheduledUnlockAt(request.getScheduledUnlockAt());
+                unlockSchedule.setStatus(UserLockScheduleStatus.LOCKED_WAITING_UNLOCK);
+                unlockSchedule.setReason(trimmedReason);
+                unlockSchedule.setExecutedLockAt(now);
+                unlockSchedule.setCreatedById(currentUserId);
+                unlockSchedule.setCreatedByName(actor != null ? actor.getFullName() : null);
+                userLockScheduleRepository.save(unlockSchedule);
+            }
+        } else {
+            user.setActive(true);
+            user.setLockReason(null);
+            user.setLockedAt(null);
+            user.setLockedBy(null);
+
+            userLockScheduleRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(id, OPEN_SCHEDULE_STATUSES)
+                    .ifPresent(open -> {
+                        open.setStatus(UserLockScheduleStatus.CANCELLED);
+                        open.setCancelledAt(now);
+                        open.setCancelledById(currentUserId);
+                        open.setCancelReason("Mở khóa thủ công sớm");
+                        userLockScheduleRepository.save(open);
+                    });
+        }
+
         User saved = userRepository.save(user);
         return UserResponse.fromEntity(saved);
+    }
+
+    @Transactional
+    public UserLockScheduleResponse createLockSchedule(
+            Long targetUserId,
+            CreateUserLockScheduleRequest request,
+            Long currentUserId
+    ) {
+        User targetUser = userRepository.findByIdForUpdate(targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với ID: " + targetUserId));
+
+        if (userLockScheduleRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(targetUserId, OPEN_SCHEDULE_STATUSES).isPresent()) {
+            throw new DuplicateResourceException("Tài khoản này đang có một lịch khóa/mở khóa chờ thực thi.");
+        }
+
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        UserLockScheduleActionType actionType = request.getActionType();
+
+        if (actionType == UserLockScheduleActionType.LOCK_AND_OPTIONAL_UNLOCK) {
+            if (targetUser.getId().equals(currentUserId)) {
+                throw new BusinessValidationException("Bạn không thể tự đặt lịch khóa tài khoản của chính mình.");
+            }
+            if (targetUser.getRole() == Role.ROLE_ADMIN && targetUser.isActive()) {
+                long activeAdmins = userRepository.countByRoleAndActiveTrue(Role.ROLE_ADMIN);
+                if (activeAdmins <= 1) {
+                    throw new BusinessValidationException("Không thể đặt lịch khóa tài khoản quản trị viên cuối cùng trong hệ thống.");
+                }
+            }
+            if (!targetUser.isActive()) {
+                throw new BusinessValidationException("Tài khoản hiện đang bị khóa. Vui lòng chọn hẹn giờ mở khóa hoặc mở khóa thủ công.");
+            }
+            if (request.getScheduledLockAt() == null || !request.getScheduledLockAt().isAfter(now)) {
+                throw new BusinessValidationException("Thời điểm hẹn khóa tài khoản phải nằm ở tương lai.");
+            }
+            if (request.getScheduledUnlockAt() != null && !request.getScheduledUnlockAt().isAfter(request.getScheduledLockAt())) {
+                throw new BusinessValidationException("Thời điểm hẹn mở khóa phải sau thời điểm hẹn khóa.");
+            }
+        } else {
+            if (request.getScheduledLockAt() != null) {
+                throw new BusinessValidationException("Lịch chỉ mở khóa (UNLOCK_ONLY) không được truyền thời điểm khóa.");
+            }
+            if (targetUser.isActive()) {
+                throw new BusinessValidationException("Tài khoản hiện đang hoạt động. Chỉ hẹn giờ mở khóa cho tài khoản đang bị khóa.");
+            }
+            if (request.getScheduledUnlockAt() == null || !request.getScheduledUnlockAt().isAfter(now)) {
+                throw new BusinessValidationException("Thời điểm hẹn mở khóa phải nằm ở tương lai.");
+            }
+        }
+
+        User actor = currentUserId != null ? userRepository.findById(currentUserId).orElse(null) : null;
+        UserLockSchedule schedule = new UserLockSchedule();
+        schedule.setUserId(targetUserId);
+        schedule.setActionType(actionType);
+        schedule.setScheduledLockAt(request.getScheduledLockAt());
+        schedule.setScheduledUnlockAt(request.getScheduledUnlockAt());
+        schedule.setStatus(actionType == UserLockScheduleActionType.UNLOCK_ONLY
+                ? UserLockScheduleStatus.LOCKED_WAITING_UNLOCK
+                : UserLockScheduleStatus.PENDING);
+        schedule.setReason(StringUtils.hasText(request.getReason()) ? request.getReason().trim() : null);
+        schedule.setCreatedById(currentUserId);
+        schedule.setCreatedByName(actor != null ? actor.getFullName() : null);
+
+        UserLockSchedule saved = userLockScheduleRepository.save(schedule);
+        return UserLockScheduleResponse.fromEntity(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserLockScheduleResponse> listLockSchedules(Long targetUserId) {
+        if (!userRepository.existsById(targetUserId)) {
+            throw new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với ID: " + targetUserId);
+        }
+        return userLockScheduleRepository.findByUserIdOrderByCreatedAtDesc(targetUserId).stream()
+                .map(UserLockScheduleResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional
+    public UserLockScheduleResponse cancelLockSchedule(
+            Long targetUserId,
+            Long scheduleId,
+            String cancelReason,
+            Long currentUserId
+    ) {
+        UserLockSchedule schedule = userLockScheduleRepository.findByIdForUpdate(scheduleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch khóa tài khoản với ID: " + scheduleId));
+
+        if (!schedule.getUserId().equals(targetUserId)) {
+            throw new BusinessValidationException("Lịch khóa này không thuộc về tài khoản được chọn.");
+        }
+        if (!OPEN_SCHEDULE_STATUSES.contains(schedule.getStatus())) {
+            throw new BusinessValidationException("Chỉ có thể hủy lịch đang chờ thực thi hoặc chờ mở khóa.");
+        }
+
+        schedule.setStatus(UserLockScheduleStatus.CANCELLED);
+        schedule.setCancelledAt(OffsetDateTime.now(VN_ZONE));
+        schedule.setCancelledById(currentUserId);
+        schedule.setCancelReason(StringUtils.hasText(cancelReason) ? cancelReason.trim() : "Quản trị viên hủy lịch");
+
+        UserLockSchedule saved = userLockScheduleRepository.save(schedule);
+        return UserLockScheduleResponse.fromEntity(saved);
     }
 
     @Transactional

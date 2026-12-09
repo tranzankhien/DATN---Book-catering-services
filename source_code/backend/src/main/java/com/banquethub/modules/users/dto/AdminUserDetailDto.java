@@ -23,6 +23,9 @@ public class AdminUserDetailDto {
     private BigDecimal totalSpent = BigDecimal.ZERO;
     private List<UserOrderSummaryDto> recentOrders = new ArrayList<>();
     private UserEmployeeInfoDto employeeInfo;
+    private String lockReason;
+    private OffsetDateTime lockedAt;
+    private UserLockScheduleResponse activeLockSchedule;
 
     public AdminUserDetailDto() {
     }
@@ -129,5 +132,29 @@ public class AdminUserDetailDto {
 
     public void setEmployeeInfo(UserEmployeeInfoDto employeeInfo) {
         this.employeeInfo = employeeInfo;
+    }
+
+    public String getLockReason() {
+        return lockReason;
+    }
+
+    public void setLockReason(String lockReason) {
+        this.lockReason = lockReason;
+    }
+
+    public OffsetDateTime getLockedAt() {
+        return lockedAt;
+    }
+
+    public void setLockedAt(OffsetDateTime lockedAt) {
+        this.lockedAt = lockedAt;
+    }
+
+    public UserLockScheduleResponse getActiveLockSchedule() {
+        return activeLockSchedule;
+    }
+
+    public void setActiveLockSchedule(UserLockScheduleResponse activeLockSchedule) {
+        this.activeLockSchedule = activeLockSchedule;
     }
 }
