@@ -220,6 +220,7 @@ public class RevenueReportService {
                          "LEFT JOIN (" +
                          "    SELECT order_id, SUM(total_cost) AS total_cogs " +
                          "    FROM order_ingredient_consumptions " +
+                         "    WHERE restocked = FALSE " +
                          "    GROUP BY order_id" +
                          ") cogs ON cogs.order_id = o.id " +
                          "WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ? " +

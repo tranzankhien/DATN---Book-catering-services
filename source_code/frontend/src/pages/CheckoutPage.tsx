@@ -186,6 +186,7 @@ export const CheckoutPage: React.FC = () => {
   const [savedMenuNotice, setSavedMenuNotice] = useState<string | null>(null);
 
   const minLeadTimeHours = publicSettings?.minLeadTimeHours ?? availability?.minLeadTimeHours ?? 24;
+  const maxAdvanceBookingDays = publicSettings?.maxAdvanceBookingDays ?? availability?.maxAdvanceBookingDays ?? 90;
   const effectiveServiceHoursEnabled =
     publicSettings?.serviceHoursEnabled ?? availability?.serviceHoursEnabled ?? true;
   const effectiveServiceStartTime =
@@ -209,6 +210,16 @@ export const CheckoutPage: React.FC = () => {
     }
     return baseDate;
   }, [minLeadTimeHours, effectiveServiceHoursEnabled, effectiveServiceEndTime]);
+
+  const maxBookableDateStr = useMemo(() => {
+    const maxDt = new Date(Date.now() + maxAdvanceBookingDays * 24 * 60 * 60 * 1000);
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(maxDt);
+  }, [maxAdvanceBookingDays]);
 
   const firstMorningBookableDateStr = useMemo(() => {
     const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
@@ -332,8 +343,12 @@ export const CheckoutPage: React.FC = () => {
     if (eventDate && eventTime) {
       const chosenDt = new Date(`${eventDate}T${eventTime}:00+07:00`);
       const minLeadDt = new Date(Date.now() + minLeadTimeHours * 60 * 60 * 1000);
+      const maxAdvDt = new Date(Date.now() + maxAdvanceBookingDays * 24 * 60 * 60 * 1000);
       if (!isNaN(chosenDt.getTime()) && chosenDt < minLeadDt) {
         return `Thời gian tổ chức tiệc phải cách hiện tại tối thiểu ${minLeadTimeHours} giờ để nhà hàng chuẩn bị chu đáo.`;
+      }
+      if (!isNaN(chosenDt.getTime()) && chosenDt > maxAdvDt) {
+        return `Thời gian tổ chức tiệc không được vượt quá ${maxAdvanceBookingDays} ngày kể từ hiện tại.`;
       }
     }
     if (availability?.dateFull) {
@@ -1098,6 +1113,7 @@ export const CheckoutPage: React.FC = () => {
                     type="date"
                     required
                     min={minBookableDateStr || todayStr}
+                    max={maxBookableDateStr}
                     value={eventDate}
                     onChange={(e) => {
                       userChangedDateRef.current = true;

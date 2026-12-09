@@ -19,6 +19,7 @@ public class BookingAvailabilityResponse {
     private String serviceStartTime;
     private String serviceEndTime;
     private Integer minLeadTimeHours;
+    private Integer maxAdvanceBookingDays;
 
     private List<SlotAvailabilityDto> slots;
 
@@ -209,6 +210,14 @@ public class BookingAvailabilityResponse {
 
     public void setMinLeadTimeHours(Integer minLeadTimeHours) {
         this.minLeadTimeHours = minLeadTimeHours;
+    }
+
+    public Integer getMaxAdvanceBookingDays() {
+        return maxAdvanceBookingDays;
+    }
+
+    public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
+        this.maxAdvanceBookingDays = maxAdvanceBookingDays;
     }
 
     public List<SlotAvailabilityDto> getSlots() {

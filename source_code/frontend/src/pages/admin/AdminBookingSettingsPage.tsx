@@ -40,6 +40,7 @@ export const AdminBookingSettingsPage: React.FC = () => {
     serviceStartTime: '07:30',
     serviceEndTime: '21:30',
     minLeadTimeHours: 24,
+    maxAdvanceBookingDays: 90,
     serviceSlots: [],
   });
 
@@ -58,6 +59,7 @@ export const AdminBookingSettingsPage: React.FC = () => {
         serviceStartTime: data.serviceStartTime,
         serviceEndTime: data.serviceEndTime,
         minLeadTimeHours: data.minLeadTimeHours,
+        maxAdvanceBookingDays: data.maxAdvanceBookingDays ?? 90,
         serviceSlots: data.serviceSlots || [],
       });
       setUpdatedMeta({ by: data.updatedBy, at: data.updatedAt });
@@ -121,6 +123,19 @@ export const AdminBookingSettingsPage: React.FC = () => {
 
     if (form.countedStatuses.length === 0) {
       setErrorMsg('Phải chọn ít nhất 1 trạng thái đơn tính vào hạn mức.');
+      return;
+    }
+    if (form.minLeadTimeHours < 24 || form.minLeadTimeHours > 720) {
+      setErrorMsg('Thời gian đặt trước tối thiểu phải nằm trong khoảng 24 đến 720 giờ.');
+      return;
+    }
+    const maxAdv = form.maxAdvanceBookingDays ?? 90;
+    if (maxAdv < 7 || maxAdv > 365) {
+      setErrorMsg('Số ngày đặt trước tối đa phải nằm trong khoảng 7 đến 365 ngày.');
+      return;
+    }
+    if (maxAdv * 24 < form.minLeadTimeHours) {
+      setErrorMsg('Số ngày đặt trước tối đa (tính theo giờ) không được nhỏ hơn thời gian đặt trước tối thiểu.');
       return;
     }
     if (form.serviceStartTime >= form.serviceEndTime) {
@@ -337,7 +352,7 @@ export const AdminBookingSettingsPage: React.FC = () => {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold text-stone-700 mb-1">Giờ mở cửa nhận tiệc</label>
               <input
@@ -358,14 +373,27 @@ export const AdminBookingSettingsPage: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-700 mb-1">
-                Đặt trước tối thiểu (giờ)
+                Đặt trước tối thiểu (giờ, 24–720)
               </label>
               <input
                 type="number"
-                min={1}
+                min={24}
                 max={720}
                 value={form.minLeadTimeHours}
-                onChange={(e) => setForm({ ...form, minLeadTimeHours: Math.max(1, Number(e.target.value)) })}
+                onChange={(e) => setForm({ ...form, minLeadTimeHours: Math.max(24, Number(e.target.value) || 24) })}
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-bold text-stone-900 focus:border-amber-600 focus:outline-none tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Đặt trước tối đa (ngày, 7–365)
+              </label>
+              <input
+                type="number"
+                min={7}
+                max={365}
+                value={form.maxAdvanceBookingDays ?? 90}
+                onChange={(e) => setForm({ ...form, maxAdvanceBookingDays: Math.min(365, Math.max(7, Number(e.target.value) || 90)) })}
                 className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-bold text-stone-900 focus:border-amber-600 focus:outline-none tabular-nums"
               />
             </div>

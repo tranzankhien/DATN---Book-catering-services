@@ -92,4 +92,18 @@ export const catalogService = {
     });
     return res.data.data;
   },
+
+  async getDishPriceHistories(id: number): Promise<Array<{
+    id: number;
+    dishId: number;
+    oldPrice: number;
+    newPrice: number;
+    estimatedCostAtChange?: number | null;
+    reason?: string | null;
+    changedByName: string;
+    changedAt: string;
+  }>> {
+    const res = await apiClient.get(`/admin/catalog/dishes/${id}/price-histories`);
+    return res.data.data;
+  },
 };

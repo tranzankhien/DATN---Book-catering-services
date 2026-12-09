@@ -16,6 +16,9 @@ public class DishDetailResponse {
     private String description;
     private String imageUrl;
     private BigDecimal price;
+    private BigDecimal estimatedCost;
+    private BigDecimal grossMarginPercent;
+    private boolean lowMarginWarning;
     private DishStatus status;
     private Long categoryId;
     private String categoryCode;
@@ -46,6 +49,26 @@ public class DishDetailResponse {
                         .sorted(Comparator.comparing(RecipeItemResponse::getIngredientName))
                         .toList();
         dto.setRecipeItems(items);
+        BigDecimal estCost = BigDecimal.ZERO;
+        if (entity.getRecipeItems() != null) {
+            for (var item : entity.getRecipeItems()) {
+                if (item.getQuantity() != null && item.getIngredient() != null && item.getIngredient().getAvgUnitCost() != null) {
+                    estCost = estCost.add(item.getQuantity().multiply(item.getIngredient().getAvgUnitCost()));
+                }
+            }
+        }
+        estCost = estCost.setScale(2, java.math.RoundingMode.HALF_UP);
+        dto.setEstimatedCost(estCost);
+        BigDecimal marginPct = BigDecimal.ZERO;
+        if (entity.getPrice() != null && entity.getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            marginPct = entity.getPrice().subtract(estCost)
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(entity.getPrice(), 2, java.math.RoundingMode.HALF_UP);
+        }
+        dto.setGrossMarginPercent(marginPct);
+        dto.setLowMarginWarning(entity.getPrice() != null
+                && entity.getPrice().compareTo(BigDecimal.ZERO) > 0
+                && marginPct.compareTo(new BigDecimal("20.00")) < 0);
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;
@@ -154,4 +177,11 @@ public class DishDetailResponse {
     public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public BigDecimal getEstimatedCost() { return estimatedCost; }
+    public void setEstimatedCost(BigDecimal estimatedCost) { this.estimatedCost = estimatedCost; }
+    public BigDecimal getGrossMarginPercent() { return grossMarginPercent; }
+    public void setGrossMarginPercent(BigDecimal grossMarginPercent) { this.grossMarginPercent = grossMarginPercent; }
+    public boolean isLowMarginWarning() { return lowMarginWarning; }
+    public void setLowMarginWarning(boolean lowMarginWarning) { this.lowMarginWarning = lowMarginWarning; }
 }

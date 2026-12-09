@@ -8,6 +8,9 @@ import com.banquethub.modules.ai.dto.DishCandidateDto;
 import com.banquethub.modules.catalog.entity.Dish;
 import com.banquethub.modules.catalog.entity.DishStatus;
 import com.banquethub.modules.catalog.repository.DishRepository;
+import com.banquethub.modules.orders.dto.PublicBookingSettingsDto;
+import com.banquethub.modules.orders.dto.ServiceSlotDto;
+import com.banquethub.modules.orders.service.BookingSettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -33,6 +36,7 @@ public class ChatbotService {
     private final GeminiProperties properties;
     private final DishRepository dishRepository;
     private final MenuCandidateService menuCandidateService;
+    private final BookingSettingsService bookingSettingsService;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
 
@@ -40,11 +44,13 @@ public class ChatbotService {
             GeminiProperties properties,
             DishRepository dishRepository,
             MenuCandidateService menuCandidateService,
+            BookingSettingsService bookingSettingsService,
             ObjectMapper objectMapper
     ) {
         this.properties = properties;
         this.dishRepository = dishRepository;
         this.menuCandidateService = menuCandidateService;
+        this.bookingSettingsService = bookingSettingsService;
         this.objectMapper = objectMapper;
         this.restClient = RestClient.builder()
                 .requestFactory(new org.springframework.http.client.JdkClientHttpRequestFactory(
@@ -69,14 +75,14 @@ public class ChatbotService {
 
         if (properties.isEnabled() && properties.getApiKey() != null && !properties.getApiKey().isBlank()) {
             try {
-                return callGeminiChat(userMessage, request.getHistory(), dishesForChat);
+                return callGeminiChat(userMessage, request.getHistory(), dishesForChat, requestedTables);
             } catch (Exception e) {
                 log.warn("Gemini chatbot error ({}: {}). Falling back to rule-based engine.",
                         e.getClass().getSimpleName(), e.getMessage());
             }
         }
 
-        return fallbackChat(userMessage, dishesForChat);
+        return fallbackChat(userMessage, dishesForChat, requestedTables);
     }
 
     private int extractRequestedTables(String msg) {
@@ -93,7 +99,7 @@ public class ChatbotService {
         return 1;
     }
 
-    private AiChatResponse callGeminiChat(String userMessage, List<AiChatMessageDto> history, List<Dish> activeDishes) {
+    private AiChatResponse callGeminiChat(String userMessage, List<AiChatMessageDto> history, List<Dish> activeDishes, int requestedTables) {
         String model = properties.getModel() != null && !properties.getModel().isBlank()
                 ? properties.getModel()
                 : "gemini-flash-lite-latest";
@@ -110,7 +116,7 @@ public class ChatbotService {
                 .retrieve()
                 .body(String.class);
 
-        return parseGeminiChatResponse(responseBody, activeDishes);
+        return parseGeminiChatResponse(responseBody, activeDishes, requestedTables);
     }
 
     private Map<String, Object> buildGeminiPayload(String userMessage, List<AiChatMessageDto> history, List<Dish> activeDishes) {
@@ -122,6 +128,20 @@ public class ChatbotService {
                     d.getPrice().longValue()));
         }
 
+        PublicBookingSettingsDto bookingCfg = bookingSettingsService.getPublicSettings();
+        String enabledSlotsText = bookingCfg.getServiceSlots() == null ? "" : bookingCfg.getServiceSlots().stream()
+                .filter(ServiceSlotDto::isEnabled)
+                .map(s -> String.format("%s (%s-%s)", s.getName(), s.getStartTime(), s.getEndTime()))
+                .collect(Collectors.joining(", "));
+        String bookingPolicySnippet = String.format(
+                "Đặt trước tối thiểu %d giờ và tối đa %d ngày; giờ phục vụ %s–%s (%s). Không tiết lộ số lượng đơn nội bộ còn trống hay đã đặt (quy tắc R2).",
+                bookingCfg.getMinLeadTimeHours() != null ? bookingCfg.getMinLeadTimeHours() : 24,
+                bookingCfg.getMaxAdvanceBookingDays() != null ? bookingCfg.getMaxAdvanceBookingDays() : 90,
+                bookingCfg.getServiceStartTime(),
+                bookingCfg.getServiceEndTime(),
+                enabledSlotsText
+        );
+
         String systemPrompt = """
             Bạn là Chuyên viên Tư vấn Ẩm thực & Chăm sóc Khách hàng trực tuyến của BanquetHub (Nền tảng đặt tiệc lưu động & catering chuyên nghiệp tại Việt Nam).
             Phong thái và cách xưng hô:
@@ -131,6 +151,7 @@ public class ChatbotService {
             1. Chào đón khách hàng bằng thái độ niềm nở, trang trọng, lịch sự và ấm áp.
             2. Trả lời chính xác mọi thắc mắc về dịch vụ và quy định của BanquetHub:
                - Quy chuẩn tiệc: 1 bàn = 10 khách.
+               - Chính sách lịch đặt tiệc: """ + bookingPolicySnippet + """
                - Khóa giữ kho nguyên liệu 15 phút: Khi khách tạo đơn tiệc, hệ thống tự động khóa giữ nguyên liệu trong 15 phút để đảm bảo thực đơn sẵn sàng, tránh bị tranh chấp món. Khách cần thanh toán trước khi hết 15 phút.
                - Thanh toán: Hỗ trợ mã Napas QR / SePay tự động, chuyển khoản hoặc tiền mặt.
                - Chính sách hoàn tiền & Hủy tiệc: BanquetHub KHÔNG có chính sách tự động hoàn tiền trên website. Chính sách hoàn tiền và hủy tiệc sẽ được quy định chi tiết trong Hợp đồng dịch vụ giữa BanquetHub và khách hàng trước khi tiệc diễn ra. Quy định hoàn tiền chung sẽ phụ thuộc vào thời gian báo hủy trước tiệc và thỏa thuận cụ thể trong hợp đồng/đơn hàng (do nguyên vật liệu tươi sống đã được nhập kho và sơ chế chuẩn bị riêng cho bàn tiệc của quý khách). Khi khách hỏi về hoàn tiền/hủy tiệc, hãy trả lời nhã nhặn, chu đáo theo tinh thần sau: "Dạ chính sách hoàn tiền và hủy tiệc sẽ được quy định chi tiết trong Hợp đồng dịch vụ giữa BanquetHub và khách hàng trước khi tiệc diễn ra. Quy định hoàn tiền chung sẽ phụ thuộc vào thời gian báo hủy trước tiệc và thỏa thuận cụ thể với từng nhà cung ứng nguyên vật liệu tươi sống. Anh/chị cần chuyên viên BanquetHub hỗ trợ trực tiếp thì em kết nối chuyên viên qua Hotline 1900 8899 ngay nhé. Anh/chị dự kiến tổ chức tiệc vào dịp nào để em hỗ trợ tư vấn set menu phù hợp nhất ạ?"
@@ -179,7 +200,7 @@ public class ChatbotService {
         return body;
     }
 
-    private AiChatResponse parseGeminiChatResponse(String responseJson, List<Dish> activeDishes) {
+    private AiChatResponse parseGeminiChatResponse(String responseJson, List<Dish> activeDishes, int requestedTables) {
         try {
             JsonNode root = objectMapper.readTree(responseJson);
             JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
@@ -188,14 +209,14 @@ public class ChatbotService {
             }
 
             String fullText = textNode.asText().trim();
-            return extractMenuActionAndBuildResponse(fullText, activeDishes);
+            return extractMenuActionAndBuildResponse(fullText, activeDishes, requestedTables);
         } catch (Exception e) {
             log.error("Failed to parse Gemini response: {}", e.getMessage());
-            return fallbackChat("thực đơn", activeDishes);
+            return fallbackChat("thực đơn", activeDishes, requestedTables);
         }
     }
 
-    private AiChatResponse extractMenuActionAndBuildResponse(String text, List<Dish> activeDishes) {
+    private AiChatResponse extractMenuActionAndBuildResponse(String text, List<Dish> activeDishes, int requestedTables) {
         Pattern pattern = Pattern.compile("\\[MENU_ACTION:\\s*(\\{.*?\\})\\]", Pattern.DOTALL);
         Matcher matcher = pattern.matcher(text);
 
@@ -218,21 +239,27 @@ public class ChatbotService {
                     Map<Long, Dish> dishMap = activeDishes.stream()
                             .collect(Collectors.toMap(Dish::getId, d -> d, (a, b) -> a));
 
+                    List<Dish> selectedEntities = new ArrayList<>();
                     List<AiChatResponse.SuggestedDishDto> suggestedDishes = new ArrayList<>();
                     BigDecimal total = BigDecimal.ZERO;
 
                     for (Long id : dishIds) {
                         Dish d = dishMap.get(id);
                         if (d != null) {
-                            suggestedDishes.add(new AiChatResponse.SuggestedDishDto(
-                                    d.getId(),
-                                    d.getCode(),
-                                    d.getName(),
-                                    d.getCategory() != null ? d.getCategory().getName() : "Món",
-                                    d.getPrice(),
-                                    d.getImageUrl()
-                            ));
-                            total = total.add(d.getPrice());
+                            List<Dish> candidateList = new ArrayList<>(selectedEntities);
+                            candidateList.add(d);
+                            if (menuCandidateService.isSetMenuStockSufficient(candidateList, requestedTables)) {
+                                selectedEntities.add(d);
+                                suggestedDishes.add(new AiChatResponse.SuggestedDishDto(
+                                        d.getId(),
+                                        d.getCode(),
+                                        d.getName(),
+                                        d.getCategory() != null ? d.getCategory().getName() : "Món",
+                                        d.getPrice(),
+                                        d.getImageUrl()
+                                ));
+                                total = total.add(d.getPrice());
+                            }
                         }
                     }
 
@@ -270,16 +297,33 @@ public class ChatbotService {
         return questions;
     }
 
-    private AiChatResponse fallbackChat(String userMessage, List<Dish> activeDishes) {
+    private AiChatResponse fallbackChat(String userMessage, List<Dish> activeDishes, int requestedTables) {
         String msg = userMessage != null ? userMessage.toLowerCase() : "";
+        PublicBookingSettingsDto bookingCfg = bookingSettingsService.getPublicSettings();
+        int minLead = bookingCfg.getMinLeadTimeHours() != null ? bookingCfg.getMinLeadTimeHours() : 24;
+        int maxAdvance = bookingCfg.getMaxAdvanceBookingDays() != null ? bookingCfg.getMaxAdvanceBookingDays() : 90;
+
+        if (msg.contains("đặt trước") || msg.contains("giờ mở cửa") || msg.contains("bao lâu") || msg.contains("tối đa") || msg.contains("thời gian phục vụ")) {
+            String slotsLine = bookingCfg.getServiceSlots() == null ? "" : bookingCfg.getServiceSlots().stream()
+                    .filter(ServiceSlotDto::isEnabled)
+                    .map(s -> String.format("%s (%s–%s)", s.getName(), s.getStartTime(), s.getEndTime()))
+                    .collect(Collectors.joining(", "));
+            String reply = String.format("""
+                **Quy định thời gian đặt tiệc hiện hành tại BanquetHub:**
+                - **Đặt trước tối thiểu:** Tối thiểu **%d giờ** trước giờ tổ chức tiệc để bếp chuẩn bị nguyên liệu tươi sống.
+                - **Đặt trước tối đa:** Nhận đặt lịch trong phạm vi tối đa **%d ngày** tới.
+                - **Khung giờ phục vụ:** %s – %s (Các ca mở: %s).
+                """, minLead, maxAdvance, bookingCfg.getServiceStartTime(), bookingCfg.getServiceEndTime(), slotsLine);
+            return new AiChatResponse(reply, List.of("💡 Gợi ý thực đơn tiệc mẫu", "⏱️ Giữ kho 15 phút là gì?", "📞 Hotline hỗ trợ"), null);
+        }
 
         if (msg.contains("15 phút") || msg.contains("giữ chỗ") || msg.contains("kho nguyên liệu")) {
-            String reply = """
+            String reply = String.format("""
                 **Chính sách khóa giữ nguyên liệu 15 phút tại BanquetHub:**
                 - Khi bạn bấm xác nhận đặt tiệc, hệ thống tự động khóa giữ toàn bộ định mức nguyên liệu tươi sống trong kho trung tâm trong vòng **15 phút**.
                 - Cơ chế này đảm bảo bữa tiệc của bạn không bao giờ bị trùng lặp hoặc thiếu nguyên liệu khi có nhiều khách cùng đặt tiệc một lúc.
-                - Sau khi thanh toán thành công, nguyên liệu được chuyển trạng thái sang sẵn sàng để bộ phận bếp chuẩn bị trước sự kiện 24 giờ.
-                """;
+                - Quý khách vui lòng đặt trước tối thiểu **%d giờ** (tối đa **%d ngày**) và thanh toán trước khi hết hạn 15 phút.
+                """, minLead, maxAdvance);
             return new AiChatResponse(reply, List.of("💳 Hướng dẫn thanh toán qua SePay", "💡 Gợi ý thực đơn tiệc mẫu", "📞 Số hotline hỗ trợ"), null);
         }
 
@@ -339,28 +383,51 @@ public class ChatbotService {
                 .filter(d -> d.getCategory() != null && d.getCategory().getName().toLowerCase().contains("tráng miệng"))
                 .toList();
 
+        List<Dish> selectedDishes = new ArrayList<>();
         List<AiChatResponse.SuggestedDishDto> selected = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
 
-        if (!starters.isEmpty()) {
-            Dish d = starters.get(0);
-            selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
-            total = total.add(d.getPrice());
+        for (Dish d : starters) {
+            List<Dish> candidate = new ArrayList<>(selectedDishes);
+            candidate.add(d);
+            if (menuCandidateService.isSetMenuStockSufficient(candidate, requestedTables)) {
+                selectedDishes.add(d);
+                selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
+                total = total.add(d.getPrice());
+                break;
+            }
         }
-        for (int i = 0; i < Math.min(2, mains.size()); i++) {
-            Dish d = mains.get(i);
-            selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
-            total = total.add(d.getPrice());
+        int mainAdded = 0;
+        for (Dish d : mains) {
+            if (mainAdded >= 2) break;
+            List<Dish> candidate = new ArrayList<>(selectedDishes);
+            candidate.add(d);
+            if (menuCandidateService.isSetMenuStockSufficient(candidate, requestedTables)) {
+                selectedDishes.add(d);
+                selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
+                total = total.add(d.getPrice());
+                mainAdded++;
+            }
         }
-        if (!soups.isEmpty()) {
-            Dish d = soups.get(0);
-            selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
-            total = total.add(d.getPrice());
+        for (Dish d : soups) {
+            List<Dish> candidate = new ArrayList<>(selectedDishes);
+            candidate.add(d);
+            if (menuCandidateService.isSetMenuStockSufficient(candidate, requestedTables)) {
+                selectedDishes.add(d);
+                selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
+                total = total.add(d.getPrice());
+                break;
+            }
         }
-        if (!desserts.isEmpty()) {
-            Dish d = desserts.get(0);
-            selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
-            total = total.add(d.getPrice());
+        for (Dish d : desserts) {
+            List<Dish> candidate = new ArrayList<>(selectedDishes);
+            candidate.add(d);
+            if (menuCandidateService.isSetMenuStockSufficient(candidate, requestedTables)) {
+                selectedDishes.add(d);
+                selected.add(new AiChatResponse.SuggestedDishDto(d.getId(), d.getCode(), d.getName(), d.getCategory().getName(), d.getPrice(), d.getImageUrl()));
+                total = total.add(d.getPrice());
+                break;
+            }
         }
 
         AiChatResponse.SuggestedMenuDto menuDto = new AiChatResponse.SuggestedMenuDto(

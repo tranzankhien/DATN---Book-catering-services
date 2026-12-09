@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Plus, Trash2, UtensilsCrossed, AlertCircle, Loader2, Save } from 'lucide-react';
+import { X, Plus, Trash2, UtensilsCrossed, AlertCircle, Loader2, Save, History, AlertTriangle } from 'lucide-react';
 import type {
   CategoryDto,
   DishDetailDto,
+  DishPriceHistoryDto,
   DishStatus,
   DishUpsertPayload,
   IngredientDto,
@@ -39,6 +40,9 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
   const [price, setPrice] = useState<string>(
     initialDish ? String(Math.round(Number(initialDish.price))) : '350000'
   );
+  const [priceChangeReason, setPriceChangeReason] = useState<string>('');
+  const [priceHistories, setPriceHistories] = useState<DishPriceHistoryDto[]>([]);
+  const [showHistories, setShowHistories] = useState<boolean>(false);
   const [status, setStatus] = useState<DishStatus>(initialDish?.status || 'ACTIVE');
   const [imageUrl, setImageUrl] = useState<string>(initialDish?.imageUrl || '');
   const [description, setDescription] = useState<string>(initialDish?.description || '');
@@ -58,6 +62,39 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isEdit || !initialDish?.id) return;
+    let mounted = true;
+    catalogService
+      .getDishPriceHistories(initialDish.id)
+      .then((rows) => {
+        if (mounted) setPriceHistories(rows || []);
+      })
+      .catch(() => {
+        // ignore optional history failure
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [isEdit, initialDish?.id]);
+
+  const estimatedCost = useMemo(() => {
+    return recipeRows.reduce((sum, row) => {
+      const ing = ingredients.find((i) => i.id === Number(row.ingredientId));
+      const qty = Number(row.quantity) || 0;
+      const unitCost = ing?.avgUnitCost ?? 0;
+      return sum + qty * unitCost;
+    }, 0);
+  }, [recipeRows, ingredients]);
+
+  const numericPricePreview = Number(price) || 0;
+  const grossMarginPercent = useMemo(() => {
+    if (numericPricePreview <= 0) return 0;
+    return ((numericPricePreview - estimatedCost) / numericPricePreview) * 100;
+  }, [numericPricePreview, estimatedCost]);
+
+  const priceChanged = isEdit && initialDish && Math.round(Number(initialDish.price)) !== Math.round(numericPricePreview);
 
   const addRecipeRow = () => {
     const usedIds = new Set(recipeRows.map((r) => Number(r.ingredientId)));
@@ -121,6 +158,7 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
       name: name.trim(),
       categoryId: Number(categoryId),
       price: numericPrice,
+      priceChangeReason: priceChangeReason.trim() || undefined,
       status,
       imageUrl: imageUrl.trim() || undefined,
       description: description.trim() || undefined,
@@ -254,7 +292,46 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
                   onChange={(e) => setPrice(e.target.value)}
                   className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-bold text-amber-700 focus:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-600"
                 />
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="text-stone-500">
+                    Giá vốn ước tính:{' '}
+                    <strong className="text-stone-800 tabular-nums">
+                      {Math.round(estimatedCost).toLocaleString('vi-VN')} ₫
+                    </strong>
+                  </span>
+                  <span
+                    className={`font-bold tabular-nums ${
+                      grossMarginPercent < 20 ? 'text-rose-700' : 'text-emerald-700'
+                    }`}
+                  >
+                    (Biên LN: {grossMarginPercent.toFixed(1)}%)
+                  </span>
+                </div>
               </div>
+
+              {numericPricePreview > 0 && grossMarginPercent < 20 && (
+                <div className="sm:col-span-12 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-amber-900">
+                  <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+                  <span>
+                    Cảnh báo biên lợi nhuận gộp thấp ({grossMarginPercent.toFixed(1)}% &lt; 20%). Vui lòng kiểm tra lại giá bán hoặc định lượng nguyên liệu.
+                  </span>
+                </div>
+              )}
+
+              {priceChanged && (
+                <div className="sm:col-span-12">
+                  <label className="block font-semibold text-stone-700 mb-1">
+                    Lý do thay đổi đơn giá
+                  </label>
+                  <input
+                    type="text"
+                    value={priceChangeReason}
+                    onChange={(e) => setPriceChangeReason(e.target.value)}
+                    placeholder="VD: Điều chỉnh theo biến động giá nguyên liệu nhập..."
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-600"
+                  />
+                </div>
+              )}
 
               <div className="sm:col-span-4">
                 <label className="block font-semibold text-stone-700 mb-1">
@@ -392,6 +469,44 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
               })}
             </div>
           </div>
+
+          {isEdit && priceHistories.length > 0 && (
+            <div className="border-t border-stone-200 pt-4 space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowHistories((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 hover:text-amber-700 cursor-pointer"
+              >
+                <History className="h-4 w-4" />
+                <span>
+                  {showHistories
+                    ? `Ẩn lịch sử thay đổi giá (${priceHistories.length})`
+                    : `Xem lịch sử thay đổi giá (${priceHistories.length})`}
+                </span>
+              </button>
+              {showHistories && (
+                <div className="rounded-xl border border-stone-200 bg-stone-50/70 divide-y divide-stone-200 max-h-40 overflow-y-auto">
+                  {priceHistories.map((h) => (
+                    <div key={h.id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <div>
+                        <span className="line-through text-stone-400 tabular-nums">
+                          {Math.round(h.oldPrice).toLocaleString('vi-VN')} ₫
+                        </span>
+                        <span className="mx-1.5 font-bold text-stone-600">→</span>
+                        <span className="font-bold text-amber-800 tabular-nums">
+                          {Math.round(h.newPrice).toLocaleString('vi-VN')} ₫
+                        </span>
+                        {h.reason && <span className="ml-2 text-stone-600">({h.reason})</span>}
+                      </div>
+                      <div className="text-stone-500">
+                        {h.changedByName} • {new Date(h.changedAt).toLocaleString('vi-VN')}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Footer Controls */}
           <div className="flex items-center justify-end gap-3 border-t border-stone-200 pt-5">

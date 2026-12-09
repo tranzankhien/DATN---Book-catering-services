@@ -335,6 +335,16 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
               <span>Hủy phiếu đã nhập</span>
             </button>
           )}
+
+          {isCancelled && (
+            <Link
+              to={`/admin/inventory/receipts/new?cloneFrom=${receipt.id}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-700 text-white hover:bg-amber-800 transition-colors shadow-xs"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Tạo phiếu mới từ phiếu đã hủy</span>
+            </Link>
+          )}
         </div>
       </div>
 

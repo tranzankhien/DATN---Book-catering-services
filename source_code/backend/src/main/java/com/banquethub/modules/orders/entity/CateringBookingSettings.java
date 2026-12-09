@@ -50,6 +50,9 @@ public class CateringBookingSettings {
     @Column(name = "min_lead_time_hours", nullable = false)
     private Integer minLeadTimeHours = 24;
 
+    @Column(name = "max_advance_booking_days", nullable = false)
+    private Integer maxAdvanceBookingDays = 90;
+
     @Column(name = "updated_by", length = 120)
     private String updatedBy;
 
@@ -155,6 +158,14 @@ public class CateringBookingSettings {
 
     public void setMinLeadTimeHours(Integer minLeadTimeHours) {
         this.minLeadTimeHours = minLeadTimeHours;
+    }
+
+    public Integer getMaxAdvanceBookingDays() {
+        return maxAdvanceBookingDays;
+    }
+
+    public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
+        this.maxAdvanceBookingDays = maxAdvanceBookingDays;
     }
 
     public String getUpdatedBy() {

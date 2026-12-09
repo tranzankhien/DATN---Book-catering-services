@@ -88,6 +88,9 @@ export interface DishSummaryDto {
   description?: string | null;
   imageUrl?: string | null;
   price: number;
+  estimatedCost?: number;
+  grossMarginPercent?: number;
+  lowMarginWarning?: boolean;
   status: DishStatus;
   categoryId: number;
   categoryName: string;
@@ -101,6 +104,9 @@ export interface DishDetailDto {
   description?: string | null;
   imageUrl?: string | null;
   price: number;
+  estimatedCost?: number;
+  grossMarginPercent?: number;
+  lowMarginWarning?: boolean;
   status: DishStatus;
   categoryId: number;
   categoryCode: string;
@@ -122,9 +128,21 @@ export interface DishUpsertPayload {
   description?: string;
   imageUrl?: string;
   price: number;
+  priceChangeReason?: string;
   categoryId: number;
   status: DishStatus;
   recipeItems?: RecipeItemRequestPayload[];
+}
+
+export interface DishPriceHistoryDto {
+  id: number;
+  dishId: number;
+  oldPrice: number;
+  newPrice: number;
+  estimatedCostAtChange?: number | null;
+  reason?: string | null;
+  changedByName: string;
+  changedAt: string;
 }
 
 export interface IngredientUpsertPayload {
@@ -1085,6 +1103,8 @@ export interface MonthlyProfitBreakdownDto {
 export interface ProfitReportResponse {
   paidRevenue: number;
   materialCost: number;
+  cogsCost?: number;
+  spoilageCost?: number;
   grossProfit: number;
   grossMargin: number;
   internalPayrollCost: number;
@@ -1228,6 +1248,7 @@ export interface BookingSettingsDto {
   serviceEndTime: string;
   serviceSlots: ServiceSlotDto[];
   minLeadTimeHours: number;
+  maxAdvanceBookingDays?: number | null;
   updatedBy?: string | null;
   updatedAt?: string | null;
 }
@@ -1243,6 +1264,7 @@ export interface UpdateBookingSettingsRequest {
   serviceEndTime: string;
   serviceSlots: ServiceSlotDto[];
   minLeadTimeHours: number;
+  maxAdvanceBookingDays?: number | null;
 }
 
 export interface SlotAvailabilityDto {
@@ -1271,6 +1293,7 @@ export interface BookingAvailabilityResponse {
   serviceStartTime: string;
   serviceEndTime: string;
   minLeadTimeHours: number;
+  maxAdvanceBookingDays?: number | null;
   slots: SlotAvailabilityDto[];
 }
 

@@ -39,10 +39,10 @@ const INITIAL_WELCOME_MESSAGE: MessageItem = {
   suggestedQuestions: [
     '💡 Gợi ý thực đơn cưới ~2 triệu/bàn',
     '🍖 Thực đơn thôi nôi 5 bàn ngon tiết kiệm',
+    '⏰ Thời gian đặt trước & giờ phục vụ thế nào?',
     '📜 Có hoàn tiền khi hủy tiệc không?',
     '⏱️ Khóa giữ kho nguyên liệu 15 phút là gì?',
     '💳 Hướng dẫn thanh toán QR SePay',
-    '📞 Hotline & Hợp đồng dịch vụ',
   ],
 };
 

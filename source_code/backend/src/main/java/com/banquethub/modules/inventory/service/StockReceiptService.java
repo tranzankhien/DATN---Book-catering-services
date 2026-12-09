@@ -252,9 +252,22 @@ public class StockReceiptService {
         String evidenceUrl = request.getEvidenceImageUrl().trim();
         OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
 
+        // LK-05: Khóa ingredients theo ID tăng dần trước khi kiểm tra & hoàn nhập
+        List<Long> sortedIds = receipt.getItems().stream()
+                .map(it -> it.getIngredient().getId())
+                .distinct()
+                .sorted()
+                .toList();
+        Map<Long, Ingredient> lockedIngredients = ingredientRepository.findAllByIdInForUpdate(sortedIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Ingredient::getId, java.util.function.Function.identity()));
+
         for (StockReceiptItem item : receipt.getItems()) {
-            Ingredient ingredient = item.getIngredient();
+            Ingredient ingredient = lockedIngredients.get(item.getIngredient().getId());
+            if (ingredient == null) {
+                throw new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + item.getIngredient().getId());
+            }
             BigDecimal oldStock = ingredient.getCurrentStock();
+            BigDecimal oldAvg = ingredient.getAvgUnitCost() != null ? ingredient.getAvgUnitCost() : BigDecimal.ZERO;
             BigDecimal qtyToReverse = item.getQuantity().setScale(3, RoundingMode.HALF_UP);
 
             if (oldStock.compareTo(qtyToReverse) < 0) {
@@ -270,7 +283,18 @@ public class StockReceiptService {
             }
 
             BigDecimal newStock = oldStock.subtract(qtyToReverse).setScale(3, RoundingMode.HALF_UP);
+            BigDecimal newAvg;
+            if (newStock.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal oldTotalValue = oldStock.multiply(oldAvg);
+                BigDecimal reversedValue = qtyToReverse.multiply(item.getUnitPrice());
+                newAvg = oldTotalValue.subtract(reversedValue).max(BigDecimal.ZERO)
+                        .divide(newStock, 4, RoundingMode.HALF_UP);
+            } else {
+                newAvg = BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+            }
+
             ingredient.setCurrentStock(newStock);
+            ingredient.setAvgUnitCost(newAvg);
             ingredientRepository.save(ingredient);
 
             StockMovement movement = new StockMovement();
@@ -280,8 +304,8 @@ public class StockReceiptService {
             movement.setStockBefore(oldStock);
             movement.setStockAfter(newStock);
             movement.setUnitCost(item.getUnitPrice().setScale(4, RoundingMode.HALF_UP));
-            movement.setAvgCostBefore(ingredient.getAvgUnitCost());
-            movement.setAvgCostAfter(ingredient.getAvgUnitCost());
+            movement.setAvgCostBefore(oldAvg);
+            movement.setAvgCostAfter(newAvg);
             movement.setReferenceType(ReferenceType.STOCK_RECEIPT_CANCEL);
             movement.setReferenceId(receipt.getId());
             movement.setReferenceCode(receipt.getCode());
@@ -389,8 +413,19 @@ public class StockReceiptService {
 
         OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
 
+        List<Long> sortedIds = receipt.getItems().stream()
+                .map(it -> it.getIngredient().getId())
+                .distinct()
+                .sorted()
+                .toList();
+        Map<Long, Ingredient> lockedIngredients = ingredientRepository.findAllByIdInForUpdate(sortedIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Ingredient::getId, java.util.function.Function.identity()));
+
         for (StockReceiptItem item : receipt.getItems()) {
-            Ingredient ingredient = item.getIngredient();
+            Ingredient ingredient = lockedIngredients.get(item.getIngredient().getId());
+            if (ingredient == null) {
+                throw new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + item.getIngredient().getId());
+            }
 
             if (!ingredient.isActive()) {
                 throw new BusinessValidationException("Nguyên liệu '" + ingredient.getName() + "' (Mã: " + ingredient.getCode() + ") đang tạm ẩn hoặc ngừng sử dụng. Vui lòng kích hoạt lại nguyên liệu trước khi nhập kho.");
