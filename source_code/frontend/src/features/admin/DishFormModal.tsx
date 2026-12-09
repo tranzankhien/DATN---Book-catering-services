@@ -40,6 +40,11 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
   const [price, setPrice] = useState<string>(
     initialDish ? String(Math.round(Number(initialDish.price))) : '350000'
   );
+  const [priceTable10, setPriceTable10] = useState<string>(
+    initialDish?.priceTable10 != null ? String(Math.round(Number(initialDish.priceTable10))) : ''
+  );
+  const portionScalePct = Number(initialDish?.table10PortionIncreasePercent ?? 60);
+  const priceScalePct = Number(initialDish?.table10PriceIncreasePercent ?? 60);
   const [priceChangeReason, setPriceChangeReason] = useState<string>('');
   const [priceHistories, setPriceHistories] = useState<DishPriceHistoryDto[]>([]);
   const [showHistories, setShowHistories] = useState<boolean>(false);
@@ -94,7 +99,30 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
     return ((numericPricePreview - estimatedCost) / numericPricePreview) * 100;
   }, [numericPricePreview, estimatedCost]);
 
-  const priceChanged = isEdit && initialDish && Math.round(Number(initialDish.price)) !== Math.round(numericPricePreview);
+  const effectivePrice10Preview = useMemo(() => {
+    const trimmed = priceTable10.trim();
+    if (trimmed !== '' && Number(trimmed) >= 1000) {
+      return Number(trimmed);
+    }
+    return Math.round((numericPricePreview * (1 + priceScalePct / 100)) / 1000) * 1000;
+  }, [numericPricePreview, priceTable10, priceScalePct]);
+
+  const estimatedCost10 = useMemo(
+    () => estimatedCost * (1 + portionScalePct / 100),
+    [estimatedCost, portionScalePct]
+  );
+
+  const grossMarginPercent10 = useMemo(() => {
+    if (effectivePrice10Preview <= 0) return 0;
+    return ((effectivePrice10Preview - estimatedCost10) / effectivePrice10Preview) * 100;
+  }, [effectivePrice10Preview, estimatedCost10]);
+
+  const initialP10Str = initialDish?.priceTable10 != null ? String(Math.round(Number(initialDish.priceTable10))) : '';
+  const priceChanged =
+    isEdit &&
+    initialDish &&
+    (Math.round(Number(initialDish.price)) !== Math.round(numericPricePreview) ||
+      initialP10Str !== priceTable10.trim());
 
   const addRecipeRow = () => {
     const usedIds = new Set(recipeRows.map((r) => Number(r.ingredientId)));
@@ -153,11 +181,22 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
       seenIds.add(Number(row.ingredientId));
     }
 
+    const trimmedP10 = priceTable10.trim();
+    let parsedPrice10: number | null = null;
+    if (trimmedP10 !== '') {
+      parsedPrice10 = Number(trimmedP10);
+      if (Number.isNaN(parsedPrice10) || parsedPrice10 < 1000) {
+        setErrorMsg('Đơn giá bàn 10 người (nếu nhập) phải từ 1.000 VND trở lên.');
+        return;
+      }
+    }
+
     const payload: DishUpsertPayload = {
       code: code.trim().toUpperCase(),
       name: name.trim(),
       categoryId: Number(categoryId),
       price: numericPrice,
+      priceTable10: parsedPrice10,
       priceChangeReason: priceChangeReason.trim() || undefined,
       status,
       imageUrl: imageUrl.trim() || undefined,
@@ -279,9 +318,9 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-4">
+              <div className="sm:col-span-6">
                 <label className="block font-semibold text-stone-700 mb-1">
-                  Đơn giá / 01 phần (VND) <span className="text-amber-700">*</span>
+                  Đơn giá bàn 6 khách — Mốc 100% (VND) <span className="text-amber-700">*</span>
                 </label>
                 <input
                   type="number"
@@ -294,7 +333,7 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
                 />
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="text-stone-500">
-                    Giá vốn ước tính:{' '}
+                    Vốn bàn 6:{' '}
                     <strong className="text-stone-800 tabular-nums">
                       {Math.round(estimatedCost).toLocaleString('vi-VN')} ₫
                     </strong>
@@ -304,16 +343,50 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
                       grossMarginPercent < 20 ? 'text-rose-700' : 'text-emerald-700'
                     }`}
                   >
-                    (Biên LN: {grossMarginPercent.toFixed(1)}%)
+                    (Biên LN bàn 6: {grossMarginPercent.toFixed(1)}%)
                   </span>
                 </div>
               </div>
 
-              {numericPricePreview > 0 && grossMarginPercent < 20 && (
+              <div className="sm:col-span-6">
+                <label className="block font-semibold text-stone-700 mb-1">
+                  Đơn giá bàn 10 khách (để trống tự tính +{priceScalePct}%)
+                </label>
+                <input
+                  type="number"
+                  min={1000}
+                  step={1}
+                  value={priceTable10}
+                  onChange={(e) => setPriceTable10(e.target.value)}
+                  placeholder={`Tự động: ${effectivePrice10Preview.toLocaleString('vi-VN')} VND`}
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-bold text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-600"
+                />
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="text-stone-500">
+                    Áp dụng:{' '}
+                    <strong className="text-stone-900 tabular-nums">
+                      {Math.round(effectivePrice10Preview).toLocaleString('vi-VN')} ₫
+                    </strong>{' '}
+                    • Vốn bàn 10 (+{portionScalePct}%):{' '}
+                    <strong className="text-stone-800 tabular-nums">
+                      {Math.round(estimatedCost10).toLocaleString('vi-VN')} ₫
+                    </strong>
+                  </span>
+                  <span
+                    className={`font-bold tabular-nums ${
+                      grossMarginPercent10 < 20 ? 'text-rose-700' : 'text-emerald-700'
+                    }`}
+                  >
+                    (Biên LN bàn 10: {grossMarginPercent10.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+
+              {(numericPricePreview > 0 && (grossMarginPercent < 20 || grossMarginPercent10 < 20)) && (
                 <div className="sm:col-span-12 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-amber-900">
                   <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
                   <span>
-                    Cảnh báo biên lợi nhuận gộp thấp ({grossMarginPercent.toFixed(1)}% &lt; 20%). Vui lòng kiểm tra lại giá bán hoặc định lượng nguyên liệu.
+                    Cảnh báo biên lợi nhuận gộp thấp (&lt; 20%): Bàn 6 = {grossMarginPercent.toFixed(1)}%, Bàn 10 = {grossMarginPercent10.toFixed(1)}%. Vui lòng kiểm tra lại giá bán hoặc định lượng.
                   </span>
                 </div>
               )}
@@ -440,6 +513,9 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
                       />
                       <span className="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-white border border-stone-200 text-stone-600 font-bold text-xs shrink-0 shadow-2xs">
                         {selectedIng?.unit || 'đv'}
+                      </span>
+                      <span className="text-[10px] text-amber-800 font-semibold whitespace-nowrap">
+                        Bàn 10: {(Number(row.quantity || 0) * (1 + portionScalePct / 100)).toFixed(3).replace(/\.?0+$/, '')}
                       </span>
                     </div>
 

@@ -21,9 +21,9 @@ export const orderService = {
     return res.data.data;
   },
 
-  async previewMenu(menuId: number, tableCount: number): Promise<OrderPreviewResponseDto> {
+  async previewMenu(menuId: number, tableCount: number, guestsPerTable?: number): Promise<OrderPreviewResponseDto> {
     const res = await apiClient.get<ApiResponse<OrderPreviewResponseDto>>(`/menus/${menuId}/preview`, {
-      params: { tableCount },
+      params: guestsPerTable ? { tableCount, guestsPerTable } : { tableCount },
     });
     return res.data.data;
   },

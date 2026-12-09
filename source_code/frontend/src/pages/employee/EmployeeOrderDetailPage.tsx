@@ -107,7 +107,7 @@ export const EmployeeOrderDetailPage: React.FC = () => {
               Quy mô chế biến:
             </span>
             <span className="font-bold text-stone-900 text-lg tabular-nums">
-              {order.tableCount} bàn {order.guestCount ? `(~${order.guestCount} khách)` : `(~${order.tableCount * 10} khách)`}
+              {order.tableCount} bàn (Bàn {order.guestsPerTable === 10 ? 10 : 6} khách{order.portionScalePercent && Number(order.portionScalePercent) > 0 ? ` • +${Number(order.portionScalePercent)}% ĐL` : ''}) • {order.guestCount || order.tableCount * (order.guestsPerTable || 6)} khách
             </span>
           </div>
         </div>

@@ -137,6 +137,7 @@ export const OrderDetailPage: React.FC = () => {
       })),
       tableCount: order.tableCount,
       guestCount: order.guestCount,
+      guestsPerTable: order.guestsPerTable === 10 ? 10 : 6,
       menuId: order.menuId,
     };
     sessionStorage.setItem('banquethub_builder_draft', JSON.stringify(draft));
@@ -397,7 +398,7 @@ export const OrderDetailPage: React.FC = () => {
               <span>Quy mô bàn tiệc</span>
             </div>
             <span className="font-bold text-stone-900 text-sm block">
-              {order.tableCount} bàn {order.guestCount ? `(~${order.guestCount} khách)` : `(~${order.tableCount * 10} khách)`}
+              {order.tableCount} bàn (Bàn {order.guestsPerTable === 10 ? 10 : 6} khách{order.portionScalePercent && Number(order.portionScalePercent) > 0 ? `, +${Number(order.portionScalePercent)}% định lượng` : ''}) • {order.guestCount || order.tableCount * (order.guestsPerTable || 6)} khách
             </span>
           </div>
 

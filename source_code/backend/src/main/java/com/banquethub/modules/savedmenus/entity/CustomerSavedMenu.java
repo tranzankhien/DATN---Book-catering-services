@@ -47,6 +47,9 @@ public class CustomerSavedMenu {
     @Column(name = "default_guest_count", nullable = false)
     private Integer defaultGuestCount = 50;
 
+    @Column(name = "default_guests_per_table", nullable = false)
+    private Integer defaultGuestsPerTable = 6;
+
     @Column(name = "source", nullable = false, length = 30)
     private String source = "MANUAL";
 
@@ -66,7 +69,10 @@ public class CustomerSavedMenu {
         this.createdAt = now;
         this.updatedAt = now;
         if (this.defaultTableCount == null || this.defaultTableCount < 1) this.defaultTableCount = 5;
-        if (this.defaultGuestCount == null || this.defaultGuestCount < 1) this.defaultGuestCount = this.defaultTableCount * 10;
+        if (this.defaultGuestsPerTable == null || (this.defaultGuestsPerTable != 6 && this.defaultGuestsPerTable != 10)) {
+            this.defaultGuestsPerTable = 6;
+        }
+        if (this.defaultGuestCount == null || this.defaultGuestCount < 1) this.defaultGuestCount = this.defaultTableCount * this.defaultGuestsPerTable;
         if (this.source == null || this.source.isBlank()) this.source = "MANUAL";
     }
 
@@ -130,6 +136,14 @@ public class CustomerSavedMenu {
 
     public void setDefaultGuestCount(Integer defaultGuestCount) {
         this.defaultGuestCount = defaultGuestCount;
+    }
+
+    public Integer getDefaultGuestsPerTable() {
+        return defaultGuestsPerTable;
+    }
+
+    public void setDefaultGuestsPerTable(Integer defaultGuestsPerTable) {
+        this.defaultGuestsPerTable = defaultGuestsPerTable;
     }
 
     public String getSource() {

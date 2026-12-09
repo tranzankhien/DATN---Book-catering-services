@@ -7,6 +7,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -52,6 +53,12 @@ public class CateringBookingSettings {
 
     @Column(name = "max_advance_booking_days", nullable = false)
     private Integer maxAdvanceBookingDays = 90;
+
+    @Column(name = "table10_portion_increase_percent", nullable = false, precision = 5, scale = 2)
+    private BigDecimal table10PortionIncreasePercent = new BigDecimal("60.00");
+
+    @Column(name = "table10_price_increase_percent", nullable = false, precision = 5, scale = 2)
+    private BigDecimal table10PriceIncreasePercent = new BigDecimal("60.00");
 
     @Column(name = "updated_by", length = 120)
     private String updatedBy;
@@ -166,6 +173,22 @@ public class CateringBookingSettings {
 
     public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
         this.maxAdvanceBookingDays = maxAdvanceBookingDays;
+    }
+
+    public BigDecimal getTable10PortionIncreasePercent() {
+        return table10PortionIncreasePercent;
+    }
+
+    public void setTable10PortionIncreasePercent(BigDecimal table10PortionIncreasePercent) {
+        this.table10PortionIncreasePercent = table10PortionIncreasePercent;
+    }
+
+    public BigDecimal getTable10PriceIncreasePercent() {
+        return table10PriceIncreasePercent;
+    }
+
+    public void setTable10PriceIncreasePercent(BigDecimal table10PriceIncreasePercent) {
+        this.table10PriceIncreasePercent = table10PriceIncreasePercent;
     }
 
     public String getUpdatedBy() {

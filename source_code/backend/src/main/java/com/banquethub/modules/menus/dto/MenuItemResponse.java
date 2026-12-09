@@ -1,6 +1,7 @@
 package com.banquethub.modules.menus.dto;
 
 import com.banquethub.modules.menus.entity.MenuItem;
+import com.banquethub.modules.orders.service.TableScalingUtils;
 
 import java.math.BigDecimal;
 
@@ -13,15 +14,22 @@ public class MenuItemResponse {
     private String dishImageUrl;
     private String categoryName;
     private BigDecimal dishPrice;
+    private BigDecimal dishEffectivePriceTable10;
     private Integer quantityPerTable;
     private BigDecimal lineTotalPerTable;
+    private BigDecimal lineTotalPerTable10;
     private Integer displayOrder;
 
     public MenuItemResponse() {}
 
     public static MenuItemResponse fromEntity(MenuItem item) {
+        return fromEntity(item, TableScalingUtils.DEFAULT_INCREASE_PERCENT);
+    }
+
+    public static MenuItemResponse fromEntity(MenuItem item, BigDecimal priceIncreasePercent) {
         MenuItemResponse resp = new MenuItemResponse();
         resp.setId(item.getId());
+        int qty = item.getQuantityPerTable() != null ? item.getQuantityPerTable() : 0;
         if (item.getDish() != null) {
             resp.setDishId(item.getDish().getId());
             resp.setDishCode(item.getDish().getCode());
@@ -31,6 +39,14 @@ public class MenuItemResponse {
                 resp.setCategoryName(item.getDish().getCategory().getName());
             }
             resp.setDishPrice(item.getDish().getPrice());
+            BigDecimal eff10 = TableScalingUtils.effectivePrice(
+                    item.getDish().getPrice(),
+                    item.getDish().getPriceTable10(),
+                    10,
+                    priceIncreasePercent
+            );
+            resp.setDishEffectivePriceTable10(eff10);
+            resp.setLineTotalPerTable10(eff10.multiply(BigDecimal.valueOf(qty)));
         }
         resp.setQuantityPerTable(item.getQuantityPerTable());
         resp.setLineTotalPerTable(item.calculateLineTotalPerTable());
@@ -92,6 +108,22 @@ public class MenuItemResponse {
 
     public void setDishPrice(BigDecimal dishPrice) {
         this.dishPrice = dishPrice;
+    }
+
+    public BigDecimal getDishEffectivePriceTable10() {
+        return dishEffectivePriceTable10;
+    }
+
+    public void setDishEffectivePriceTable10(BigDecimal dishEffectivePriceTable10) {
+        this.dishEffectivePriceTable10 = dishEffectivePriceTable10;
+    }
+
+    public BigDecimal getLineTotalPerTable10() {
+        return lineTotalPerTable10;
+    }
+
+    public void setLineTotalPerTable10(BigDecimal lineTotalPerTable10) {
+        this.lineTotalPerTable10 = lineTotalPerTable10;
     }
 
     public Integer getQuantityPerTable() {

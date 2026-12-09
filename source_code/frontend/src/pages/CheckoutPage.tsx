@@ -107,6 +107,7 @@ export const CheckoutPage: React.FC = () => {
   const savedMenuIdParam = searchParams.get('savedMenuId');
   const tablesParam = searchParams.get('tables');
   const guestsParam = searchParams.get('guests');
+  const guestsPerTableParam = searchParams.get('guestsPerTable');
 
   // Form Fields
   const [customerName, setCustomerName] = useState<string>('');
@@ -117,6 +118,20 @@ export const CheckoutPage: React.FC = () => {
   const [sameAsCustomer, setSameAsCustomer] = useState<boolean>(true);
   const [eventDate, setEventDate] = useState<string>('');
   const [eventTime, setEventTime] = useState<string>('18:00');
+  const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(() => {
+    if (guestsPerTableParam === '10') return 10;
+    if (guestsPerTableParam === '6') return 6;
+    if (!menuIdParam && !savedMenuIdParam) {
+      try {
+        const saved = sessionStorage.getItem('banquethub_builder_draft');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.guestsPerTable === 10) return 10;
+        }
+      } catch {}
+    }
+    return 6;
+  });
   const [tableCount, setTableCount] = useState<number>(
     tablesParam ? Math.max(1, parseInt(tablesParam) || 1) : 6
   );
@@ -137,7 +152,8 @@ export const CheckoutPage: React.FC = () => {
         }
       } catch {}
     }
-    return tablesParam ? Math.max(1, parseInt(tablesParam) || 1) * 10 : 60;
+    const gpt = guestsPerTableParam === '10' ? 10 : 6;
+    return tablesParam ? Math.max(1, parseInt(tablesParam) || 1) * gpt : 6 * gpt;
   });
   const [eventLocation, setEventLocation] = useState<string>('');
   const [eventPoint, setEventPoint] = useState<MapPoint>();
@@ -388,13 +404,13 @@ export const CheckoutPage: React.FC = () => {
 
   const guestCountIssue = useMemo(() => {
     const numGuests = Number(guestCount);
-    const minGuests = tableCount * 4;
-    const maxGuests = tableCount * 15;
+    const minGuests = guestsPerTable === 10 ? tableCount * 8 : tableCount * 4;
+    const maxGuests = guestsPerTable === 10 ? tableCount * 12 : tableCount * 7;
     if (!numGuests || numGuests < minGuests || numGuests > maxGuests) {
-      return `Quy chuẩn cho ${tableCount} bàn là từ ${minGuests} đến ${maxGuests} khách (tiêu chuẩn 10 khách/bàn).`;
+      return `Quy chuẩn cho ${tableCount} bàn (bàn ${guestsPerTable} người) là từ ${minGuests} đến ${maxGuests} khách.`;
     }
     return null;
-  }, [guestCount, tableCount]);
+  }, [guestCount, tableCount, guestsPerTable]);
 
   // Preview chỉ được coi là hợp lệ khi thành công, khớp chính xác số bàn hiện tại và không có lỗi
   const isPreviewSynchronized = Boolean(
@@ -499,12 +515,21 @@ export const CheckoutPage: React.FC = () => {
             setError('Thực đơn đã lưu này hiện không còn món nào đang phục vụ. Vui lòng chọn món khác.');
             return;
           }
+          const resolvedGpt: 6 | 10 =
+            guestsPerTableParam === '10'
+              ? 10
+              : guestsPerTableParam === '6'
+              ? 6
+              : savedMenu.defaultGuestsPerTable === 10
+              ? 10
+              : 6;
           const initialTables = tablesParam
             ? Math.max(1, parseInt(tablesParam) || 1)
             : savedMenu.defaultTableCount || tableCount;
           const initialGuests = guestsParam
-            ? Math.max(1, parseInt(guestsParam) || 10)
-            : savedMenu.defaultGuestCount || initialTables * 10;
+            ? Math.max(1, parseInt(guestsParam) || resolvedGpt)
+            : savedMenu.defaultGuestCount || initialTables * resolvedGpt;
+          setGuestsPerTable(resolvedGpt);
           setTableCount(initialTables);
           setGuestCount(initialGuests);
           setItems(activeItems);
@@ -517,6 +542,7 @@ export const CheckoutPage: React.FC = () => {
           }
           const prev = await orderService.previewOrder({
             tableCount: initialTables,
+            guestsPerTable: resolvedGpt,
             items: activeItems,
           });
           if (mounted) setPreview(prev);
@@ -534,7 +560,7 @@ export const CheckoutPage: React.FC = () => {
           setItems(menuItems);
 
           // Get preview
-          const prev = await orderService.previewMenu(menu.id, tableCount);
+          const prev = await orderService.previewMenu(menu.id, tableCount, guestsPerTable);
           if (mounted) {
             setPreview(prev);
             if (prev.items && prev.items.length > 0) {
@@ -555,11 +581,22 @@ export const CheckoutPage: React.FC = () => {
           const parsed = JSON.parse(saved);
           if (parsed.items && parsed.items.length > 0) {
             setItems(parsed.items);
+            const draftTables = !tablesParam && parsed.tableCount ? parsed.tableCount : tableCount;
+            const draftGpt: 6 | 10 =
+              guestsPerTableParam === '10'
+                ? 10
+                : guestsPerTableParam === '6'
+                ? 6
+                : parsed.guestsPerTable === 10
+                ? 10
+                : 6;
             if (parsed.tableCount && !tablesParam) {
               setTableCount(parsed.tableCount);
             }
+            setGuestsPerTable(draftGpt);
             const prev = await orderService.previewOrder({
-              tableCount: parsed.tableCount || tableCount,
+              tableCount: draftTables,
+              guestsPerTable: draftGpt,
               items: parsed.items,
             });
             if (mounted) setPreview(prev);
@@ -582,10 +619,11 @@ export const CheckoutPage: React.FC = () => {
     };
   }, [menuIdParam, savedMenuIdParam]);
 
-  const handleTableCountChange = async (newCount: number, retry = false) => {
+  const handleTableCountChange = async (newCount: number, retry = false, overrideGpt?: 6 | 10) => {
     const validCount = Math.max(1, newCount);
+    const activeGpt = overrideGpt ?? guestsPerTable;
     setTableCount(validCount);
-    if (!retry) setGuestCount(validCount * 10);
+    if (!retry) setGuestCount(validCount * activeGpt);
     // Đánh dấu xem trước cũ không còn hợp lệ ngay khi thay đổi số bàn
     setPreview(null);
     setPreviewError(null);
@@ -595,10 +633,11 @@ export const CheckoutPage: React.FC = () => {
       setError(null);
       let prev: OrderPreviewResponseDto;
       if (menuId) {
-        prev = await orderService.previewMenu(menuId, validCount);
+        prev = await orderService.previewMenu(menuId, validCount, activeGpt);
       } else {
         prev = await orderService.previewOrder({
           tableCount: validCount,
+          guestsPerTable: activeGpt,
           items,
         });
       }
@@ -738,10 +777,10 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
     const numGuests = Number(guestCount);
-    const minGuests = tableCount * 4;
-    const maxGuests = tableCount * 15;
+    const minGuests = guestsPerTable === 10 ? tableCount * 8 : tableCount * 4;
+    const maxGuests = guestsPerTable === 10 ? tableCount * 12 : tableCount * 7;
     if (numGuests < minGuests || numGuests > maxGuests) {
-      showToast(`Số lượng khách (${numGuests} khách) không phù hợp với quy mô ${tableCount} bàn. Quy chuẩn từ ${minGuests} đến ${maxGuests} khách (tiêu chuẩn 10 khách/bàn).`, 'error');
+      showToast(`Số lượng khách (${numGuests} khách) không phù hợp với quy mô ${tableCount} bàn (bàn ${guestsPerTable} người: ${minGuests}–${maxGuests} khách).`, 'error');
       return;
     }
     if (previewLoading) {
@@ -796,6 +835,7 @@ export const CheckoutPage: React.FC = () => {
         eventDateTime: eventDateTimeIso,
         tableCount,
         guestCount: Number(guestCount),
+        guestsPerTable,
         eventLocation: eventLocation.trim(),
         eventLatitude: eventPoint ? Number(eventPoint.lat.toFixed(6)) : undefined,
         eventLongitude: eventPoint ? Number(eventPoint.lon.toFixed(6)) : undefined,
@@ -1168,6 +1208,42 @@ export const CheckoutPage: React.FC = () => {
                 </div>
               )}
 
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-stone-700">
+                  Loại bàn tiệc <span className="text-rose-500">*</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {([6, 10] as const).map((sizeOption) => {
+                    const selected = guestsPerTable === sizeOption;
+                    const portionPct = publicSettings?.table10PortionIncreasePercent ?? 60;
+                    return (
+                      <button
+                        key={sizeOption}
+                        type="button"
+                        onClick={() => {
+                          setGuestsPerTable(sizeOption);
+                          void handleTableCountChange(tableCount, false, sizeOption);
+                        }}
+                        className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
+                          selected
+                            ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700'
+                            : 'border-stone-200 bg-white hover:border-amber-300'
+                        }`}
+                      >
+                        <div className="font-bold text-xs sm:text-sm text-stone-900">
+                          Bàn {sizeOption} người/bàn
+                        </div>
+                        <div className="text-[11px] text-stone-600 mt-0.5">
+                          {sizeOption === 6
+                            ? 'Mốc chuẩn 100% định lượng (nhận 4–7 khách/bàn)'
+                            : `Tăng +${portionPct}% định lượng (nhận 8–12 khách/bàn)`}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-stone-700">
@@ -1183,7 +1259,7 @@ export const CheckoutPage: React.FC = () => {
                       className="w-24 rounded-xl border border-stone-300 bg-white py-2.5 text-center font-bold text-base text-stone-900 focus:border-amber-600 focus:outline-none shadow-xs tabular-nums"
                     />
                     <span className="text-xs text-stone-500">
-                      Bàn chuẩn (~<strong className="text-stone-800 tabular-nums">{tableCount * 10}</strong> khách)
+                      Bàn {guestsPerTable} (~<strong className="text-stone-800 tabular-nums">{tableCount * guestsPerTable}</strong> khách)
                     </span>
                   </div>
                 </div>
@@ -1194,10 +1270,10 @@ export const CheckoutPage: React.FC = () => {
                   </label>
                   <input
                     type="number"
-                    min={tableCount * 4}
-                    max={tableCount * 15}
+                    min={guestsPerTable === 10 ? tableCount * 8 : tableCount * 4}
+                    max={guestsPerTable === 10 ? tableCount * 12 : tableCount * 7}
                     required
-                    placeholder="Ví dụ: 60"
+                    placeholder={`Ví dụ: ${tableCount * guestsPerTable}`}
                     value={guestCount}
                     onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
                     className={`w-full rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none transition-colors shadow-xs tabular-nums ${

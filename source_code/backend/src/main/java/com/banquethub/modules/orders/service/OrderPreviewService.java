@@ -117,6 +117,17 @@ public class OrderPreviewService {
         }
 
         int tableCount = request.getTableCount();
+        int guestsPerTable = TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable());
+        BigDecimal cfgPortionPct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal cfgPricePct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal portionMult = TableScalingUtils.portionMultiplier(guestsPerTable, cfgPortionPct);
+        BigDecimal appliedPortionPct = TableScalingUtils.appliedScalePercent(guestsPerTable, cfgPortionPct);
+        BigDecimal appliedPricePct = TableScalingUtils.appliedScalePercent(guestsPerTable, cfgPricePct);
+
         List<Long> dishIds = itemRequests.stream().map(OrderPreviewItemRequest::getDishId).distinct().toList();
         Map<Long, Dish> dishMap = dishRepository.findAllById(dishIds).stream()
                 .collect(Collectors.toMap(Dish::getId, Function.identity()));
@@ -145,10 +156,16 @@ public class OrderPreviewService {
                 validationMessages.add(String.format("Món '%s' chưa có công thức định lượng nguyên liệu.", dish.getName()));
             }
 
+            BigDecimal effectiveUnitPrice = TableScalingUtils.effectivePrice(
+                    dish.getPrice(),
+                    dish.getPriceTable10(),
+                    guestsPerTable,
+                    cfgPricePct
+            );
             int qtyPerTable = itemReq.getQuantityPerTable();
             int totalQuantity = qtyPerTable * tableCount;
-            BigDecimal linePricePerTable = dish.getPrice().multiply(BigDecimal.valueOf(qtyPerTable));
-            BigDecimal lineTotal = dish.getPrice().multiply(BigDecimal.valueOf(totalQuantity));
+            BigDecimal linePricePerTable = effectiveUnitPrice.multiply(BigDecimal.valueOf(qtyPerTable));
+            BigDecimal lineTotal = effectiveUnitPrice.multiply(BigDecimal.valueOf(totalQuantity));
 
             pricePerTable = pricePerTable.add(linePricePerTable);
             totalAmount = totalAmount.add(lineTotal);
@@ -161,18 +178,21 @@ public class OrderPreviewService {
             if (dish.getCategory() != null) {
                 itemPreview.setCategoryName(dish.getCategory().getName());
             }
-            itemPreview.setUnitPrice(dish.getPrice());
+            itemPreview.setUnitPrice(effectiveUnitPrice);
             itemPreview.setQuantityPerTable(qtyPerTable);
             itemPreview.setTotalQuantity(totalQuantity);
             itemPreview.setLineTotal(lineTotal);
             itemPreviews.add(itemPreview);
 
-            // Compute ingredient demand from recipes
+            // Compute ingredient demand from recipes scaled by table size multiplier
             if (dish.getRecipeItems() != null) {
                 for (RecipeItem recipe : dish.getRecipeItems()) {
                     if (recipe.getIngredient() != null && recipe.getQuantity() != null) {
                         Long ingId = recipe.getIngredient().getId();
-                        BigDecimal recipeDemand = recipe.getQuantity().multiply(BigDecimal.valueOf(totalQuantity));
+                        BigDecimal recipeDemand = recipe.getQuantity()
+                                .multiply(BigDecimal.valueOf(totalQuantity))
+                                .multiply(portionMult)
+                                .setScale(3, java.math.RoundingMode.HALF_UP);
                         totalDemandMap.merge(ingId, recipeDemand, BigDecimal::add);
                     }
                 }
@@ -270,6 +290,9 @@ public class OrderPreviewService {
         response.setMenuId(request.getMenuId());
         response.setMenuName(menuName);
         response.setTableCount(tableCount);
+        response.setGuestsPerTable(guestsPerTable);
+        response.setPortionScalePercent(appliedPortionPct);
+        response.setPriceScalePercent(appliedPricePct);
         response.setPricePerTable(pricePerTable);
         response.setTotalAmount(totalAmount);
         response.setItems(itemPreviews);

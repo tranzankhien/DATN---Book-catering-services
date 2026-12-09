@@ -70,8 +70,9 @@ export const MenuBuilderPage: React.FC = () => {
 
   // Builder State
   const [selectedItems, setSelectedItems] = useState<SelectedDishItem[]>([]);
+  const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(6);
   const [tableCount, setTableCount] = useState<number>(6);
-  const [guestCount, setGuestCount] = useState<number>(60);
+  const [guestCount, setGuestCount] = useState<number>(36);
   const [isRestored, setIsRestored] = useState<boolean>(false);
   const [hiddenDishNotice, setHiddenDishNotice] = useState<string | null>(null);
 
@@ -113,6 +114,8 @@ export const MenuBuilderPage: React.FC = () => {
           setEditingSavedMenuId(sm.id);
           setSaveName(sm.name);
           setSaveNote(sm.note || '');
+          const smGpt: 6 | 10 = sm.defaultGuestsPerTable === 10 ? 10 : 6;
+          setGuestsPerTable(smGpt);
           if (sm.defaultTableCount) setTableCount(sm.defaultTableCount);
           if (sm.defaultGuestCount) setGuestCount(sm.defaultGuestCount);
           if (sm.hasHiddenDishes) {
@@ -196,17 +199,19 @@ export const MenuBuilderPage: React.FC = () => {
               );
             }
           }
+          const restoredGpt: 6 | 10 = parsed.guestsPerTable === 10 ? 10 : 6;
+          setGuestsPerTable(restoredGpt);
           if (parsed.tableCount) {
             setTableCount(resolvedTables);
           }
           if (parsed.guestCount) {
             const rawGuests = Number(parsed.guestCount);
             const minG = resolvedTables * 4;
-            const maxG = resolvedTables * 15;
+            const maxG = resolvedTables * 12;
             const clampedGuests = Math.min(maxG, Math.max(minG, rawGuests));
             setGuestCount(clampedGuests);
           } else if (parsed.tableCount) {
-            setGuestCount(resolvedTables * 10);
+            setGuestCount(resolvedTables * restoredGpt);
           }
         } catch (e) {
           console.error('Failed to restore draft', e);
@@ -262,6 +267,7 @@ export const MenuBuilderPage: React.FC = () => {
         note: saveNote.trim() || null,
         defaultTableCount: tableCount,
         defaultGuestCount: guestCount,
+        defaultGuestsPerTable: guestsPerTable,
         source: 'MANUAL' as const,
         items: selectedItems.map((it) => ({
           dishId: it.dish.id,
@@ -294,9 +300,10 @@ export const MenuBuilderPage: React.FC = () => {
       })),
       tableCount,
       guestCount,
+      guestsPerTable,
     };
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
-  }, [isRestored, selectedItems, tableCount, guestCount]);
+  }, [isRestored, selectedItems, tableCount, guestCount, guestsPerTable]);
 
   // Real-time Preview API Debounced with Stale Response Suppression
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -326,6 +333,7 @@ export const MenuBuilderPage: React.FC = () => {
         }));
         const res = await orderService.previewOrder({
           tableCount,
+          guestsPerTable,
           items: payloadItems,
         });
         if (seq === previewSeqRef.current) {
@@ -345,14 +353,14 @@ export const MenuBuilderPage: React.FC = () => {
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [selectedItems, tableCount]);
+  }, [selectedItems, tableCount, guestsPerTable]);
 
   useEffect(() => {
     if (!isRestored) return;
-    const minG = tableCount * 4;
-    const maxG = tableCount * 15;
+    const minG = guestsPerTable === 10 ? tableCount * 8 : tableCount * 4;
+    const maxG = guestsPerTable === 10 ? tableCount * 12 : tableCount * 7;
     setGuestCount((prev) => (prev < minG ? minG : prev > maxG ? maxG : prev));
-  }, [tableCount, isRestored]);
+  }, [tableCount, guestsPerTable, isRestored]);
 
   const handleAddDish = (dish: DishSummaryDto) => {
     setSelectedItems((prev) => {
@@ -392,8 +400,8 @@ export const MenuBuilderPage: React.FC = () => {
 
   const handleProceedToCheckout = () => {
     if (selectedItems.length === 0) return;
-    const computedGuests = guestCount || (tableCount * 10);
-    navigate(`/checkout?tables=${tableCount}&guests=${computedGuests}`);
+    const computedGuests = guestCount || (tableCount * guestsPerTable);
+    navigate(`/checkout?tables=${tableCount}&guests=${computedGuests}&guestsPerTable=${guestsPerTable}`);
   };
 
   // Group dishes by category for the structured box view (PITO style)
@@ -741,6 +749,30 @@ export const MenuBuilderPage: React.FC = () => {
               )}
             </div>
 
+            {/* Table Size Selector (6 vs 10 guests) */}
+            <div className="grid grid-cols-2 gap-2">
+              {([6, 10] as const).map((sizeOption) => (
+                <button
+                  key={sizeOption}
+                  type="button"
+                  onClick={() => {
+                    setGuestsPerTable(sizeOption);
+                    setGuestCount(tableCount * sizeOption);
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
+                    guestsPerTable === sizeOption
+                      ? 'border-amber-700 bg-amber-50 text-amber-950 ring-1 ring-amber-700'
+                      : 'border-stone-200 bg-white text-stone-700 hover:border-amber-300'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Bàn {sizeOption} người</div>
+                  <div className="text-[10px] text-stone-500">
+                    {sizeOption === 6 ? 'Chuẩn 100%' : 'Tăng định lượng'}
+                  </div>
+                </button>
+              ))}
+            </div>
+
             {/* Table Count Control */}
             <div className="flex items-center justify-between py-2 bg-stone-50/70 p-3.5 rounded-xl border border-stone-200/80">
               <div>
@@ -748,7 +780,7 @@ export const MenuBuilderPage: React.FC = () => {
                   Quy mô số bàn tiệc:
                 </span>
                 <span className="text-[11px] text-stone-500">
-                  Tiêu chuẩn 10 khách/bàn (~{tableCount * 10} khách)
+                  Bàn {guestsPerTable} khách (~{tableCount * guestsPerTable} khách)
                 </span>
               </div>
 
@@ -822,7 +854,7 @@ export const MenuBuilderPage: React.FC = () => {
                                 {item.dish.name}
                               </p>
                               <div className="text-[11px] text-stone-500">
-                                {formatVnd(item.dish.price)} • Tổng: {item.quantityPerTable * tableCount} phần
+                                {formatVnd(guestsPerTable === 10 ? (item.dish.effectivePriceTable10 ?? item.dish.price) : item.dish.price)} • Tổng: {item.quantityPerTable * tableCount} phần
                               </div>
                             </div>
 

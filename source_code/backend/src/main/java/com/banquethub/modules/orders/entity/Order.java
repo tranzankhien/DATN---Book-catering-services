@@ -78,6 +78,15 @@ public class Order {
     @Column(name = "guest_count")
     private Integer guestCount;
 
+    @Column(name = "guests_per_table", nullable = false)
+    private Integer guestsPerTable = 6;
+
+    @Column(name = "portion_scale_percent", nullable = false, precision = 5, scale = 2)
+    private BigDecimal portionScalePercent = BigDecimal.ZERO;
+
+    @Column(name = "price_scale_percent", nullable = false, precision = 5, scale = 2)
+    private BigDecimal priceScalePercent = BigDecimal.ZERO;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "menu_id")
     private Menu menu;
@@ -158,6 +167,15 @@ public class Order {
         }
         if (this.paymentExpiresAt == null) {
             this.paymentExpiresAt = now.plusMinutes(15);
+        }
+        if (this.guestsPerTable == null || (this.guestsPerTable != 6 && this.guestsPerTable != 10)) {
+            this.guestsPerTable = 6;
+        }
+        if (this.portionScalePercent == null) {
+            this.portionScalePercent = BigDecimal.ZERO;
+        }
+        if (this.priceScalePercent == null) {
+            this.priceScalePercent = BigDecimal.ZERO;
         }
     }
 
@@ -292,6 +310,30 @@ public class Order {
 
     public void setGuestCount(Integer guestCount) {
         this.guestCount = guestCount;
+    }
+
+    public Integer getGuestsPerTable() {
+        return guestsPerTable;
+    }
+
+    public void setGuestsPerTable(Integer guestsPerTable) {
+        this.guestsPerTable = guestsPerTable;
+    }
+
+    public BigDecimal getPortionScalePercent() {
+        return portionScalePercent;
+    }
+
+    public void setPortionScalePercent(BigDecimal portionScalePercent) {
+        this.portionScalePercent = portionScalePercent;
+    }
+
+    public BigDecimal getPriceScalePercent() {
+        return priceScalePercent;
+    }
+
+    public void setPriceScalePercent(BigDecimal priceScalePercent) {
+        this.priceScalePercent = priceScalePercent;
     }
 
     public Menu getMenu() {

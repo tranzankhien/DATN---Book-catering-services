@@ -456,8 +456,30 @@ export const AiMenuPage: React.FC = () => {
             {/* Guests Per Table */}
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-stone-700">
-                Số khách / bàn <span className="text-rose-500">*</span>
+                Loại bàn / Số khách mỗi bàn <span className="text-rose-500">*</span>
               </label>
+              <div className="grid grid-cols-2 gap-2 pb-1">
+                {([6, 10] as const).map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      invalidateInFlightRequest();
+                      setGuestsPerTable(preset);
+                      if (perPersonBudget) {
+                        setBudgetAmount((perPersonBudget * preset).toString());
+                      }
+                    }}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      guestsPerTable === preset
+                        ? 'border-amber-700 bg-amber-50 text-amber-900'
+                        : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300'
+                    }`}
+                  >
+                    Bàn {preset} người
+                  </button>
+                ))}
+              </div>
               <div className="relative">
                 <input
                   type="number"

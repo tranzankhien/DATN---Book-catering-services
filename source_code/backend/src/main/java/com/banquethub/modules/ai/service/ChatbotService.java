@@ -150,7 +150,7 @@ public class ChatbotService {
             Nhiệm vụ của bạn:
             1. Chào đón khách hàng bằng thái độ niềm nở, trang trọng, lịch sự và ấm áp.
             2. Trả lời chính xác mọi thắc mắc về dịch vụ và quy định của BanquetHub:
-               - Quy chuẩn tiệc: 1 bàn = 10 khách.
+               - Quy chuẩn bàn tiệc: Nhà hàng hỗ trợ 2 quy mô bàn là Bàn 6 khách/bàn (mốc định lượng & giá gốc 100%) và Bàn 10 khách/bàn (co giãn định lượng theo tỷ lệ % cấu hình).
                - Chính sách lịch đặt tiệc: """ + bookingPolicySnippet + """
                - Khóa giữ kho nguyên liệu 15 phút: Khi khách tạo đơn tiệc, hệ thống tự động khóa giữ nguyên liệu trong 15 phút để đảm bảo thực đơn sẵn sàng, tránh bị tranh chấp món. Khách cần thanh toán trước khi hết 15 phút.
                - Thanh toán: Hỗ trợ mã Napas QR / SePay tự động, chuyển khoản hoặc tiền mặt.
@@ -328,12 +328,16 @@ public class ChatbotService {
         }
 
         if (msg.contains("tiêu chuẩn") || msg.contains("mấy người") || msg.contains("1 bàn") || msg.contains("quy mô")) {
-            String reply = """
+            BigDecimal portionPct = bookingCfg.getTable10PortionIncreasePercent() != null
+                    ? bookingCfg.getTable10PortionIncreasePercent()
+                    : new BigDecimal("60");
+            String reply = String.format("""
                 **Quy chuẩn bàn tiệc tại BanquetHub:**
-                - Mỗi bàn tiệc tại BanquetHub được tính theo tiêu chuẩn **10 khách/bàn**.
-                - Các định lượng món ăn và đơn giá trên website đều đã được tính toán khẩu phần đủ đầy, cân đối và chuẩn vị cho 10 người dùng.
-                - Nếu tiệc có số lượng khách lẻ, quý khách có thể liên hệ hotline để được phục vụ cấu hình số bàn phù hợp nhất!
-                """;
+                - BanquetHub hỗ trợ linh hoạt **2 loại bàn tiệc**:
+                  + **Bàn 6 khách/bàn** (nhận 4–7 khách): Mốc chuẩn 100%% định lượng và đơn giá niêm yết trên website.
+                  + **Bàn 10 khách/bàn** (nhận 8–12 khách): Tự động co giãn định lượng nguyên liệu +%s%% (và áp dụng giá bàn 10 tương ứng của từng món).
+                - Nếu cần điều chỉnh linh hoạt hơn, quý khách có thể liên hệ Hotline 1900 8899 để được tư vấn cụ thể ạ!
+                """, portionPct.stripTrailingZeros().toPlainString());
             return new AiChatResponse(reply, List.of("💡 Gợi ý thực đơn 5 bàn tiệc", "🛠️ Tôi muốn tự phối thực đơn", "📞 Hotline tư vấn"), null);
         }
 
@@ -439,7 +443,7 @@ public class ChatbotService {
         String reply = """
             Dạ BanquetHub xin kính chào Quý khách! Em là Chuyên viên tư vấn tiệc của BanquetHub.
             
-            Dựa trên nguồn nguyên vật liệu tươi mới hôm nay, em xin gợi ý đến anh/chị **Set Tiệc Tinh Hoa** (chuẩn bàn 10 khách) phối vị hài hòa từ khai vị, các món chính thượng hạng đến lẩu ấm cúng và tráng miệng thanh mát.
+            Dựa trên nguồn nguyên vật liệu tươi mới hôm nay, em xin gợi ý đến anh/chị **Set Tiệc Tinh Hoa** (mốc chuẩn 6 khách/bàn, có thể chuyển sang bàn 10 khách khi đặt tiệc) phối vị hài hòa từ khai vị, các món chính thượng hạng đến lẩu ấm cúng và tráng miệng thanh mát.
             
             Anh/chị có thể bấm nút **"Nạp vào Bàn Phối Món & Đặt ngay"** bên dưới để mở giao diện bàn tiệc và gia giảm món theo sở thích nhé!
             """;

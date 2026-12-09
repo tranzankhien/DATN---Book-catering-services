@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -73,7 +74,19 @@ public class BookingSettingsService {
         dto.setServiceSlots(parseSlots(settings.getServiceSlotsJson()));
         dto.setMinLeadTimeHours(settings.getMinLeadTimeHours() != null ? settings.getMinLeadTimeHours() : 24);
         dto.setMaxAdvanceBookingDays(settings.getMaxAdvanceBookingDays() != null ? settings.getMaxAdvanceBookingDays() : 90);
+        dto.setTable10PortionIncreasePercent(TableScalingUtils.safePercent(settings.getTable10PortionIncreasePercent()));
+        dto.setTable10PriceIncreasePercent(TableScalingUtils.safePercent(settings.getTable10PriceIncreasePercent()));
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getTable10PortionIncreasePercent() {
+        return TableScalingUtils.safePercent(getOrDefaultSettings().getTable10PortionIncreasePercent());
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getTable10PriceIncreasePercent() {
+        return TableScalingUtils.safePercent(getOrDefaultSettings().getTable10PriceIncreasePercent());
     }
 
     @Transactional
@@ -164,6 +177,12 @@ public class BookingSettingsService {
         settings.setServiceEndTime(endTime);
         settings.setMinLeadTimeHours(request.getMinLeadTimeHours());
         settings.setMaxAdvanceBookingDays(maxAdvanceDays);
+        if (request.getTable10PortionIncreasePercent() != null) {
+            settings.setTable10PortionIncreasePercent(TableScalingUtils.safePercent(request.getTable10PortionIncreasePercent()));
+        }
+        if (request.getTable10PriceIncreasePercent() != null) {
+            settings.setTable10PriceIncreasePercent(TableScalingUtils.safePercent(request.getTable10PriceIncreasePercent()));
+        }
         settings.setUpdatedBy(adminName != null ? adminName : "Admin");
         try {
             settings.setServiceSlotsJson(objectMapper.writeValueAsString(cleanedSlots));
@@ -400,6 +419,8 @@ public class BookingSettingsService {
         s.setServiceEndTime(LocalTime.of(21, 30));
         s.setMinLeadTimeHours(24);
         s.setMaxAdvanceBookingDays(90);
+        s.setTable10PortionIncreasePercent(TableScalingUtils.DEFAULT_INCREASE_PERCENT);
+        s.setTable10PriceIncreasePercent(TableScalingUtils.DEFAULT_INCREASE_PERCENT);
         s.setServiceSlotsJson(
                 "[{\"code\":\"MORNING\",\"name\":\"Ca Sáng\",\"startTime\":\"07:30\",\"endTime\":\"10:30\",\"enabled\":true}," +
                 "{\"code\":\"LUNCH\",\"name\":\"Ca Trưa\",\"startTime\":\"10:30\",\"endTime\":\"14:30\",\"enabled\":true}," +
@@ -455,6 +476,8 @@ public class BookingSettingsService {
         dto.setServiceSlots(parseSlots(entity.getServiceSlotsJson()));
         dto.setMinLeadTimeHours(entity.getMinLeadTimeHours());
         dto.setMaxAdvanceBookingDays(entity.getMaxAdvanceBookingDays());
+        dto.setTable10PortionIncreasePercent(TableScalingUtils.safePercent(entity.getTable10PortionIncreasePercent()));
+        dto.setTable10PriceIncreasePercent(TableScalingUtils.safePercent(entity.getTable10PriceIncreasePercent()));
         dto.setUpdatedBy(entity.getUpdatedBy());
         dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;

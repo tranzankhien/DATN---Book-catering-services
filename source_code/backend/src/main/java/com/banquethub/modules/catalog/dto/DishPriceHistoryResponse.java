@@ -11,6 +11,8 @@ public class DishPriceHistoryResponse {
     private Long dishId;
     private BigDecimal oldPrice;
     private BigDecimal newPrice;
+    private BigDecimal priceTable10Old;
+    private BigDecimal priceTable10New;
     private BigDecimal estimatedCostAtChange;
     private String reason;
     private Long changedById;
@@ -23,6 +25,8 @@ public class DishPriceHistoryResponse {
         dto.setDishId(entity.getDish() != null ? entity.getDish().getId() : null);
         dto.setOldPrice(entity.getOldPrice());
         dto.setNewPrice(entity.getNewPrice());
+        dto.setPriceTable10Old(entity.getPriceTable10Old());
+        dto.setPriceTable10New(entity.getPriceTable10New());
         dto.setEstimatedCostAtChange(entity.getEstimatedCostAtChange());
         dto.setReason(entity.getReason());
         dto.setChangedById(entity.getChangedById());
@@ -39,6 +43,10 @@ public class DishPriceHistoryResponse {
     public void setOldPrice(BigDecimal oldPrice) { this.oldPrice = oldPrice; }
     public BigDecimal getNewPrice() { return newPrice; }
     public void setNewPrice(BigDecimal newPrice) { this.newPrice = newPrice; }
+    public BigDecimal getPriceTable10Old() { return priceTable10Old; }
+    public void setPriceTable10Old(BigDecimal priceTable10Old) { this.priceTable10Old = priceTable10Old; }
+    public BigDecimal getPriceTable10New() { return priceTable10New; }
+    public void setPriceTable10New(BigDecimal priceTable10New) { this.priceTable10New = priceTable10New; }
     public BigDecimal getEstimatedCostAtChange() { return estimatedCostAtChange; }
     public void setEstimatedCostAtChange(BigDecimal estimatedCostAtChange) { this.estimatedCostAtChange = estimatedCostAtChange; }
     public String getReason() { return reason; }

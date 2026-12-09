@@ -86,7 +86,11 @@ public class AiRecommendationService {
             effectiveExclusions = request.getExcludedIngredients().trim();
         }
 
-        List<DishCandidateDto> candidates = menuCandidateService.getEligibleCandidates(effectiveExclusions, request.getTableCount());
+        List<DishCandidateDto> candidates = menuCandidateService.getEligibleCandidates(
+                effectiveExclusions,
+                request.getTableCount(),
+                request.getGuestsPerTable()
+        );
         if (candidates.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,

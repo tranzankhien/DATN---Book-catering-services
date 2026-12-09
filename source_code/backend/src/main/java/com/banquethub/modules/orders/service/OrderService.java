@@ -215,13 +215,18 @@ public class OrderService {
             throw new BusinessValidationException("Số lượng bàn tiệc không được vượt quá 500 bàn.");
         }
 
-        int minGuests = request.getTableCount() * 4;
-        int maxGuests = request.getTableCount() * 15;
-        if (request.getGuestCount() < minGuests || request.getGuestCount() > maxGuests) {
-            throw new BusinessValidationException(String.format(
-                    "Số lượng khách (%d khách) không phù hợp với quy mô %d bàn tiệc. Quy chuẩn nhà hàng từ %d đến %d khách (tiêu chuẩn 10 khách/bàn).",
-                    request.getGuestCount(), request.getTableCount(), minGuests, maxGuests));
-        }
+        int guestsPerTable = TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable());
+        TableScalingUtils.validateGuestCount(request.getTableCount(), request.getGuestsPerTable(), request.getGuestCount());
+
+        BigDecimal cfgPortionPct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PortionIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal cfgPricePct = bookingSettingsService != null
+                ? bookingSettingsService.getTable10PriceIncreasePercent()
+                : TableScalingUtils.DEFAULT_INCREASE_PERCENT;
+        BigDecimal portionMult = TableScalingUtils.portionMultiplier(guestsPerTable, cfgPortionPct);
+        BigDecimal appliedPortionPct = TableScalingUtils.appliedScalePercent(guestsPerTable, cfgPortionPct);
+        BigDecimal appliedPricePct = TableScalingUtils.appliedScalePercent(guestsPerTable, cfgPricePct);
 
         List<CreateOrderItemRequest> itemRequests = request.getItems();
 
@@ -273,25 +278,34 @@ public class OrderService {
                 throw new BusinessValidationException("Món '" + dish.getName() + "' chưa có công thức định lượng nguyên liệu, không thể kiểm tra tồn kho.");
             }
 
+            BigDecimal effectiveUnitPrice = TableScalingUtils.effectivePrice(
+                    dish.getPrice(),
+                    dish.getPriceTable10(),
+                    guestsPerTable,
+                    cfgPricePct
+            );
             int qtyPerTable = ir.getQuantityPerTable();
             int totalQty = qtyPerTable * tableCount;
-            BigDecimal lineTotal = dish.getPrice().multiply(BigDecimal.valueOf(totalQty));
+            BigDecimal lineTotal = effectiveUnitPrice.multiply(BigDecimal.valueOf(totalQty));
             totalAmount = totalAmount.add(lineTotal);
 
             OrderItem orderItem = new OrderItem();
             orderItem.setDish(dish);
             orderItem.setDishNameSnapshot(dish.getName());
-            orderItem.setUnitPriceSnapshot(dish.getPrice());
+            orderItem.setUnitPriceSnapshot(effectiveUnitPrice);
             orderItem.setQuantityPerTable(qtyPerTable);
             orderItem.setTotalQuantity(totalQty);
             orderItem.setLineTotal(lineTotal);
             orderItems.add(orderItem);
 
-            // Calculate ingredient demands (BR-04)
+            // Calculate ingredient demands scaled by table size multiplier (BR-04, ISS-29)
             for (RecipeItem recipe : dish.getRecipeItems()) {
                 if (recipe.getIngredient() != null && recipe.getQuantity() != null) {
                     Long ingId = recipe.getIngredient().getId();
-                    BigDecimal recipeDemand = recipe.getQuantity().multiply(BigDecimal.valueOf(totalQty));
+                    BigDecimal recipeDemand = recipe.getQuantity()
+                            .multiply(BigDecimal.valueOf(totalQty))
+                            .multiply(portionMult)
+                            .setScale(3, java.math.RoundingMode.HALF_UP);
                     totalDemandMap.merge(ingId, recipeDemand, BigDecimal::add);
                 }
             }
@@ -349,6 +363,9 @@ public class OrderService {
         order.setEventLatitude(request.getEventLatitude());
         order.setEventLongitude(request.getEventLongitude());
         order.setGuestCount(request.getGuestCount());
+        order.setGuestsPerTable(guestsPerTable);
+        order.setPortionScalePercent(appliedPortionPct);
+        order.setPriceScalePercent(appliedPricePct);
         order.setMenu(selectedMenu);
         order.setMenuNameSnapshot(menuNameSnapshot);
         order.setSubtotalAmount(subtotalAmount);
@@ -664,6 +681,10 @@ public class OrderService {
         if (!Objects.equals(existing.getGuestCount(), request.getGuestCount())) {
             return false;
         }
+        int existingGpt = existing.getGuestsPerTable() != null ? existing.getGuestsPerTable() : 6;
+        if (existingGpt != TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable())) {
+            return false;
+        }
         if (!Objects.equals(coordinate(existing.getEventLatitude()), coordinate(request.getEventLatitude()))
                 || !Objects.equals(coordinate(existing.getEventLongitude()), coordinate(request.getEventLongitude()))) {
             return false;
@@ -717,6 +738,7 @@ public class OrderService {
         sb.append("time:").append(request.getEventDateTime() != null ? request.getEventDateTime().toInstant().getEpochSecond() : "").append("|");
         sb.append("tables:").append(request.getTableCount()).append("|");
         sb.append("guests:").append(request.getGuestCount()).append("|");
+        sb.append("gpt:").append(TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable())).append("|");
         sb.append("loc:").append(trim(request.getEventLocation())).append("|");
         if (request.getEventLatitude() != null && request.getEventLongitude() != null) {
             sb.append("pin:").append(coordinate(request.getEventLatitude())).append(",")

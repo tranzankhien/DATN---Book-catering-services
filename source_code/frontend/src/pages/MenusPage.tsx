@@ -28,6 +28,7 @@ export const MenusPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState<string>('');
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc'>('default');
+  const [guestsPerTableView, setGuestsPerTableView] = useState<6 | 10>(6);
 
   useEffect(() => {
     let mounted = true;
@@ -138,6 +139,23 @@ export const MenusPage: React.FC = () => {
 
           <div className="text-xs text-stone-500 font-medium px-1">
             Hiển thị <span className="font-bold text-stone-900">{filteredMenus.length}</span> thực đơn
+          </div>
+
+          <div className="inline-flex items-center rounded-xl border border-stone-200 bg-stone-50 p-1">
+            {([6, 10] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGuestsPerTableView(g)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  guestsPerTableView === g
+                    ? 'bg-amber-700 text-white'
+                    : 'text-stone-600 hover:bg-white'
+                }`}
+              >
+                Bàn {g} người
+              </button>
+            ))}
           </div>
 
           <Link
@@ -252,10 +270,10 @@ export const MenusPage: React.FC = () => {
                   <div className="flex items-baseline justify-between">
                     <div>
                       <span className="block text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
-                        Đơn giá bàn (10 khách)
+                        Đơn giá bàn ({guestsPerTableView} khách)
                       </span>
                       <span className="text-xl font-bold text-amber-900 tracking-tight">
-                        {formatVnd(menu.pricePerTable)}
+                        {formatVnd(guestsPerTableView === 10 ? (menu.pricePerTable10 ?? menu.pricePerTable) : menu.pricePerTable)}
                       </span>
                     </div>
 
@@ -270,7 +288,7 @@ export const MenusPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => navigate(`/checkout?menuId=${menu.id}`)}
+                      onClick={() => navigate(`/checkout?menuId=${menu.id}&guestsPerTable=${guestsPerTableView}`)}
                       className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs py-2.5 shadow-xs transition-all cursor-pointer"
                     >
                       <Calendar className="h-3.5 w-3.5" />

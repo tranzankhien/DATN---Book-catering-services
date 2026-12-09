@@ -41,6 +41,8 @@ export const AdminBookingSettingsPage: React.FC = () => {
     serviceEndTime: '21:30',
     minLeadTimeHours: 24,
     maxAdvanceBookingDays: 90,
+    table10PortionIncreasePercent: 60,
+    table10PriceIncreasePercent: 60,
     serviceSlots: [],
   });
 
@@ -60,6 +62,8 @@ export const AdminBookingSettingsPage: React.FC = () => {
         serviceEndTime: data.serviceEndTime,
         minLeadTimeHours: data.minLeadTimeHours,
         maxAdvanceBookingDays: data.maxAdvanceBookingDays ?? 90,
+        table10PortionIncreasePercent: data.table10PortionIncreasePercent ?? 60,
+        table10PriceIncreasePercent: data.table10PriceIncreasePercent ?? 60,
         serviceSlots: data.serviceSlots || [],
       });
       setUpdatedMeta({ by: data.updatedBy, at: data.updatedAt });
@@ -484,6 +488,71 @@ export const AdminBookingSettingsPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Card 3: ISS-29 Table 6 vs Table 10 Scaling */}
+        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs space-y-4">
+          <div className="border-b border-stone-100 pb-3.5">
+            <h2 className="text-base font-bold text-stone-900">
+              3. Quy chuẩn co giãn định lượng &amp; giá Bàn 6 vs Bàn 10 người (ISS-29)
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Lấy bàn 6 người/bàn làm mốc chuẩn 100%. Khi khách chọn bàn 10 người/bàn, hệ thống tự tăng định lượng nguyên liệu và đơn giá theo % bên dưới (trừ món có nhập giá bàn 10 riêng).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="table10-portion-pct" className="block text-xs font-semibold text-stone-700 mb-1">
+                % tăng định lượng nguyên liệu bàn 10 (0–200%)
+              </label>
+              <input
+                id="table10-portion-pct"
+                type="number"
+                min={0}
+                max={200}
+                step="0.01"
+                value={form.table10PortionIncreasePercent ?? 60}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    table10PortionIncreasePercent: Math.min(200, Math.max(0, Number(e.target.value) || 0)),
+                  })
+                }
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-bold text-stone-900 focus:border-amber-600 focus:outline-none tabular-nums"
+              />
+            </div>
+            <div>
+              <label htmlFor="table10-price-pct" className="block text-xs font-semibold text-stone-700 mb-1">
+                % tăng giá mặc định bàn 10 (0–200%)
+              </label>
+              <input
+                id="table10-price-pct"
+                type="number"
+                min={0}
+                max={200}
+                step="0.01"
+                value={form.table10PriceIncreasePercent ?? 60}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    table10PriceIncreasePercent: Math.min(200, Math.max(0, Number(e.target.value) || 0)),
+                  })
+                }
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-bold text-stone-900 focus:border-amber-600 focus:outline-none tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-stone-50 border border-stone-200/80 px-4 py-3 text-xs text-stone-700 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Ví dụ quy đổi món chuẩn bàn 6 (<strong>100.000 ₫</strong>, định lượng <strong>1,00 kg</strong>):
+            </span>
+            <span className="font-bold text-amber-800 tabular-nums">
+              Bàn 10 = {(Math.round((100000 * (1 + (form.table10PriceIncreasePercent ?? 60) / 100)) / 1000) * 1000).toLocaleString('vi-VN')} ₫ •{' '}
+              {(1 * (1 + (form.table10PortionIncreasePercent ?? 60) / 100)).toFixed(2)} kg nguyên liệu
+            </span>
           </div>
         </div>
 

@@ -25,7 +25,9 @@ public class UpsertSavedMenuRequest {
 
     @Min(value = 1, message = "Số khách mặc định phải từ 1 trở lên")
     @Max(value = 7500, message = "Số khách mặc định không vượt quá 7500")
-    private Integer defaultGuestCount = 50;
+    private Integer defaultGuestCount;
+
+    private Integer defaultGuestsPerTable;
 
     @Pattern(regexp = "^(MANUAL|AI_RECOMMENDATION)$", message = "Nguồn thực đơn phải là MANUAL hoặc AI_RECOMMENDATION")
     private String source = "MANUAL";
@@ -64,6 +66,14 @@ public class UpsertSavedMenuRequest {
 
     public void setDefaultGuestCount(Integer defaultGuestCount) {
         this.defaultGuestCount = defaultGuestCount;
+    }
+
+    public Integer getDefaultGuestsPerTable() {
+        return defaultGuestsPerTable;
+    }
+
+    public void setDefaultGuestsPerTable(Integer defaultGuestsPerTable) {
+        this.defaultGuestsPerTable = defaultGuestsPerTable;
     }
 
     public String getSource() {
