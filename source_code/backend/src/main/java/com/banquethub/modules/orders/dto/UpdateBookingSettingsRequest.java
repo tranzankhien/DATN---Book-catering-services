@@ -47,9 +47,13 @@ public class UpdateBookingSettingsRequest {
     private List<ServiceSlotDto> serviceSlots;
 
     @NotNull(message = "Thời gian đặt trước tối thiểu (giờ) không được để trống")
-    @Min(value = 1, message = "Thời gian đặt trước tối thiểu phải từ 1 giờ trở lên")
+    @Min(value = 24, message = "Thời gian đặt trước tối thiểu phải từ 24 giờ trở lên")
     @Max(value = 720, message = "Thời gian đặt trước tối thiểu không được vượt quá 720 giờ (30 ngày)")
     private Integer minLeadTimeHours;
+
+    @Min(value = 7, message = "Số ngày cho phép đặt trước tối đa phải từ 7 ngày trở lên")
+    @Max(value = 365, message = "Số ngày cho phép đặt trước tối đa không được vượt quá 365 ngày")
+    private Integer maxAdvanceBookingDays;
 
     public Boolean getDailyLimitEnabled() {
         return dailyLimitEnabled;
@@ -129,5 +133,13 @@ public class UpdateBookingSettingsRequest {
 
     public void setMinLeadTimeHours(Integer minLeadTimeHours) {
         this.minLeadTimeHours = minLeadTimeHours;
+    }
+
+    public Integer getMaxAdvanceBookingDays() {
+        return maxAdvanceBookingDays;
+    }
+
+    public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
+        this.maxAdvanceBookingDays = maxAdvanceBookingDays;
     }
 }

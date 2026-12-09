@@ -29,6 +29,9 @@ public class DishUpsertRequest {
     @DecimalMin(value = "1000", inclusive = true, message = "Giá bán một phần món phải từ 1.000 VND trở lên")
     private BigDecimal price;
 
+    @Size(max = 500, message = "Lý do thay đổi giá không vượt quá 500 ký tự")
+    private String priceChangeReason;
+
     @NotNull(message = "Danh mục món không được để trống")
     private Long categoryId;
 
@@ -102,5 +105,13 @@ public class DishUpsertRequest {
 
     public void setRecipeItems(List<RecipeItemRequest> recipeItems) {
         this.recipeItems = recipeItems;
+    }
+
+    public String getPriceChangeReason() {
+        return priceChangeReason;
+    }
+
+    public void setPriceChangeReason(String priceChangeReason) {
+        this.priceChangeReason = priceChangeReason;
     }
 }

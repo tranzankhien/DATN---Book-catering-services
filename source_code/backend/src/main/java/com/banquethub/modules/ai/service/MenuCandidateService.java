@@ -118,6 +118,35 @@ public class MenuCandidateService {
         return getEligibleCandidates(excludedIngredientsStr, 1);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isSetMenuStockSufficient(List<Dish> dishes, int tableCount) {
+        if (dishes == null || dishes.isEmpty()) return false;
+        int tables = Math.max(1, tableCount);
+        Map<Long, BigDecimal> cumulativeDemand = new HashMap<>();
+        for (Dish dish : dishes) {
+            if (dish.getRecipeItems() == null) continue;
+            for (var r : dish.getRecipeItems()) {
+                if (r.getIngredient() == null || r.getIngredient().getId() == null || r.getQuantity() == null) continue;
+                cumulativeDemand.merge(
+                        r.getIngredient().getId(),
+                        r.getQuantity().multiply(BigDecimal.valueOf(tables)),
+                        BigDecimal::add
+                );
+            }
+        }
+        if (cumulativeDemand.isEmpty()) return true;
+        Map<Long, BigDecimal> availMap = reservationService != null
+                ? reservationService.getAvailableStocks(new ArrayList<>(cumulativeDemand.keySet()))
+                : Collections.emptyMap();
+        for (Map.Entry<Long, BigDecimal> e : cumulativeDemand.entrySet()) {
+            BigDecimal avail = availMap.getOrDefault(e.getKey(), BigDecimal.ZERO);
+            if (avail.compareTo(e.getValue()) < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static List<String> parseExcludedKeywords(String excludedIngredientsStr) {
         if (excludedIngredientsStr == null || excludedIngredientsStr.isBlank()) {
             return Collections.emptyList();

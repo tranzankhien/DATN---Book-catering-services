@@ -4,6 +4,7 @@ import com.banquethub.common.dto.ApiResponse;
 import com.banquethub.modules.catalog.dto.CategoryRequest;
 import com.banquethub.modules.catalog.dto.CategoryResponse;
 import com.banquethub.modules.catalog.dto.DishDetailResponse;
+import com.banquethub.modules.catalog.dto.DishPriceHistoryResponse;
 import com.banquethub.modules.catalog.dto.DishRecipeUpdateRequest;
 import com.banquethub.modules.catalog.dto.DishStatusUpdateRequest;
 import com.banquethub.modules.catalog.dto.DishUpsertRequest;
@@ -140,5 +141,11 @@ public class AdminCatalogController {
     ) {
         DishDetailResponse updated = catalogService.updateDishRecipe(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật công thức định lượng thành công", updated));
+    }
+
+    @GetMapping("/dishes/{id}/price-histories")
+    @Operation(summary = "Admin xem lịch sử thay đổi giá món ăn")
+    public ResponseEntity<ApiResponse<List<DishPriceHistoryResponse>>> getDishPriceHistories(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(catalogService.getDishPriceHistories(id)));
     }
 }

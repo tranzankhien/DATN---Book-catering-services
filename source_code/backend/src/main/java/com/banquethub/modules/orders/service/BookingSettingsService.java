@@ -72,7 +72,7 @@ public class BookingSettingsService {
         dto.setServiceEndTime(settings.getServiceEndTime().format(TIME_FMT));
         dto.setServiceSlots(parseSlots(settings.getServiceSlotsJson()));
         dto.setMinLeadTimeHours(settings.getMinLeadTimeHours() != null ? settings.getMinLeadTimeHours() : 24);
-        dto.setMaxAdvanceBookingDays(null);
+        dto.setMaxAdvanceBookingDays(settings.getMaxAdvanceBookingDays() != null ? settings.getMaxAdvanceBookingDays() : 90);
         return dto;
     }
 
@@ -144,6 +144,16 @@ public class BookingSettingsService {
         CateringBookingSettings settings = settingsRepository.findSingletonForUpdate()
                 .orElseGet(this::createDefaultEntity);
 
+        int maxAdvanceDays = request.getMaxAdvanceBookingDays() != null
+                ? request.getMaxAdvanceBookingDays()
+                : (settings.getMaxAdvanceBookingDays() != null ? settings.getMaxAdvanceBookingDays() : 90);
+        if ((long) maxAdvanceDays * 24L < request.getMinLeadTimeHours()) {
+            throw new BusinessValidationException(String.format(
+                    "Số ngày đặt trước tối đa (%d ngày = %d giờ) phải lớn hơn hoặc bằng thời gian đặt trước tối thiểu (%d giờ).",
+                    maxAdvanceDays, maxAdvanceDays * 24, request.getMinLeadTimeHours()
+            ));
+        }
+
         settings.setDailyLimitEnabled(Boolean.TRUE.equals(request.getDailyLimitEnabled()));
         settings.setMaxOrdersPerDay(request.getMaxOrdersPerDay());
         settings.setSlotLimitEnabled(Boolean.TRUE.equals(request.getSlotLimitEnabled()));
@@ -153,6 +163,7 @@ public class BookingSettingsService {
         settings.setServiceStartTime(startTime);
         settings.setServiceEndTime(endTime);
         settings.setMinLeadTimeHours(request.getMinLeadTimeHours());
+        settings.setMaxAdvanceBookingDays(maxAdvanceDays);
         settings.setUpdatedBy(adminName != null ? adminName : "Admin");
         try {
             settings.setServiceSlotsJson(objectMapper.writeValueAsString(cleanedSlots));
@@ -230,6 +241,7 @@ public class BookingSettingsService {
         resp.setServiceStartTime(settings.getServiceStartTime().format(TIME_FMT));
         resp.setServiceEndTime(settings.getServiceEndTime().format(TIME_FMT));
         resp.setMinLeadTimeHours(settings.getMinLeadTimeHours() != null ? settings.getMinLeadTimeHours() : 24);
+        resp.setMaxAdvanceBookingDays(settings.getMaxAdvanceBookingDays() != null ? settings.getMaxAdvanceBookingDays() : 90);
         resp.setSlots(slotResponses);
         return resp;
     }
@@ -244,7 +256,7 @@ public class BookingSettingsService {
         pub.setServiceStartTime(full.getServiceStartTime());
         pub.setServiceEndTime(full.getServiceEndTime());
         pub.setMinLeadTimeHours(full.getMinLeadTimeHours());
-        pub.setMaxAdvanceBookingDays(null);
+        pub.setMaxAdvanceBookingDays(full.getMaxAdvanceBookingDays());
         List<PublicBookingAvailabilityResponse.PublicSlotAvailabilityDto> pubSlots = new ArrayList<>();
         if (full.getSlots() != null) {
             for (BookingAvailabilityResponse.SlotAvailabilityDto s : full.getSlots()) {
@@ -281,6 +293,14 @@ public class BookingSettingsService {
             throw new BusinessValidationException(String.format(
                     "Thời gian tổ chức tiệc phải cách thời điểm hiện tại tối thiểu %d giờ để nhà hàng chuẩn bị thực đơn và nhân sự chu đáo.",
                     minLead
+            ));
+        }
+
+        int maxAdvanceDays = settings.getMaxAdvanceBookingDays() != null ? settings.getMaxAdvanceBookingDays() : 90;
+        if (eventDateTime.isAfter(now.plusDays(maxAdvanceDays))) {
+            throw new BusinessValidationException(String.format(
+                    "Thời gian tổ chức tiệc không được vượt quá %d ngày kể từ hiện tại.",
+                    maxAdvanceDays
             ));
         }
 
@@ -379,6 +399,7 @@ public class BookingSettingsService {
         s.setServiceStartTime(LocalTime.of(7, 30));
         s.setServiceEndTime(LocalTime.of(21, 30));
         s.setMinLeadTimeHours(24);
+        s.setMaxAdvanceBookingDays(90);
         s.setServiceSlotsJson(
                 "[{\"code\":\"MORNING\",\"name\":\"Ca Sáng\",\"startTime\":\"07:30\",\"endTime\":\"10:30\",\"enabled\":true}," +
                 "{\"code\":\"LUNCH\",\"name\":\"Ca Trưa\",\"startTime\":\"10:30\",\"endTime\":\"14:30\",\"enabled\":true}," +
@@ -433,6 +454,7 @@ public class BookingSettingsService {
         dto.setServiceEndTime(entity.getServiceEndTime().format(TIME_FMT));
         dto.setServiceSlots(parseSlots(entity.getServiceSlotsJson()));
         dto.setMinLeadTimeHours(entity.getMinLeadTimeHours());
+        dto.setMaxAdvanceBookingDays(entity.getMaxAdvanceBookingDays());
         dto.setUpdatedBy(entity.getUpdatedBy());
         dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;

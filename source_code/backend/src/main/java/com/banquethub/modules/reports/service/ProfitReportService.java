@@ -46,7 +46,7 @@ public class ProfitReportService {
         String cogsSql = "SELECT COALESCE(SUM(oic.total_cost), 0) " +
                          "FROM order_ingredient_consumptions oic " +
                          "JOIN orders o ON o.id = oic.order_id " +
-                         "WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ?";
+                         "WHERE o.payment_status = 'PAID' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?";
         BigDecimal materialCost = jdbcTemplate.queryForObject(cogsSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (materialCost == null) materialCost = BigDecimal.ZERO;
@@ -61,6 +61,8 @@ public class ProfitReportService {
         if (spoilageCost == null) spoilageCost = BigDecimal.ZERO;
 
         BigDecimal totalMaterialCost = materialCost.add(spoilageCost);
+        resp.setCogsCost(materialCost);
+        resp.setSpoilageCost(spoilageCost);
         resp.setMaterialCost(totalMaterialCost);
 
         // Lợi nhuận gộp = A - B
@@ -183,7 +185,7 @@ public class ProfitReportService {
 
             // Giá vốn nguyên liệu bán được + tổn thất hao hụt kiểm kê âm tháng này
             BigDecimal mat = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(oic.total_cost), 0) FROM order_ingredient_consumptions oic JOIN orders o ON o.id = oic.order_id WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ?",
+                    "SELECT COALESCE(SUM(oic.total_cost), 0) FROM order_ingredient_consumptions oic JOIN orders o ON o.id = oic.order_id WHERE o.payment_status = 'PAID' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             BigDecimal spoilage = jdbcTemplate.queryForObject(

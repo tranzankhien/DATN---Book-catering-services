@@ -1,9 +1,9 @@
 package com.banquethub.modules.reports.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.modules.reports.dto.*;
-import com.banquethub.modules.reports.service.DashboardService;
-import com.banquethub.modules.reports.service.RevenueReportService;
+import com.banquethub.modules.reports.service.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @RestController
@@ -33,7 +34,8 @@ public class AdminDashboardController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
-        LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1); // Mặc định từ đầu tháng
+        LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         DashboardOverviewResponse data = dashboardService.getOverview(start, end);
         return ResponseEntity.ok(ApiResponse.success(data, "Tải tổng quan kinh doanh thành công"));
     }
@@ -44,7 +46,8 @@ public class AdminDashboardController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
-        LocalDate start = startDate != null ? startDate : end.minusDays(29); // Mặc định 30 ngày
+        LocalDate start = startDate != null ? startDate : end.minusDays(29);
+        validateDateRange(start, end);
         List<TimeSeriesPoint> trend = revenueReportService.getRevenueTrend(start, end);
         return ResponseEntity.ok(ApiResponse.success(trend, "Tải xu hướng doanh thu thành công"));
     }
@@ -56,6 +59,7 @@ public class AdminDashboardController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         List<OrderStatusStatDto> distribution = dashboardService.getOrderStatusDistribution(start, end);
         return ResponseEntity.ok(ApiResponse.success(distribution, "Tải phân bố trạng thái đơn hàng thành công"));
     }
@@ -67,6 +71,7 @@ public class AdminDashboardController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         List<CostBreakdownDto> breakdown = dashboardService.getCostBreakdown(start, end);
         return ResponseEntity.ok(ApiResponse.success(breakdown, "Tải cơ cấu chi phí thành công"));
     }
@@ -75,5 +80,16 @@ public class AdminDashboardController {
     public ResponseEntity<ApiResponse<List<DashboardAlertDto>>> getAlerts() {
         List<DashboardAlertDto> alerts = dashboardService.getAlerts();
         return ResponseEntity.ok(ApiResponse.success(alerts, "Tải danh sách cảnh báo thành công"));
+    }
+
+    private void validateDateRange(LocalDate start, LocalDate end) {
+        if (start != null && end != null) {
+            if (start.isAfter(end)) {
+                throw new BusinessValidationException("Ngày bắt đầu báo cáo (" + start + ") không được lớn hơn ngày kết thúc (" + end + ").");
+            }
+            if (ChronoUnit.DAYS.between(start, end) > 366) {
+                throw new BusinessValidationException("Khoảng thời gian thống kê không được vượt quá 366 ngày.");
+            }
+        }
     }
 }

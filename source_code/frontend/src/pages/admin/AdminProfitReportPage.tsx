@@ -146,7 +146,9 @@ export const AdminProfitReportPage: React.FC = () => {
             {formatVnd(profitData?.materialCost)}
           </div>
           <div className="mt-1 text-[11px] text-stone-500">
-            Snapshot giá vốn xuất kho
+            {profitData?.cogsCost !== undefined || profitData?.spoilageCost !== undefined
+              ? `Xuất tiệc: ${formatVnd(profitData?.cogsCost)} • Hao hụt/Hủy: ${formatVnd(profitData?.spoilageCost)}`
+              : 'Snapshot giá vốn xuất kho'}
           </div>
         </div>
 

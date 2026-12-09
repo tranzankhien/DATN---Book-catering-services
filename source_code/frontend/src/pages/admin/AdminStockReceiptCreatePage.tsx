@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   Receipt,
   Plus,
@@ -33,6 +33,8 @@ interface FormItem {
 
 export const AdminStockReceiptCreatePage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const cloneFromId = searchParams.get('cloneFrom');
   const { showToast } = useToast();
 
   const [suppliers, setSuppliers] = useState<SupplierDto[]>([]);
@@ -64,7 +66,26 @@ export const AdminStockReceiptCreatePage: React.FC = () => {
         ]);
         setSuppliers(supList);
         setIngredients(ingList);
-        if (supList.length > 0) {
+        if (cloneFromId) {
+          try {
+            const sourceReceipt = await inventoryService.getStockReceiptById(Number(cloneFromId));
+            setSupplierId(sourceReceipt.supplierId);
+            setNote(`Tạo lại từ phiếu đã hủy ${sourceReceipt.code}`);
+            if (sourceReceipt.items && sourceReceipt.items.length > 0) {
+              setItems(
+                sourceReceipt.items.map((it, idx) => ({
+                  id: `clone-${idx}-${Date.now()}`,
+                  ingredientId: it.ingredientId,
+                  quantity: Number(it.quantity),
+                  unitPrice: Number(it.unitPrice),
+                  note: it.note || '',
+                }))
+              );
+            }
+          } catch {
+            showToast('Không thể tải dữ liệu từ phiếu gốc để nhân bản.', 'error');
+          }
+        } else if (supList.length > 0) {
           setSupplierId(supList[0].id);
         }
       } catch {

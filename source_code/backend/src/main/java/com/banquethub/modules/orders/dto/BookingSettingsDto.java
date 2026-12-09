@@ -15,6 +15,7 @@ public class BookingSettingsDto {
     private String serviceEndTime;
     private List<ServiceSlotDto> serviceSlots;
     private Integer minLeadTimeHours;
+    private Integer maxAdvanceBookingDays;
     private String updatedBy;
     private OffsetDateTime updatedAt;
 
@@ -96,6 +97,14 @@ public class BookingSettingsDto {
 
     public void setMinLeadTimeHours(Integer minLeadTimeHours) {
         this.minLeadTimeHours = minLeadTimeHours;
+    }
+
+    public Integer getMaxAdvanceBookingDays() {
+        return maxAdvanceBookingDays;
+    }
+
+    public void setMaxAdvanceBookingDays(Integer maxAdvanceBookingDays) {
+        this.maxAdvanceBookingDays = maxAdvanceBookingDays;
     }
 
     public String getUpdatedBy() {

@@ -3,9 +3,11 @@ package com.banquethub.modules.catalog.service;
 import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.DuplicateResourceException;
 import com.banquethub.common.exception.ResourceNotFoundException;
+import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.catalog.dto.CategoryRequest;
 import com.banquethub.modules.catalog.dto.CategoryResponse;
 import com.banquethub.modules.catalog.dto.DishDetailResponse;
+import com.banquethub.modules.catalog.dto.DishPriceHistoryResponse;
 import com.banquethub.modules.catalog.dto.DishRecipeUpdateRequest;
 import com.banquethub.modules.catalog.dto.DishSummaryResponse;
 import com.banquethub.modules.catalog.dto.DishUpsertRequest;
@@ -14,10 +16,12 @@ import com.banquethub.modules.catalog.dto.IngredientResponse;
 import com.banquethub.modules.catalog.dto.RecipeItemRequest;
 import com.banquethub.modules.catalog.entity.Dish;
 import com.banquethub.modules.catalog.entity.DishCategory;
+import com.banquethub.modules.catalog.entity.DishPriceHistory;
 import com.banquethub.modules.catalog.entity.DishStatus;
 import com.banquethub.modules.catalog.entity.Ingredient;
 import com.banquethub.modules.catalog.entity.RecipeItem;
 import com.banquethub.modules.catalog.repository.DishCategoryRepository;
+import com.banquethub.modules.catalog.repository.DishPriceHistoryRepository;
 import com.banquethub.modules.catalog.repository.DishRepository;
 import com.banquethub.modules.catalog.repository.IngredientRepository;
 import com.banquethub.modules.catalog.repository.RecipeItemRepository;
@@ -26,6 +30,8 @@ import com.banquethub.modules.inventory.repository.StockReceiptItemRepository;
 import com.banquethub.modules.menus.entity.Menu;
 import com.banquethub.modules.menus.entity.MenuStatus;
 import com.banquethub.modules.menus.repository.MenuRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -51,6 +57,7 @@ public class CatalogService {
     private final StockReceiptItemRepository stockReceiptItemRepository;
     private final StockMovementRepository stockMovementRepository;
     private final MenuRepository menuRepository;
+    private final DishPriceHistoryRepository dishPriceHistoryRepository;
 
     public CatalogService(
             DishCategoryRepository categoryRepository,
@@ -59,7 +66,8 @@ public class CatalogService {
             RecipeItemRepository recipeItemRepository,
             StockReceiptItemRepository stockReceiptItemRepository,
             StockMovementRepository stockMovementRepository,
-            MenuRepository menuRepository
+            MenuRepository menuRepository,
+            DishPriceHistoryRepository dishPriceHistoryRepository
     ) {
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
@@ -68,6 +76,7 @@ public class CatalogService {
         this.stockReceiptItemRepository = stockReceiptItemRepository;
         this.stockMovementRepository = stockMovementRepository;
         this.menuRepository = menuRepository;
+        this.dishPriceHistoryRepository = dishPriceHistoryRepository;
     }
 
     // =====================================================================
@@ -284,11 +293,14 @@ public class CatalogService {
         DishCategory category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục món với ID: " + request.getCategoryId()));
 
+        BigDecimal oldPrice = dish.getPrice();
+        BigDecimal newPrice = normalizeVndPrice(request.getPrice());
+
         dish.setCode(normalizedCode);
         dish.setName(request.getName().trim());
         dish.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
         dish.setImageUrl(StringUtils.hasText(request.getImageUrl()) ? request.getImageUrl().trim() : null);
-        dish.setPrice(normalizeVndPrice(request.getPrice()));
+        dish.setPrice(newPrice);
         dish.setCategory(category);
         if (request.getStatus() != null) {
             dish.setStatus(request.getStatus());
@@ -304,7 +316,50 @@ public class CatalogService {
         ensureDishHasValidRecipe(dish);
 
         Dish saved = dishRepository.save(dish);
+
+        if (oldPrice != null && newPrice != null && oldPrice.compareTo(newPrice) != 0) {
+            DishPriceHistory ph = new DishPriceHistory();
+            ph.setDish(saved);
+            ph.setOldPrice(oldPrice);
+            ph.setNewPrice(newPrice);
+            ph.setEstimatedCostAtChange(computeEstimatedCost(saved));
+            ph.setReason(StringUtils.hasText(request.getPriceChangeReason())
+                    ? request.getPriceChangeReason().trim()
+                    : "Cập nhật đơn giá món ăn");
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof CustomUserDetails cud) {
+                ph.setChangedById(cud.getId());
+                ph.setChangedByName(StringUtils.hasText(cud.getFullName()) ? cud.getFullName() : cud.getUsername());
+            } else {
+                ph.setChangedByName("ADMIN");
+            }
+            dishPriceHistoryRepository.save(ph);
+        }
+
         return DishDetailResponse.fromEntity(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DishPriceHistoryResponse> getDishPriceHistories(Long dishId) {
+        if (!dishRepository.existsById(dishId)) {
+            throw new ResourceNotFoundException("Không tìm thấy món ăn với ID: " + dishId);
+        }
+        return dishPriceHistoryRepository.findByDishIdOrderByChangedAtDescIdDesc(dishId)
+                .stream()
+                .map(DishPriceHistoryResponse::fromEntity)
+                .toList();
+    }
+
+    private BigDecimal computeEstimatedCost(Dish dish) {
+        BigDecimal total = BigDecimal.ZERO;
+        if (dish.getRecipeItems() != null) {
+            for (RecipeItem r : dish.getRecipeItems()) {
+                if (r.getQuantity() != null && r.getIngredient() != null && r.getIngredient().getAvgUnitCost() != null) {
+                    total = total.add(r.getQuantity().multiply(r.getIngredient().getAvgUnitCost()));
+                }
+            }
+        }
+        return total.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Transactional

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @RestController
@@ -85,6 +86,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         List<TopDishReportDto> dishes = revenueReportService.getTopDishes(start, end, limit);
         return ResponseEntity.ok(ApiResponse.success(dishes, "Tải danh sách món bán chạy thành công"));
     }
@@ -229,6 +231,7 @@ public class AdminReportsController {
         }
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         byte[] csvData = reportExportService.exportCsv(resolvedType, start, end);
 
         String filename = String.format("banquethub_report_%s_%s.csv",
@@ -241,8 +244,13 @@ public class AdminReportsController {
     }
 
     private void validateDateRange(LocalDate start, LocalDate end) {
-        if (start != null && end != null && start.isAfter(end)) {
-            throw new BusinessValidationException("Ngày bắt đầu báo cáo (" + start + ") không được lớn hơn ngày kết thúc (" + end + ").");
+        if (start != null && end != null) {
+            if (start.isAfter(end)) {
+                throw new BusinessValidationException("Ngày bắt đầu báo cáo (" + start + ") không được lớn hơn ngày kết thúc (" + end + ").");
+            }
+            if (ChronoUnit.DAYS.between(start, end) > 366) {
+                throw new BusinessValidationException("Khoảng thời gian thống kê không được vượt quá 366 ngày.");
+            }
         }
     }
 }
