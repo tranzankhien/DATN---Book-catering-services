@@ -261,6 +261,10 @@ export interface StockMovementDto {
   createdAt: string;
 }
 
+export type StockAdjustmentCategory = 'MANUAL_CORRECTION' | 'SPOILAGE' | 'RECEIPT_CANCEL_LOSS';
+
+export type StockAdjustmentApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export interface StockAdjustmentDto {
   id: number;
   code: string;
@@ -270,7 +274,18 @@ export interface StockAdjustmentDto {
   unit: string;
   quantityChange: number;
   reason: string;
+  adjustmentCategory?: StockAdjustmentCategory;
+  evidenceImageUrl?: string | null;
+  unitCostSnapshot?: number | null;
+  estimatedLossAmount?: number | null;
+  currentIngredientStock?: number | null;
+  approvalStatus?: StockAdjustmentApprovalStatus;
+  createdById?: number | null;
   createdByName: string;
+  reviewedById?: number | null;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
   createdAt: string;
 }
 
@@ -278,6 +293,12 @@ export interface StockAdjustmentPayload {
   ingredientId: number;
   quantityChange: number;
   reason: string;
+  adjustmentCategory?: StockAdjustmentCategory;
+  evidenceImageUrl?: string;
+}
+
+export interface ReviewStockAdjustmentPayload {
+  reviewNote?: string;
 }
 
 export interface IngredientStockDetailDto {

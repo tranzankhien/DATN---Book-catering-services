@@ -315,10 +315,12 @@ public class DemoDataInitializer implements ApplicationRunner {
             Long ingId = jdbcTemplate.queryForObject("SELECT id FROM ingredients WHERE code = 'ING-RAU-CU-LAU'", Long.class);
             if (ingId != null) {
                 OffsetDateTime adjTime = now.minusDays(5);
+                BigDecimal ingAvgCost = jdbcTemplate.queryForObject(
+                        "SELECT avg_unit_cost FROM ingredients WHERE id = ?", BigDecimal.class, ingId);
                 jdbcTemplate.update(
-                        "INSERT INTO stock_adjustments (code, ingredient_id, quantity_change, reason, created_by, created_by_name, created_at) " +
-                        "VALUES ('DCK-DEMO-001', ?, -2.000, 'Xuất hủy rau củ dập nát trong quá trình bảo quản lạnh', ?, ?, ?)",
-                        ingId, adminId, adminName, Timestamp.from(adjTime.toInstant())
+                        "INSERT INTO stock_adjustments (code, ingredient_id, quantity_change, reason, adjustment_category, unit_cost_snapshot, approval_status, reviewed_by, reviewed_by_name, reviewed_at, created_by, created_by_name, created_at) " +
+                        "VALUES ('DCK-DEMO-001', ?, -2.000, 'Xuất hủy rau củ dập nát trong quá trình bảo quản lạnh', 'MANUAL_CORRECTION', ?, 'APPROVED', ?, ?, ?, ?, ?, ?)",
+                        ingId, ingAvgCost != null ? ingAvgCost : BigDecimal.ZERO, adminId, adminName, Timestamp.from(adjTime.toInstant()), adminId, adminName, Timestamp.from(adjTime.toInstant())
                 );
             }
         }

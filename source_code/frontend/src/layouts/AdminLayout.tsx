@@ -34,6 +34,8 @@ import {
   SlidersHorizontal,
   Bell,
   AlertTriangle,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -61,9 +63,10 @@ export const AdminLayout: React.FC = () => {
 
   // isHovered: Đang rê chuột vào sidebar khi ở chế độ unpinned
   const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
   // Sidebar mở nếu đang được Ghim HOẶC đang được rê chuột vào
-  const isOpen = isPinned || isHovered;
+  const isOpen = isPinned || isHovered || mobileNavOpen;
 
   const [openCancelRequests, setOpenCancelRequests] = useState<CancellationRequestDto[]>([]);
   const [notifOpen, setNotifOpen] = useState<boolean>(false);
@@ -135,11 +138,21 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-stone-50 text-stone-900 font-sans">
-      {/* Executive Floating/Docked Sidebar with Auto/Pinned Expand */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-stone-950/50 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Executive Floating/Docked Sidebar with Auto/Pinned Expand & Mobile Drawer */}
       <aside
         onMouseEnter={() => !isPinned && setIsHovered(true)}
         onMouseLeave={() => !isPinned && setIsHovered(false)}
-        className={`sticky top-0 h-screen shrink-0 bg-stone-900 text-stone-200 border-r border-stone-800 flex flex-col justify-between z-30 transition-all duration-300 ease-in-out select-none overflow-y-auto overflow-x-hidden ${
+        className={`fixed inset-y-0 left-0 lg:sticky top-0 h-screen shrink-0 bg-stone-900 text-stone-200 border-r border-stone-800 flex flex-col justify-between transition-all duration-300 ease-in-out select-none overflow-y-auto overflow-x-hidden ${
+          mobileNavOpen ? 'translate-x-0 z-50 w-64 shadow-2xl' : '-translate-x-full lg:translate-x-0 lg:z-30'
+        } ${
           isOpen
             ? 'w-64 shadow-xl'
             : 'w-20 shadow-sm'
@@ -1001,13 +1014,23 @@ export const AdminLayout: React.FC = () => {
       {/* Main Content Viewport: Adaptive width that expands and contracts smoothly with aside */}
       <div className="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out">
         {/* Executive Header Bar */}
-        <header className="h-16 border-b border-stone-200 bg-white px-5 sm:px-8 flex items-center justify-between shadow-xs sticky top-0 z-20">
-          <div className="flex items-center gap-3">
+        <header className="h-16 border-b border-stone-200 bg-white px-3.5 sm:px-8 flex items-center justify-between gap-2 shadow-xs sticky top-0 z-20">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {/* Mobile Drawer Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label="Mở thanh điều hướng"
+              className="lg:hidden flex items-center justify-center rounded-lg border border-stone-200 bg-white hover:bg-stone-50 p-1.5 text-stone-700 cursor-pointer shadow-xs shrink-0"
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
             {/* Pin Toggle Button on Header Bar */}
             <button
               type="button"
               onClick={togglePin}
-              className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors cursor-pointer shadow-xs"
+              className="hidden lg:flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors cursor-pointer shadow-xs shrink-0"
               title={
                 isPinned
                   ? 'Bấm để chuyển sang chế độ tự động mở khi rê chuột'
@@ -1027,11 +1050,11 @@ export const AdminLayout: React.FC = () => {
               )}
             </button>
 
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-xs text-stone-500">
-                <span>Quản trị tiệc</span>
-                <span>/</span>
-                <span className="font-semibold text-stone-900">Vận hành thực đơn & kho</span>
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-xs text-stone-500 truncate">
+                <span className="hidden sm:inline">Quản trị tiệc</span>
+                <span className="hidden sm:inline">/</span>
+                <span className="font-semibold text-stone-900 truncate">Vận hành thực đơn & kho</span>
               </div>
               <p className="text-[11px] text-stone-500 hidden md:block">
                 Cơ sở tiệc & kho trung tâm • Tiền tệ VND (UTC+7)

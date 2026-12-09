@@ -4,6 +4,9 @@ import type {
   IngredientDto,
   IngredientStockDetailDto,
   InventorySummaryDto,
+  ReviewStockAdjustmentPayload,
+  StockAdjustmentApprovalStatus,
+  StockAdjustmentCategory,
   StockAdjustmentDto,
   StockAdjustmentPayload,
   StockMovementDto,
@@ -44,6 +47,54 @@ export const inventoryService = {
 
   async adjustStock(payload: StockAdjustmentPayload): Promise<StockAdjustmentDto> {
     const res = await apiClient.post<ApiResponse<StockAdjustmentDto>>('/admin/inventory/adjustments', payload);
+    return res.data.data;
+  },
+
+  async getAdjustments(params?: {
+    category?: StockAdjustmentCategory;
+    approvalStatus?: StockAdjustmentApprovalStatus;
+    ingredientId?: number;
+  }): Promise<StockAdjustmentDto[]> {
+    const res = await apiClient.get<ApiResponse<StockAdjustmentDto[]>>('/admin/inventory/adjustments', { params });
+    return res.data.data;
+  },
+
+  async getPendingAdjustmentsCount(): Promise<number> {
+    const res = await apiClient.get<ApiResponse<{ pendingCount: number }>>('/admin/inventory/adjustments/pending-count');
+    return res.data.data?.pendingCount ?? 0;
+  },
+
+  async approveAdjustment(id: number, payload?: ReviewStockAdjustmentPayload): Promise<StockAdjustmentDto> {
+    const res = await apiClient.post<ApiResponse<StockAdjustmentDto>>(
+      `/admin/inventory/adjustments/${id}/approve`,
+      payload ?? {}
+    );
+    return res.data.data;
+  },
+
+  async rejectAdjustment(id: number, payload: { reviewNote: string }): Promise<StockAdjustmentDto> {
+    const res = await apiClient.post<ApiResponse<StockAdjustmentDto>>(
+      `/admin/inventory/adjustments/${id}/reject`,
+      payload
+    );
+    return res.data.data;
+  },
+
+  async getEmployeeInventoryIngredients(): Promise<IngredientDto[]> {
+    const res = await apiClient.get<ApiResponse<IngredientDto[]>>('/employee/inventory/ingredients');
+    return res.data.data;
+  },
+
+  async getEmployeeSpoilageReports(): Promise<StockAdjustmentDto[]> {
+    const res = await apiClient.get<ApiResponse<StockAdjustmentDto[]>>('/employee/inventory/spoilage-reports');
+    return res.data.data;
+  },
+
+  async createEmployeeSpoilageReport(payload: StockAdjustmentPayload): Promise<StockAdjustmentDto> {
+    const res = await apiClient.post<ApiResponse<StockAdjustmentDto>>('/employee/inventory/spoilage-reports', {
+      ...payload,
+      adjustmentCategory: 'SPOILAGE',
+    });
     return res.data.data;
   },
 

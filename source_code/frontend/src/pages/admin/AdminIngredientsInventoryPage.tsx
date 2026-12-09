@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   Boxes,
   Search,
-  Filter,
   Plus,
   AlertTriangle,
   CheckCircle2,
@@ -14,26 +13,61 @@ import {
   UtensilsCrossed,
   History,
   X,
-  ArrowRight,
   TrendingUp,
+  Camera,
+  Clock,
+  Upload,
+  XCircle,
 } from 'lucide-react';
 import { inventoryService } from '../../services/inventoryService';
 import { catalogService } from '../../services/catalogService';
+import { extractErrorMessage } from '../../services/apiClient';
 import type {
   IngredientDto,
   IngredientStockDetailDto,
   IngredientUpsertPayload,
+  StockAdjustmentApprovalStatus,
+  StockAdjustmentCategory,
+  StockAdjustmentDto,
   StockAdjustmentPayload,
 } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
 import { Pagination, usePagination } from '../../components/common/Pagination';
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+const CATEGORY_LABELS: Record<StockAdjustmentCategory, string> = {
+  MANUAL_CORRECTION: 'Điều chỉnh kiểm kê',
+  SPOILAGE: 'Báo hỏng có ảnh',
+  RECEIPT_CANCEL_LOSS: 'Hao hụt hủy nhập',
+};
+
+const APPROVAL_META: Record<StockAdjustmentApprovalStatus, { label: string; className: string }> = {
+  PENDING: { label: 'Chờ duyệt', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+  APPROVED: { label: 'Đã duyệt', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  REJECTED: { label: 'Đã từ chối', className: 'bg-rose-50 text-rose-800 border-rose-200' },
+};
+
 export const AdminIngredientsInventoryPage: React.FC = () => {
   const [ingredients, setIngredients] = useState<IngredientDto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<'INGREDIENTS' | 'ADJUSTMENTS'>('INGREDIENTS');
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<string>('ACTIVE');
   const [lowStockOnly, setLowStockOnly] = useState<boolean>(false);
+
+  // Adjustments & Spoilage Review Queue
+  const [adjustments, setAdjustments] = useState<StockAdjustmentDto[]>([]);
+  const [loadingAdjustments, setLoadingAdjustments] = useState<boolean>(false);
+  const [pendingCount, setPendingCount] = useState<number>(0);
+  const [adjStatusFilter, setAdjStatusFilter] = useState<'ALL' | StockAdjustmentApprovalStatus>('ALL');
+  const [adjCategoryFilter, setAdjCategoryFilter] = useState<'ALL' | StockAdjustmentCategory>('ALL');
+  const [reviewTarget, setReviewTarget] = useState<StockAdjustmentDto | null>(null);
+  const [reviewAction, setReviewAction] = useState<'APPROVE' | 'REJECT'>('APPROVE');
+  const [reviewNote, setReviewNote] = useState<string>('');
+  const [submittingReview, setSubmittingReview] = useState<boolean>(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   // Detail Modal
   const [selectedIngredientId, setSelectedIngredientId] = useState<number | null>(null);
@@ -42,8 +76,11 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
 
   // Adjust Stock Modal
   const [adjustTarget, setAdjustTarget] = useState<IngredientDto | null>(null);
+  const [adjustCategory, setAdjustCategory] = useState<'MANUAL_CORRECTION' | 'SPOILAGE'>('MANUAL_CORRECTION');
   const [adjustQtyChange, setAdjustQtyChange] = useState<string>('');
   const [adjustReason, setAdjustReason] = useState<string>('');
+  const [adjustEvidenceUrl, setAdjustEvidenceUrl] = useState<string>('');
+  const [uploadingEvidence, setUploadingEvidence] = useState<boolean>(false);
   const [submittingAdjust, setSubmittingAdjust] = useState<boolean>(false);
 
   // Create Ingredient Modal
@@ -89,9 +126,88 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
     }
   };
 
+  const loadAdjustments = async () => {
+    try {
+      setLoadingAdjustments(true);
+      const [list, count] = await Promise.all([
+        inventoryService.getAdjustments({
+          approvalStatus: adjStatusFilter === 'ALL' ? undefined : adjStatusFilter,
+          category: adjCategoryFilter === 'ALL' ? undefined : adjCategoryFilter,
+        }),
+        inventoryService.getPendingAdjustmentsCount().catch(() => 0),
+      ]);
+      setAdjustments(list || []);
+      setPendingCount(count);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể tải danh sách phiếu báo hỏng / điều chỉnh kho'), 'error');
+    } finally {
+      setLoadingAdjustments(false);
+    }
+  };
+
   useEffect(() => {
     loadIngredients();
   }, [searchKeyword, activeFilter, lowStockOnly]);
+
+  useEffect(() => {
+    void loadAdjustments();
+  }, [adjStatusFilter, adjCategoryFilter]);
+
+  const handleAdjustEvidenceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes((file.type || '').toLowerCase())) {
+      showToast('Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF.', 'error');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      showToast('Dung lượng ảnh minh chứng tối đa 5MB.', 'error');
+      e.target.value = '';
+      return;
+    }
+    try {
+      setUploadingEvidence(true);
+      const uploaded = await inventoryService.uploadEvidenceImage(file);
+      setAdjustEvidenceUrl(uploaded.url);
+      showToast('Tải ảnh minh chứng thành công.', 'success');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể tải ảnh minh chứng'), 'error');
+    } finally {
+      setUploadingEvidence(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewTarget) return;
+    if (reviewAction === 'REJECT' && !reviewNote.trim()) {
+      showToast('Vui lòng nhập lý do từ chối phiếu báo hỏng.', 'error');
+      return;
+    }
+    try {
+      setSubmittingReview(true);
+      if (reviewAction === 'APPROVE') {
+        await inventoryService.approveAdjustment(reviewTarget.id, {
+          reviewNote: reviewNote.trim() || undefined,
+        });
+        showToast(`Đã duyệt phiếu ${reviewTarget.code} và trừ tồn kho!`, 'success');
+      } else {
+        await inventoryService.rejectAdjustment(reviewTarget.id, {
+          reviewNote: reviewNote.trim(),
+        });
+        showToast(`Đã từ chối phiếu ${reviewTarget.code}.`, 'info');
+      }
+      setReviewTarget(null);
+      setReviewNote('');
+      await Promise.all([loadAdjustments(), loadIngredients()]);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể xử lý duyệt phiếu báo hỏng'), 'error');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   const openDetail = async (id: number) => {
     try {
@@ -115,8 +231,24 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       showToast('Số lượng điều chỉnh phải khác 0', 'error');
       return;
     }
+    if (Math.abs(qty) < 0.001) {
+      showToast('Số lượng điều chỉnh tối thiểu là ±0.001', 'error');
+      return;
+    }
+    if (adjustCategory === 'SPOILAGE' && qty >= 0) {
+      showToast('Phiếu báo hỏng bắt buộc nhập số lượng âm (VD: -2.5).', 'error');
+      return;
+    }
+    if (adjustTarget.currentStock + qty < 0) {
+      showToast('Không thể điều chỉnh làm tồn kho âm.', 'error');
+      return;
+    }
     if (!adjustReason.trim()) {
       showToast('Lý do điều chỉnh là bắt buộc', 'error');
+      return;
+    }
+    if (adjustCategory === 'SPOILAGE' && !adjustEvidenceUrl.trim()) {
+      showToast('Phiếu báo hỏng bắt buộc phải tải lên ảnh minh chứng.', 'error');
       return;
     }
 
@@ -126,19 +258,27 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
         ingredientId: adjustTarget.id,
         quantityChange: qty,
         reason: adjustReason.trim(),
+        adjustmentCategory: adjustCategory,
+        evidenceImageUrl: adjustEvidenceUrl.trim() || undefined,
       };
-      await inventoryService.adjustStock(payload);
-      showToast('Điều chỉnh tồn kho thành công!', 'success');
+      const res = await inventoryService.adjustStock(payload);
+      showToast(
+        res.approvalStatus === 'PENDING'
+          ? `Đã tạo phiếu báo hỏng ${res.code} (chờ duyệt trong tab Phiếu báo hỏng & Điều chỉnh).`
+          : 'Điều chỉnh tồn kho thành công!',
+        'success'
+      );
       setAdjustTarget(null);
+      setAdjustCategory('MANUAL_CORRECTION');
       setAdjustQtyChange('');
       setAdjustReason('');
-      loadIngredients();
+      setAdjustEvidenceUrl('');
+      await Promise.all([loadIngredients(), loadAdjustments()]);
       if (selectedIngredientId === adjustTarget.id) {
         openDetail(adjustTarget.id);
       }
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Lỗi khi điều chỉnh tồn kho';
-      showToast(msg, 'error');
+      showToast(extractErrorMessage(err, 'Lỗi khi điều chỉnh tồn kho'), 'error');
     } finally {
       setSubmittingAdjust(false);
     }
@@ -296,6 +436,63 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Pending Spoilage Notification Banner + Tab Switcher */}
+      {pendingCount > 0 && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-amber-900">
+            <Camera className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold">Có {pendingCount} phiếu báo hỏng nguyên liệu đang chờ Admin kiểm ảnh và duyệt</p>
+              <p className="text-amber-800/90 mt-0.5">
+                Tồn kho thực tế và chi phí hao hụt P&amp;L chỉ cập nhật sau khi phiếu được duyệt chính thức.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('ADJUSTMENTS');
+              setAdjStatusFilter('PENDING');
+            }}
+            className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shrink-0 cursor-pointer self-start sm:self-auto"
+          >
+            Xem hàng chờ duyệt ({pendingCount})
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('INGREDIENTS')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            activeTab === 'INGREDIENTS'
+              ? 'bg-stone-900 text-white shadow-xs'
+              : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
+          }`}
+        >
+          Danh sách tồn kho ({ingredients.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('ADJUSTMENTS')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            activeTab === 'ADJUSTMENTS'
+              ? 'bg-stone-900 text-white shadow-xs'
+              : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
+          }`}
+        >
+          <span>Phiếu báo hỏng &amp; Điều chỉnh ({adjustments.length})</span>
+          {pendingCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white tabular-nums">
+              {pendingCount} chờ
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'INGREDIENTS' ? (
+        <>
       {/* Filter & Search Bar */}
       <div className="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1">
@@ -466,11 +663,13 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                             type="button"
                             onClick={() => {
                               setAdjustTarget(item);
+                              setAdjustCategory('MANUAL_CORRECTION');
                               setAdjustQtyChange('');
                               setAdjustReason('');
+                              setAdjustEvidenceUrl('');
                             }}
                             className="p-1.5 rounded-lg text-stone-500 hover:text-blue-700 hover:bg-blue-50 transition-colors"
-                            title="Điều chỉnh tồn kho thủ công"
+                            title="Điều chỉnh tồn kho hoặc báo hỏng có ảnh"
                           >
                             <SlidersHorizontal className="h-4 w-4" />
                           </button>
@@ -506,6 +705,185 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
           </div>
         )}
       </div>
+        </>
+      ) : (
+        <div className="space-y-4">
+          {/* Adjustment Filter Bar */}
+          <div className="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                aria-label="Lọc trạng thái duyệt"
+                value={adjStatusFilter}
+                onChange={(e) => setAdjStatusFilter(e.target.value as 'ALL' | StockAdjustmentApprovalStatus)}
+                className="px-3 py-2 rounded-xl border border-stone-200 bg-white font-medium text-stone-700"
+              >
+                <option value="ALL">Tất cả trạng thái duyệt</option>
+                <option value="PENDING">Chờ Admin duyệt</option>
+                <option value="APPROVED">Đã duyệt</option>
+                <option value="REJECTED">Đã từ chối</option>
+              </select>
+
+              <select
+                aria-label="Lọc loại điều chỉnh"
+                value={adjCategoryFilter}
+                onChange={(e) => setAdjCategoryFilter(e.target.value as 'ALL' | StockAdjustmentCategory)}
+                className="px-3 py-2 rounded-xl border border-stone-200 bg-white font-medium text-stone-700"
+              >
+                <option value="ALL">Tất cả phân loại</option>
+                <option value="SPOILAGE">Báo hỏng có ảnh (SPOILAGE)</option>
+                <option value="MANUAL_CORRECTION">Kiểm kê thủ công</option>
+                <option value="RECEIPT_CANCEL_LOSS">Hao hụt hủy nhập</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={loadAdjustments}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 font-semibold cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingAdjustments ? 'animate-spin text-amber-700' : ''}`} />
+              <span>Làm mới danh sách</span>
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-stone-200/80 shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
+                    <th className="py-3 px-4 whitespace-nowrap">Mã phiếu</th>
+                    <th className="py-3 px-4 min-w-[170px]">Nguyên liệu</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Phân loại</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Số lượng</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Giá vốn &amp; Tổn thất</th>
+                    <th className="py-3 px-4 text-center whitespace-nowrap">Minh chứng</th>
+                    <th className="py-3 px-4 text-center whitespace-nowrap">Trạng thái</th>
+                    <th className="py-3 px-4 min-w-[190px]">Lý do &amp; Phản hồi</th>
+                    <th className="py-3 px-4 text-center whitespace-nowrap">Xử lý</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {loadingAdjustments && adjustments.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-12 text-center text-stone-400">
+                        Đang tải danh sách phiếu báo hỏng &amp; điều chỉnh...
+                      </td>
+                    </tr>
+                  ) : adjustments.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-12 text-center text-stone-500">
+                        Không có phiếu báo hỏng hoặc điều chỉnh kho nào khớp bộ lọc.
+                      </td>
+                    </tr>
+                  ) : (
+                    adjustments.map((adj) => {
+                      const stKey = (adj.approvalStatus || 'APPROVED') as StockAdjustmentApprovalStatus;
+                      const stMeta = APPROVAL_META[stKey] || APPROVAL_META.APPROVED;
+                      const catKey = (adj.adjustmentCategory || 'MANUAL_CORRECTION') as StockAdjustmentCategory;
+                      return (
+                        <tr key={adj.id} className={stKey === 'PENDING' ? 'bg-amber-50/40' : 'hover:bg-stone-50/70'}>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <div className="font-bold text-stone-900 tabular-nums">{adj.code}</div>
+                            <div className="text-[11px] text-stone-400">{formatDateTime(adj.createdAt)}</div>
+                            <div className="text-[11px] text-stone-500">Lập: {adj.createdByName}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-stone-900">{adj.ingredientName}</div>
+                            <div className="text-[11px] text-stone-400 tabular-nums">{adj.ingredientCode}</div>
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-semibold border border-stone-200">
+                              {CATEGORY_LABELS[catKey] || catKey}
+                            </span>
+                          </td>
+                          <td
+                            className={`py-3 px-4 text-right font-bold tabular-nums whitespace-nowrap ${
+                              adj.quantityChange < 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {adj.quantityChange > 0 ? `+${adj.quantityChange}` : adj.quantityChange} {adj.unit}
+                          </td>
+                          <td className="py-3 px-4 text-right tabular-nums whitespace-nowrap">
+                            <div className="font-semibold text-stone-800">
+                              {adj.unitCostSnapshot != null ? `${formatVnd(adj.unitCostSnapshot)} / ${adj.unit}` : 'Chưa chốt giá'}
+                            </div>
+                            {adj.estimatedLossAmount != null && adj.estimatedLossAmount > 0 && (
+                              <div className="text-[11px] text-rose-700 font-bold">
+                                Tổn thất: {formatVnd(adj.estimatedLossAmount)}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-center whitespace-nowrap">
+                            {adj.evidenceImageUrl ? (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewImageUrl(adj.evidenceImageUrl!)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-stone-200 hover:border-amber-500 hover:bg-amber-50 font-semibold text-stone-700 cursor-pointer"
+                              >
+                                <Eye className="h-3.5 w-3.5 text-amber-700" />
+                                <span>Xem ảnh</span>
+                              </button>
+                            ) : (
+                              <span className="text-stone-400">—</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-center whitespace-nowrap">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${stMeta.className}`}>
+                              {stKey === 'PENDING' && <Clock className="h-3 w-3" />}
+                              {stKey === 'APPROVED' && <CheckCircle2 className="h-3 w-3" />}
+                              {stKey === 'REJECTED' && <XCircle className="h-3 w-3" />}
+                              {stMeta.label}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-stone-700">
+                            <div>{adj.reason}</div>
+                            {adj.reviewedByName && (
+                              <div className="text-[11px] text-stone-500 mt-1">
+                                Duyệt: <span className="font-semibold">{adj.reviewedByName}</span>
+                                {adj.reviewNote ? ` - "${adj.reviewNote}"` : ''}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-center whitespace-nowrap">
+                            {stKey === 'PENDING' ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReviewTarget(adj);
+                                    setReviewAction('APPROVE');
+                                    setReviewNote('');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                                >
+                                  Duyệt
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReviewTarget(adj);
+                                    setReviewAction('REJECT');
+                                    setReviewNote('');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer"
+                                >
+                                  Từ chối
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-stone-400 text-[11px]">Đã chốt</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Ingredient Detail & Recipe Usage Modal */}
       {selectedIngredientId &&
@@ -642,18 +1020,21 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
         document.body
       )}
 
-      {/* Adjust Stock Modal */}
+      {/* Adjust Stock / Spoilage Modal */}
       {adjustTarget &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
             <form
               onSubmit={handleAdjustSubmit}
-              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150"
+              noValidate
+              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150 my-8"
             >
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="h-5 w-5 text-blue-600" />
-                <h3 className="text-base font-bold text-stone-900">Điều Chỉnh Tồn Kho Thủ Công</h3>
+                <h3 className="text-base font-bold text-stone-900">
+                  {adjustCategory === 'SPOILAGE' ? 'Báo Hỏng Có Ảnh Minh Chứng' : 'Điều Chỉnh Tồn Kho Thủ Công'}
+                </h3>
               </div>
               <button
                 type="button"
@@ -661,6 +1042,31 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                 className="p-1 rounded-lg text-stone-400 hover:text-stone-700"
               >
                 <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setAdjustCategory('MANUAL_CORRECTION')}
+                className={`py-2 px-3 rounded-xl font-bold border transition-colors cursor-pointer ${
+                  adjustCategory === 'MANUAL_CORRECTION'
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
+                }`}
+              >
+                Kiểm kê thủ công
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdjustCategory('SPOILAGE')}
+                className={`py-2 px-3 rounded-xl font-bold border transition-colors cursor-pointer ${
+                  adjustCategory === 'SPOILAGE'
+                    ? 'bg-amber-700 text-white border-amber-700'
+                    : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
+                }`}
+              >
+                Báo hỏng có ảnh
               </button>
             </div>
 
@@ -681,13 +1087,16 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-stone-700 mb-1">
-                  Số lượng thay đổi (+ để tăng, - để giảm) <span className="text-rose-500">*</span>
+                  {adjustCategory === 'SPOILAGE'
+                    ? 'Số lượng hư hỏng (nhập số âm, VD: -2.5)'
+                    : 'Số lượng thay đổi (+ để tăng, - để giảm)'}{' '}
+                  <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <input
                     type="number"
                     step="0.001"
-                    placeholder="VD: 5 hoặc -2.5"
+                    placeholder={adjustCategory === 'SPOILAGE' ? 'VD: -2.5' : 'VD: 5 hoặc -2.5'}
                     value={adjustQtyChange}
                     onChange={(e) => setAdjustQtyChange(e.target.value)}
                     required
@@ -726,6 +1135,48 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                   className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600"
                 />
               </div>
+
+              <div>
+                <label htmlFor="admin-adjust-evidence-input" className="block font-bold text-stone-700 mb-1">
+                  Ảnh minh chứng {adjustCategory === 'SPOILAGE' ? <span className="text-rose-500">* (Bắt buộc)</span> : '(tùy chọn)'}
+                </label>
+                <label
+                  htmlFor="admin-adjust-evidence-input"
+                  className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 p-3 cursor-pointer hover:border-amber-600 hover:bg-amber-50/40"
+                >
+                  <Upload className="h-4 w-4 text-amber-700" />
+                  <span className="font-semibold text-stone-700">
+                    {uploadingEvidence ? 'Đang tải ảnh...' : 'Tải ảnh minh chứng (tối đa 5MB)'}
+                  </span>
+                  <input
+                    id="admin-adjust-evidence-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleAdjustEvidenceUpload}
+                    disabled={uploadingEvidence}
+                    className="sr-only"
+                  />
+                </label>
+                {adjustEvidenceUrl && (
+                  <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-2">
+                    <img
+                      src={adjustEvidenceUrl}
+                      alt="Ảnh minh chứng"
+                      className="h-12 w-12 rounded-lg object-cover border border-stone-200"
+                    />
+                    <span className="flex-1 text-[11px] text-emerald-800 font-semibold truncate">
+                      {adjustEvidenceUrl}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAdjustEvidenceUrl('')}
+                      className="text-rose-600 font-semibold px-2 py-1"
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
@@ -738,16 +1189,141 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                disabled={submittingAdjust}
+                disabled={submittingAdjust || uploadingEvidence}
                 className="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
               >
-                {submittingAdjust ? 'Đang lưu...' : 'Lưu Điều Chỉnh'}
+                {submittingAdjust
+                  ? 'Đang lưu...'
+                  : adjustCategory === 'SPOILAGE'
+                    ? 'Tạo Phiếu Chờ Duyệt'
+                    : 'Lưu Điều Chỉnh'}
               </button>
             </div>
           </form>
         </div>,
         document.body
       )}
+
+      {/* Review Spoilage Modal */}
+      {reviewTarget &&
+        createPortal(
+          <div className="fixed inset-0 z-[105] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <form
+              onSubmit={handleReviewSubmit}
+              noValidate
+              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+                <h3 className="text-base font-bold text-stone-900">
+                  {reviewAction === 'APPROVE' ? `Duyệt phiếu báo hỏng ${reviewTarget.code}` : `Từ chối phiếu ${reviewTarget.code}`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setReviewTarget(null)}
+                  className="p-1 rounded-lg text-stone-400 hover:text-stone-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="bg-stone-50 rounded-xl p-3 text-xs space-y-1.5 border border-stone-200">
+                <div>
+                  <span className="text-stone-500">Nguyên liệu: </span>
+                  <span className="font-bold text-stone-900">{reviewTarget.ingredientName}</span>
+                </div>
+                <div>
+                  <span className="text-stone-500">Số lượng hủy: </span>
+                  <span className="font-bold text-rose-700 tabular-nums">
+                    {reviewTarget.quantityChange} {reviewTarget.unit}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-stone-500">Lý do: </span>
+                  <span className="text-stone-800">{reviewTarget.reason}</span>
+                </div>
+                {reviewTarget.evidenceImageUrl && (
+                  <div className="pt-1">
+                    <img
+                      src={reviewTarget.evidenceImageUrl}
+                      alt="Minh chứng báo hỏng"
+                      className="w-full max-h-48 object-contain rounded-lg border border-stone-200 bg-white"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="text-xs">
+                <label htmlFor="admin-review-note" className="block font-bold text-stone-700 mb-1">
+                  Ghi chú duyệt {reviewAction === 'REJECT' && <span className="text-rose-500">* (Bắt buộc)</span>}
+                </label>
+                <textarea
+                  id="admin-review-note"
+                  rows={3}
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder={
+                    reviewAction === 'APPROVE'
+                      ? 'Ghi chú kiểm tra (tùy chọn)...'
+                      : 'Nhập rõ lý do từ chối phiếu báo hỏng...'
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+                <button
+                  type="button"
+                  onClick={() => setReviewTarget(null)}
+                  className="px-3 py-2 text-xs font-semibold rounded-xl text-stone-600 hover:bg-stone-100"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingReview}
+                  className={`px-4 py-2 text-xs font-bold rounded-xl text-white cursor-pointer disabled:opacity-50 ${
+                    reviewAction === 'APPROVE' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
+                  }`}
+                >
+                  {submittingReview
+                    ? 'Đang xử lý...'
+                    : reviewAction === 'APPROVE'
+                      ? 'Xác nhận duyệt & Trừ kho'
+                      : 'Xác nhận từ chối'}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
+
+      {/* Evidence Preview Modal */}
+      {previewImageUrl &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[110] bg-stone-950/80 flex items-center justify-center p-4"
+            onClick={() => setPreviewImageUrl(null)}
+          >
+            <div className="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-stone-900">Ảnh minh chứng nguyên liệu hư hỏng</span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewImageUrl(null)}
+                  className="p-1 rounded-lg text-stone-500 hover:bg-stone-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <img
+                src={previewImageUrl}
+                alt="Ảnh minh chứng báo hỏng"
+                className="w-full max-h-[70vh] object-contain rounded-xl bg-stone-100"
+              />
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Create Ingredient Modal */}
       {showCreateModal &&

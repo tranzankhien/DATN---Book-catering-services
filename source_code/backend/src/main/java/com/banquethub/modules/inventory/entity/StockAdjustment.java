@@ -4,6 +4,8 @@ import com.banquethub.modules.catalog.entity.Ingredient;
 import com.banquethub.modules.users.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -49,6 +51,33 @@ public class StockAdjustment {
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "adjustment_category", nullable = false, length = 30)
+    private StockAdjustmentCategory adjustmentCategory = StockAdjustmentCategory.MANUAL_CORRECTION;
+
+    @Column(name = "evidence_image_url", length = 500)
+    private String evidenceImageUrl;
+
+    @Column(name = "unit_cost_snapshot", precision = 18, scale = 4)
+    private BigDecimal unitCostSnapshot;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status", nullable = false, length = 20)
+    private StockAdjustmentApprovalStatus approvalStatus = StockAdjustmentApprovalStatus.APPROVED;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewed_by")
+    private User reviewedBy;
+
+    @Column(name = "reviewed_by_name", length = 120)
+    private String reviewedByName;
+
+    @Column(name = "reviewed_at")
+    private OffsetDateTime reviewedAt;
+
+    @Column(name = "review_note", length = 500)
+    private String reviewNote;
 
     public StockAdjustment() {
     }
@@ -122,6 +151,70 @@ public class StockAdjustment {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public StockAdjustmentCategory getAdjustmentCategory() {
+        return adjustmentCategory;
+    }
+
+    public void setAdjustmentCategory(StockAdjustmentCategory adjustmentCategory) {
+        this.adjustmentCategory = adjustmentCategory;
+    }
+
+    public String getEvidenceImageUrl() {
+        return evidenceImageUrl;
+    }
+
+    public void setEvidenceImageUrl(String evidenceImageUrl) {
+        this.evidenceImageUrl = evidenceImageUrl;
+    }
+
+    public BigDecimal getUnitCostSnapshot() {
+        return unitCostSnapshot;
+    }
+
+    public void setUnitCostSnapshot(BigDecimal unitCostSnapshot) {
+        this.unitCostSnapshot = unitCostSnapshot;
+    }
+
+    public StockAdjustmentApprovalStatus getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(StockAdjustmentApprovalStatus approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public User getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public void setReviewedBy(User reviewedBy) {
+        this.reviewedBy = reviewedBy;
+    }
+
+    public String getReviewedByName() {
+        return reviewedByName;
+    }
+
+    public void setReviewedByName(String reviewedByName) {
+        this.reviewedByName = reviewedByName;
+    }
+
+    public OffsetDateTime getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(OffsetDateTime reviewedAt) {
+        this.reviewedAt = reviewedAt;
+    }
+
+    public String getReviewNote() {
+        return reviewNote;
+    }
+
+    public void setReviewNote(String reviewNote) {
+        this.reviewNote = reviewNote;
     }
 }
 

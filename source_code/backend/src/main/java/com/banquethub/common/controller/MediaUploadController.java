@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -44,7 +45,7 @@ public class MediaUploadController {
             throw new BusinessValidationException("Vui lòng chọn tệp hình ảnh để tải lên.");
         }
         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            throw new BusinessValidationException("Kích thước ảnh không được vượt quá 5MB.");
+            throw new MaxUploadSizeExceededException(MAX_FILE_SIZE_BYTES);
         }
         String contentType = file.getContentType() != null ? file.getContentType().toLowerCase() : "";
         if (!ALLOWED_CONTENT_TYPES.contains(contentType)) {

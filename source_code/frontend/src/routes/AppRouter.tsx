@@ -95,6 +95,10 @@ const EmployeeOrderDetailPage = lazyNamed(() => import('../pages/employee/Employ
 const EmployeeMyAttendancePage = lazyNamed(() => import('../pages/employee/EmployeeMyAttendancePage'), 'EmployeeMyAttendancePage');
 const EmployeeMyPayrollsPage = lazyNamed(() => import('../pages/employee/EmployeeMyPayrollsPage'), 'EmployeeMyPayrollsPage');
 const EmployeeStockExportsPage = lazyNamed(() => import('../pages/employee/EmployeeStockExportsPage'), 'EmployeeStockExportsPage');
+const EmployeeSpoilageReportsPage = lazyNamed(
+  () => import('../pages/employee/EmployeeSpoilageReportsPage'),
+  'EmployeeSpoilageReportsPage'
+);
 
 export const AppRouter: React.FC = () => {
   return (
@@ -208,6 +212,14 @@ export const AppRouter: React.FC = () => {
             element={
               <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
                 <EmployeeStockExportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/employee/spoilage-reports"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+                <EmployeeSpoilageReportsPage />
               </ProtectedRoute>
             }
           />

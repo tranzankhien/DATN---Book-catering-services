@@ -2,6 +2,7 @@ package com.banquethub.modules.inventory.service;
 
 import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.ResourceNotFoundException;
+import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.catalog.dto.IngredientResponse;
 import com.banquethub.modules.catalog.entity.Ingredient;
 import com.banquethub.modules.catalog.entity.RecipeItem;
@@ -9,6 +10,7 @@ import com.banquethub.modules.catalog.repository.IngredientRepository;
 import com.banquethub.modules.catalog.repository.RecipeItemRepository;
 import com.banquethub.modules.inventory.dto.IngredientStockDetailResponse;
 import com.banquethub.modules.inventory.dto.InventorySummaryResponse;
+import com.banquethub.modules.inventory.dto.ReviewStockAdjustmentRequest;
 import com.banquethub.modules.inventory.dto.StockAdjustmentRequest;
 import com.banquethub.modules.inventory.dto.StockAdjustmentResponse;
 import com.banquethub.modules.inventory.dto.StockMovementResponse;
@@ -16,6 +18,8 @@ import com.banquethub.modules.inventory.dto.StockReceiptResponse;
 import com.banquethub.modules.inventory.entity.MovementType;
 import com.banquethub.modules.inventory.entity.ReferenceType;
 import com.banquethub.modules.inventory.entity.StockAdjustment;
+import com.banquethub.modules.inventory.entity.StockAdjustmentApprovalStatus;
+import com.banquethub.modules.inventory.entity.StockAdjustmentCategory;
 import com.banquethub.modules.inventory.entity.StockMovement;
 import com.banquethub.modules.inventory.entity.StockReceipt;
 import com.banquethub.modules.inventory.repository.StockAdjustmentRepository;
@@ -24,7 +28,9 @@ import com.banquethub.modules.inventory.repository.StockReceiptItemRepository;
 import com.banquethub.modules.inventory.repository.StockReceiptRepository;
 import com.banquethub.modules.reservations.repository.StockReservationRepository;
 import com.banquethub.modules.users.entity.User;
+import com.banquethub.modules.users.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -51,6 +57,7 @@ public class InventoryService {
     private final StockReceiptRepository stockReceiptRepository;
     private final StockReceiptItemRepository stockReceiptItemRepository;
     private final StockReservationRepository stockReservationRepository;
+    private final UserRepository userRepository;
 
     public InventoryService(
             IngredientRepository ingredientRepository,
@@ -59,7 +66,8 @@ public class InventoryService {
             StockAdjustmentRepository stockAdjustmentRepository,
             StockReceiptRepository stockReceiptRepository,
             StockReceiptItemRepository stockReceiptItemRepository,
-            StockReservationRepository stockReservationRepository
+            StockReservationRepository stockReservationRepository,
+            UserRepository userRepository
     ) {
         this.ingredientRepository = ingredientRepository;
         this.recipeItemRepository = recipeItemRepository;
@@ -68,6 +76,7 @@ public class InventoryService {
         this.stockReceiptRepository = stockReceiptRepository;
         this.stockReceiptItemRepository = stockReceiptItemRepository;
         this.stockReservationRepository = stockReservationRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -166,22 +175,172 @@ public class InventoryService {
     }
 
     @Transactional
+    public StockAdjustmentResponse adjustStock(StockAdjustmentRequest request, CustomUserDetails currentUserDetails) {
+        return adjustStock(request, resolveUser(currentUserDetails));
+    }
+
+    @Transactional
     public StockAdjustmentResponse adjustStock(StockAdjustmentRequest request, User currentUser) {
-        if (request.getQuantityChange() == null || request.getQuantityChange().compareTo(BigDecimal.ZERO) == 0) {
-            throw new BusinessValidationException("Số lượng điều chỉnh kho phải khác 0");
-        }
-        if (!StringUtils.hasText(request.getReason())) {
-            throw new BusinessValidationException("Lý do điều chỉnh tồn kho bắt buộc phải nhập");
+        StockAdjustmentCategory category = request.getAdjustmentCategory() != null
+                ? request.getAdjustmentCategory()
+                : StockAdjustmentCategory.MANUAL_CORRECTION;
+
+        if (category == StockAdjustmentCategory.RECEIPT_CANCEL_LOSS) {
+            throw new BusinessValidationException("Loại điều chỉnh RECEIPT_CANCEL_LOSS chỉ được hệ thống tạo tự động khi hủy phiếu nhập kho.");
         }
 
-        BigDecimal change = request.getQuantityChange().setScale(3, RoundingMode.HALF_UP);
-        if (change.compareTo(BigDecimal.ZERO) == 0) {
-            throw new BusinessValidationException("Số lượng điều chỉnh kho quá nhỏ hoặc bằng 0 (độ chính xác tối đa 3 chữ số thập phân, tối thiểu ±0.001)");
+        if (category == StockAdjustmentCategory.SPOILAGE) {
+            return createSpoilageReportInternal(request, currentUser);
         }
+
+        BigDecimal change = validateAndNormalizeQuantityChange(request.getQuantityChange());
+        String reason = validateReason(request.getReason());
+        String evidenceUrl = validateEvidenceImageUrl(request.getEvidenceImageUrl(), false);
 
         Ingredient ingredient = ingredientRepository.findByIdForUpdate(request.getIngredientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu với ID: " + request.getIngredientId()));
 
+        String adjCode = String.format("DC-%06d", stockAdjustmentRepository.getNextAdjustmentCodeSeq());
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+
+        StockAdjustment adjustment = new StockAdjustment();
+        adjustment.setCode(adjCode);
+        adjustment.setIngredient(ingredient);
+        adjustment.setQuantityChange(change);
+        adjustment.setReason(reason);
+        adjustment.setAdjustmentCategory(StockAdjustmentCategory.MANUAL_CORRECTION);
+        adjustment.setEvidenceImageUrl(evidenceUrl);
+        adjustment.setApprovalStatus(StockAdjustmentApprovalStatus.APPROVED);
+        adjustment.setReviewedBy(currentUser);
+        adjustment.setReviewedByName(resolveActorName(currentUser));
+        adjustment.setReviewedAt(now);
+        applyCreatedActor(adjustment, currentUser);
+
+        applyApprovedStockChangeAndRecordMovement(adjustment, ingredient, change, currentUser);
+        return StockAdjustmentResponse.fromEntity(adjustment);
+    }
+
+    @Transactional
+    public StockAdjustmentResponse createEmployeeSpoilageReport(StockAdjustmentRequest request, CustomUserDetails currentUserDetails) {
+        if (request.getAdjustmentCategory() != null && request.getAdjustmentCategory() != StockAdjustmentCategory.SPOILAGE) {
+            throw new AccessDeniedException("Nhân viên chỉ được lập phiếu báo hỏng nguyên liệu (SPOILAGE), không được phép điều chỉnh kiểm kê thủ công.");
+        }
+        return createSpoilageReportInternal(request, resolveUser(currentUserDetails));
+    }
+
+    @Transactional
+    public StockAdjustmentResponse approveAdjustment(Long adjustmentId, ReviewStockAdjustmentRequest request, CustomUserDetails currentUserDetails) {
+        User currentUser = resolveUser(currentUserDetails);
+        String reviewNote = normalizeOptionalNote(request != null ? request.getReviewNote() : null);
+
+        StockAdjustment adjustment = stockAdjustmentRepository.findByIdForUpdate(adjustmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu điều chỉnh / báo hỏng với ID: " + adjustmentId));
+
+        if (adjustment.getApprovalStatus() != StockAdjustmentApprovalStatus.PENDING) {
+            throw new BusinessValidationException("Phiếu điều chỉnh/báo hỏng '" + adjustment.getCode()
+                    + "' đã được xử lý trước đó (trạng thái: " + adjustment.getApprovalStatus() + ").");
+        }
+
+        Ingredient ingredient = ingredientRepository.findByIdForUpdate(adjustment.getIngredient().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu với ID: " + adjustment.getIngredient().getId()));
+
+        BigDecimal change = adjustment.getQuantityChange().setScale(3, RoundingMode.HALF_UP);
+        adjustment.setApprovalStatus(StockAdjustmentApprovalStatus.APPROVED);
+        adjustment.setReviewedBy(currentUser);
+        adjustment.setReviewedByName(resolveActorName(currentUser));
+        adjustment.setReviewedAt(OffsetDateTime.now(VN_ZONE));
+        adjustment.setReviewNote(reviewNote);
+
+        applyApprovedStockChangeAndRecordMovement(adjustment, ingredient, change, currentUser);
+        return StockAdjustmentResponse.fromEntity(adjustment);
+    }
+
+    @Transactional
+    public StockAdjustmentResponse rejectAdjustment(Long adjustmentId, ReviewStockAdjustmentRequest request, CustomUserDetails currentUserDetails) {
+        String reviewNote = request != null ? request.getReviewNote() : null;
+        if (!StringUtils.hasText(reviewNote)) {
+            throw new BusinessValidationException("Vui lòng nhập lý do từ chối phiếu báo hỏng.");
+        }
+        String trimmedNote = reviewNote.trim();
+        if (trimmedNote.length() > 500) {
+            throw new BusinessValidationException("Ghi chú từ chối không vượt quá 500 ký tự.");
+        }
+
+        StockAdjustment adjustment = stockAdjustmentRepository.findByIdForUpdate(adjustmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu điều chỉnh / báo hỏng với ID: " + adjustmentId));
+
+        if (adjustment.getApprovalStatus() != StockAdjustmentApprovalStatus.PENDING) {
+            throw new BusinessValidationException("Phiếu điều chỉnh/báo hỏng '" + adjustment.getCode()
+                    + "' đã được xử lý trước đó (trạng thái: " + adjustment.getApprovalStatus() + ").");
+        }
+
+        User currentUser = resolveUser(currentUserDetails);
+        adjustment.setApprovalStatus(StockAdjustmentApprovalStatus.REJECTED);
+        adjustment.setReviewedBy(currentUser);
+        adjustment.setReviewedByName(resolveActorName(currentUser));
+        adjustment.setReviewedAt(OffsetDateTime.now(VN_ZONE));
+        adjustment.setReviewNote(trimmedNote);
+
+        StockAdjustment saved = stockAdjustmentRepository.save(adjustment);
+        return StockAdjustmentResponse.fromEntity(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockAdjustmentResponse> searchAdjustments(
+            StockAdjustmentCategory category,
+            StockAdjustmentApprovalStatus approvalStatus,
+            Long ingredientId
+    ) {
+        return stockAdjustmentRepository.searchAdjustments(category, approvalStatus, ingredientId)
+                .stream()
+                .map(StockAdjustmentResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockAdjustmentResponse> getSpoilageReports() {
+        return searchAdjustments(StockAdjustmentCategory.SPOILAGE, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public long countPendingAdjustments() {
+        return stockAdjustmentRepository.countByApprovalStatus(StockAdjustmentApprovalStatus.PENDING);
+    }
+
+    private StockAdjustmentResponse createSpoilageReportInternal(StockAdjustmentRequest request, User currentUser) {
+        BigDecimal change = validateAndNormalizeQuantityChange(request.getQuantityChange());
+        if (change.compareTo(BigDecimal.ZERO) >= 0) {
+            throw new BusinessValidationException("Báo cáo nguyên liệu hư hỏng bắt buộc phải có số lượng thay đổi âm (tối thiểu -0.001).");
+        }
+        String reason = validateReason(request.getReason());
+        String evidenceUrl = validateEvidenceImageUrl(request.getEvidenceImageUrl(), true);
+
+        Ingredient ingredient = ingredientRepository.findById(request.getIngredientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu với ID: " + request.getIngredientId()));
+
+        String adjCode = String.format("DC-%06d", stockAdjustmentRepository.getNextAdjustmentCodeSeq());
+
+        StockAdjustment adjustment = new StockAdjustment();
+        adjustment.setCode(adjCode);
+        adjustment.setIngredient(ingredient);
+        adjustment.setQuantityChange(change);
+        adjustment.setReason(reason);
+        adjustment.setAdjustmentCategory(StockAdjustmentCategory.SPOILAGE);
+        adjustment.setEvidenceImageUrl(evidenceUrl);
+        adjustment.setUnitCostSnapshot(null);
+        adjustment.setApprovalStatus(StockAdjustmentApprovalStatus.PENDING);
+        applyCreatedActor(adjustment, currentUser);
+
+        StockAdjustment saved = stockAdjustmentRepository.save(adjustment);
+        return StockAdjustmentResponse.fromEntity(saved);
+    }
+
+    private void applyApprovedStockChangeAndRecordMovement(
+            StockAdjustment adjustment,
+            Ingredient ingredient,
+            BigDecimal change,
+            User actor
+    ) {
         BigDecimal currentStock = ingredient.getCurrentStock();
         BigDecimal newStock = currentStock.add(change).setScale(3, RoundingMode.HALF_UP);
 
@@ -194,58 +353,116 @@ public class InventoryService {
             ));
         }
 
-        // Kiểm tra không được giảm tồn kho xuống dưới lượng đang giữ cho các đơn tiệc còn hiệu lực (active reservation check)
-        BigDecimal activeReserved = stockReservationRepository.getActiveReservedQuantity(ingredient.getId(), OffsetDateTime.now(VN_ZONE));
-        if (activeReserved != null && newStock.compareTo(activeReserved) < 0) {
-            throw new BusinessValidationException(String.format(
-                    "Không thể điều chỉnh tồn kho xuống dưới lượng nguyên liệu đang được giữ cho các đơn tiệc còn hiệu lực! Tồn sau điều chỉnh: %s %s, nhưng hiện đang có %s %s được giữ bởi các đơn đặt tiệc.",
-                    newStock.stripTrailingZeros().toPlainString(), ingredient.getUnit(),
-                    activeReserved.stripTrailingZeros().toPlainString(), ingredient.getUnit()
-            ));
+        // Chỉ kiểm tra sàn giữ chỗ khi điều chỉnh giảm (< 0) để cho phép điều chỉnh dương sau chuyển giao tuần
+        if (change.compareTo(BigDecimal.ZERO) < 0) {
+            BigDecimal activeReserved = stockReservationRepository.getActiveReservedQuantity(ingredient.getId(), OffsetDateTime.now(VN_ZONE));
+            if (activeReserved != null && newStock.compareTo(activeReserved) < 0) {
+                throw new BusinessValidationException(String.format(
+                        "Không thể điều chỉnh tồn kho xuống dưới lượng nguyên liệu đang được giữ cho các đơn tiệc còn hiệu lực! Tồn sau điều chỉnh: %s %s, nhưng hiện đang có %s %s được giữ bởi các đơn đặt tiệc.",
+                        newStock.stripTrailingZeros().toPlainString(), ingredient.getUnit(),
+                        activeReserved.stripTrailingZeros().toPlainString(), ingredient.getUnit()
+                ));
+            }
         }
 
-        String adjCode = String.format("DC-%06d", stockAdjustmentRepository.getNextAdjustmentCodeSeq());
-
-        StockAdjustment adjustment = new StockAdjustment();
-        adjustment.setCode(adjCode);
-        adjustment.setIngredient(ingredient);
-        adjustment.setQuantityChange(change);
-        adjustment.setReason(request.getReason().trim());
-        if (currentUser != null) {
-            adjustment.setCreatedBy(currentUser);
-            adjustment.setCreatedByName(currentUser.getFullName());
-        } else {
-            adjustment.setCreatedByName("ADMIN");
-        }
+        BigDecimal avgCostSnapshot = ingredient.getAvgUnitCost() != null
+                ? ingredient.getAvgUnitCost().setScale(4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        adjustment.setUnitCostSnapshot(avgCostSnapshot);
         StockAdjustment savedAdjustment = stockAdjustmentRepository.save(adjustment);
 
-        // Ghi StockMovement
         StockMovement movement = new StockMovement();
         movement.setIngredient(ingredient);
         movement.setMovementType(MovementType.ADJUSTMENT);
         movement.setQuantityChange(change);
         movement.setStockBefore(currentStock);
         movement.setStockAfter(newStock);
-        movement.setUnitCost(ingredient.getAvgUnitCost());
+        movement.setUnitCost(avgCostSnapshot);
         movement.setAvgCostBefore(ingredient.getAvgUnitCost());
         movement.setAvgCostAfter(ingredient.getAvgUnitCost());
         movement.setReferenceType(ReferenceType.STOCK_ADJUSTMENT);
         movement.setReferenceId(savedAdjustment.getId());
         movement.setReferenceCode(savedAdjustment.getCode());
-        movement.setNote(request.getReason().trim());
-        if (currentUser != null) {
-            movement.setPerformedBy(currentUser);
-            movement.setPerformedByName(currentUser.getFullName());
-        } else {
-            movement.setPerformedByName("ADMIN");
-        }
+        movement.setNote(savedAdjustment.getReason());
+        movement.setPerformedBy(actor);
+        movement.setPerformedByName(resolveActorName(actor));
         stockMovementRepository.save(movement);
 
-        // Cập nhật tồn kho nguyên liệu
         ingredient.setCurrentStock(newStock);
         ingredientRepository.save(ingredient);
+    }
 
-        return StockAdjustmentResponse.fromEntity(savedAdjustment);
+    private BigDecimal validateAndNormalizeQuantityChange(BigDecimal quantityChange) {
+        if (quantityChange == null || quantityChange.compareTo(BigDecimal.ZERO) == 0) {
+            throw new BusinessValidationException("Số lượng điều chỉnh kho phải khác 0");
+        }
+        BigDecimal change = quantityChange.setScale(3, RoundingMode.HALF_UP);
+        if (change.compareTo(BigDecimal.ZERO) == 0) {
+            throw new BusinessValidationException("Số lượng điều chỉnh kho quá nhỏ hoặc bằng 0 (độ chính xác tối đa 3 chữ số thập phân, tối thiểu ±0.001)");
+        }
+        return change;
+    }
+
+    private String validateReason(String rawReason) {
+        if (!StringUtils.hasText(rawReason)) {
+            throw new BusinessValidationException("Lý do điều chỉnh tồn kho bắt buộc phải nhập");
+        }
+        String trimmed = rawReason.trim();
+        if (trimmed.length() > 500) {
+            throw new BusinessValidationException("Lý do điều chỉnh không vượt quá 500 ký tự");
+        }
+        return trimmed;
+    }
+
+    private String validateEvidenceImageUrl(String rawUrl, boolean required) {
+        if (!StringUtils.hasText(rawUrl)) {
+            if (required) {
+                throw new BusinessValidationException("Báo cáo nguyên liệu hư hỏng bắt buộc phải đính kèm ảnh minh chứng.");
+            }
+            return null;
+        }
+        String trimmed = rawUrl.trim();
+        if (trimmed.length() > 500) {
+            throw new BusinessValidationException("Đường dẫn ảnh minh chứng không vượt quá 500 ký tự.");
+        }
+        if (trimmed.contains("..") || trimmed.chars().anyMatch(Character::isWhitespace)) {
+            throw new BusinessValidationException("Đường dẫn ảnh minh chứng không hợp lệ.");
+        }
+        if (!(trimmed.startsWith("/uploads/") || trimmed.startsWith("http://") || trimmed.startsWith("https://"))) {
+            throw new BusinessValidationException("Đường dẫn ảnh minh chứng phải bắt đầu bằng /uploads/ hoặc http(s)://.");
+        }
+        return trimmed;
+    }
+
+    private String normalizeOptionalNote(String rawNote) {
+        if (!StringUtils.hasText(rawNote)) {
+            return null;
+        }
+        String trimmed = rawNote.trim();
+        if (trimmed.length() > 500) {
+            throw new BusinessValidationException("Ghi chú duyệt không vượt quá 500 ký tự.");
+        }
+        return trimmed;
+    }
+
+    private User resolveUser(CustomUserDetails details) {
+        if (details == null || details.getId() == null) {
+            return null;
+        }
+        return userRepository.findById(details.getId()).orElse(null);
+    }
+
+    private void applyCreatedActor(StockAdjustment adjustment, User currentUser) {
+        if (currentUser != null) {
+            adjustment.setCreatedBy(currentUser);
+            adjustment.setCreatedByName(currentUser.getFullName());
+        } else {
+            adjustment.setCreatedByName("ADMIN");
+        }
+    }
+
+    private String resolveActorName(User actor) {
+        return actor != null ? actor.getFullName() : "ADMIN";
     }
 
     @Transactional(readOnly = true)
