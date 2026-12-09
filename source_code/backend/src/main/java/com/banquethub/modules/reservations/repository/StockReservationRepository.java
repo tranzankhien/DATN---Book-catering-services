@@ -2,13 +2,16 @@ package com.banquethub.modules.reservations.repository;
 
 import com.banquethub.modules.reservations.entity.ReservationStatus;
 import com.banquethub.modules.reservations.entity.StockReservation;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -18,6 +21,10 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
 
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"items", "items.ingredient"})
     Optional<StockReservation> findByOrderId(Long orderId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM StockReservation r WHERE r.order.id = :orderId")
+    Optional<StockReservation> findByOrderIdForUpdate(@Param("orderId") Long orderId);
 
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"items"})
     @Query("select r from StockReservation r where r.order.id=:id")
@@ -32,6 +39,18 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
            "AND sr.expiresAt > :now")
     BigDecimal getActiveReservedQuantity(@Param("ingredientId") Long ingredientId, @Param("now") OffsetDateTime now);
 
+    @Query("SELECT COALESCE(SUM(sri.reservedQuantity), 0) FROM StockReservationItem sri " +
+           "JOIN sri.reservation sr " +
+           "WHERE sri.ingredient.id = :ingredientId " +
+           "AND sr.status = 'ACTIVE' " +
+           "AND sr.expiresAt > :now " +
+           "AND sr.eventWeekStart <= :currentWeekStart")
+    BigDecimal getPhysicalActiveReservedQuantity(
+            @Param("ingredientId") Long ingredientId,
+            @Param("currentWeekStart") LocalDate currentWeekStart,
+            @Param("now") OffsetDateTime now
+    );
+
     @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
            "FROM StockReservationItem sri " +
            "JOIN sri.reservation sr " +
@@ -44,15 +63,77 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
             @Param("now") OffsetDateTime now
     );
 
+    @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
+           "FROM StockReservationItem sri " +
+           "JOIN sri.reservation sr " +
+           "WHERE sr.status = 'ACTIVE' " +
+           "AND sr.expiresAt > :now " +
+           "AND sr.eventWeekStart <= :currentWeekStart " +
+           "AND sri.ingredient.id IN :ingredientIds " +
+           "GROUP BY sri.ingredient.id")
+    List<Object[]> getPhysicalActiveReservedQuantitiesByIds(
+            @Param("ingredientIds") Collection<Long> ingredientIds,
+            @Param("currentWeekStart") LocalDate currentWeekStart,
+            @Param("now") OffsetDateTime now
+    );
+
+    @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
+           "FROM StockReservationItem sri " +
+           "JOIN sri.reservation sr " +
+           "WHERE (sr.status = 'WEEKLY_COMMITTED' OR (sr.status = 'ACTIVE' AND sr.expiresAt > :now)) " +
+           "AND sr.eventWeekStart = :weekStart " +
+           "AND sri.ingredient.id IN :ingredientIds " +
+           "GROUP BY sri.ingredient.id")
+    List<Object[]> getWeekReservedQuantitiesByIds(
+            @Param("ingredientIds") Collection<Long> ingredientIds,
+            @Param("weekStart") LocalDate weekStart,
+            @Param("now") OffsetDateTime now
+    );
+
+    @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
+           "FROM StockReservationItem sri " +
+           "JOIN sri.reservation sr " +
+           "WHERE (sr.status = 'WEEKLY_COMMITTED' OR (sr.status = 'ACTIVE' AND sr.expiresAt > :now)) " +
+           "AND sr.eventWeekStart > :currentWeekStart " +
+           "AND sri.ingredient.id IN :ingredientIds " +
+           "GROUP BY sri.ingredient.id")
+    List<Object[]> getFutureWeeksReservedQuantitiesByIds(
+            @Param("ingredientIds") Collection<Long> ingredientIds,
+            @Param("currentWeekStart") LocalDate currentWeekStart,
+            @Param("now") OffsetDateTime now
+    );
+
+    @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
+           "FROM StockReservationItem sri " +
+           "JOIN sri.reservation sr " +
+           "WHERE sr.status = 'WEEKLY_COMMITTED' " +
+           "AND sr.eventWeekStart = :weekStart " +
+           "AND sri.ingredient.id IN :ingredientIds " +
+           "GROUP BY sri.ingredient.id")
+    List<Object[]> getWeeklyCommittedQuantitiesByIds(
+            @Param("ingredientIds") Collection<Long> ingredientIds,
+            @Param("weekStart") LocalDate weekStart
+    );
+
     @Query("SELECT sr FROM StockReservation sr " +
            "JOIN sr.order o " +
            "WHERE (:status IS NULL OR sr.status = :status) " +
+           "AND (:weekStart IS NULL OR sr.eventWeekStart = :weekStart) " +
            "AND (:keyword IS NULL OR LOWER(o.orderCode) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
            "OR LOWER(o.customerName) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "ORDER BY sr.createdAt DESC")
     Page<StockReservation> searchReservations(
             @Param("keyword") String keyword,
             @Param("status") ReservationStatus status,
+            @Param("weekStart") LocalDate weekStart,
             Pageable pageable
     );
+
+    default Page<StockReservation> searchReservations(
+            String keyword,
+            ReservationStatus status,
+            Pageable pageable
+    ) {
+        return searchReservations(keyword, status, null, pageable);
+    }
 }

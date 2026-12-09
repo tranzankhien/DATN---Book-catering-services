@@ -47,6 +47,9 @@ public class StockReceipt {
     @Column(name = "receipt_date", nullable = false)
     private LocalDate receiptDate;
 
+    @Column(name = "planned_receipt_date")
+    private LocalDate plannedReceiptDate;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private StockReceiptStatus status = StockReceiptStatus.DRAFT;
@@ -186,6 +189,14 @@ public class StockReceipt {
 
     public void setReceiptDate(LocalDate receiptDate) {
         this.receiptDate = receiptDate;
+    }
+
+    public LocalDate getPlannedReceiptDate() {
+        return plannedReceiptDate;
+    }
+
+    public void setPlannedReceiptDate(LocalDate plannedReceiptDate) {
+        this.plannedReceiptDate = plannedReceiptDate;
     }
 
     public StockReceiptStatus getStatus() {

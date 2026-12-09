@@ -186,7 +186,12 @@ class Phase8ExtensionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.maxOrdersPerDay").value(2));
 
-        OffsetDateTime targetDay = OffsetDateTime.now(VN_ZONE).plusDays(14);
+        OffsetDateTime targetDay = OffsetDateTime.now(VN_ZONE).plusDays(15);
+        while (jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM orders WHERE DATE(event_date_time AT TIME ZONE 'Asia/Ho_Chi_Minh') = ? AND order_status IN ('PENDING_PAYMENT','PAID','PREPARING','COMPLETED')",
+                Long.class, targetDay.toLocalDate()) > 0) {
+            targetDay = targetDay.plusDays(1);
+        }
         String targetDateStr = targetDay.toLocalDate().toString();
 
         // Check public availability endpoint (R2: hides numeric capacity counts)

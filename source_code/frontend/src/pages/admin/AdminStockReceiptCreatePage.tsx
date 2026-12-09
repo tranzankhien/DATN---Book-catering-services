@@ -44,6 +44,7 @@ export const AdminStockReceiptCreatePage: React.FC = () => {
   const [receiptDate, setReceiptDate] = useState<string>(
     new Date().toISOString().substring(0, 10)
   );
+  const [plannedReceiptDate, setPlannedReceiptDate] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [paymentNote, setPaymentNote] = useState<string>('');
 
@@ -148,6 +149,7 @@ export const AdminStockReceiptCreatePage: React.FC = () => {
       const payload: StockReceiptCreatePayload = {
         supplierId: Number(supplierId),
         receiptDate,
+        plannedReceiptDate: plannedReceiptDate || null,
         note: note.trim() || undefined,
         paymentNote: paymentNote.trim() || undefined,
         amountPaid: 0,
@@ -240,17 +242,30 @@ export const AdminStockReceiptCreatePage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="sm:col-span-5">
-                <label className="block font-semibold text-stone-700 mb-1">
-                  Ngày nhập hàng <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={receiptDate}
-                  onChange={(e) => setReceiptDate(e.target.value)}
-                  required
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-amber-600 tabular-nums shadow-2xs font-medium text-stone-900"
-                />
+              <div className="sm:col-span-5 space-y-2.5">
+                <div>
+                  <label className="block font-semibold text-stone-700 mb-1">
+                    Ngày nhập hàng <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={receiptDate}
+                    onChange={(e) => setReceiptDate(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-amber-600 tabular-nums shadow-2xs font-medium text-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-stone-700 mb-1">
+                    Ngày dự kiến nhập (nếu lập lịch tuần)
+                  </label>
+                  <input
+                    type="date"
+                    value={plannedReceiptDate}
+                    onChange={(e) => setPlannedReceiptDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-amber-600 tabular-nums shadow-2xs font-medium text-stone-900"
+                  />
+                </div>
               </div>
 
               {selectedSupplier && (

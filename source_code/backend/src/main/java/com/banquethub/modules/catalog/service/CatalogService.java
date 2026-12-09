@@ -157,6 +157,8 @@ public class CatalogService {
         ingredient.setName(request.getName().trim());
         ingredient.setUnit(request.getUnit().trim());
         ingredient.setMinStockThreshold(request.getMinStockThreshold().setScale(3, RoundingMode.HALF_UP));
+        ingredient.setWeeklySupplyCapacity(request.getWeeklySupplyCapacity() != null
+                ? request.getWeeklySupplyCapacity().setScale(3, RoundingMode.HALF_UP) : null);
         ingredient.setCurrentStock(BigDecimal.ZERO.setScale(3, RoundingMode.HALF_UP));
         ingredient.setAvgUnitCost(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
         ingredient.setActive(request.getActive() == null || request.getActive());
@@ -206,6 +208,8 @@ public class CatalogService {
         ingredient.setName(request.getName().trim());
         ingredient.setUnit(newUnit);
         ingredient.setMinStockThreshold(request.getMinStockThreshold().setScale(3, RoundingMode.HALF_UP));
+        ingredient.setWeeklySupplyCapacity(request.getWeeklySupplyCapacity() != null
+                ? request.getWeeklySupplyCapacity().setScale(3, RoundingMode.HALF_UP) : null);
         if (request.getActive() != null) {
             ingredient.setActive(request.getActive());
         }

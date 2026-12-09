@@ -17,6 +17,8 @@ public class StockReceiptCreateRequest {
 
     private LocalDate receiptDate;
 
+    private LocalDate plannedReceiptDate;
+
     @DecimalMin(value = "0.0", inclusive = true, message = "Số tiền thanh toán không được âm")
     private BigDecimal amountPaid = BigDecimal.ZERO;
 
@@ -49,6 +51,14 @@ public class StockReceiptCreateRequest {
 
     public void setReceiptDate(LocalDate receiptDate) {
         this.receiptDate = receiptDate;
+    }
+
+    public LocalDate getPlannedReceiptDate() {
+        return plannedReceiptDate;
+    }
+
+    public void setPlannedReceiptDate(LocalDate plannedReceiptDate) {
+        this.plannedReceiptDate = plannedReceiptDate;
     }
 
     public BigDecimal getAmountPaid() {

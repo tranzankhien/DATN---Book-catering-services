@@ -1,6 +1,7 @@
 package com.banquethub.modules.reservations.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class StockAvailabilityResponse {
 
@@ -13,6 +14,13 @@ public class StockAvailabilityResponse {
     private BigDecimal availableStock;
     private BigDecimal minStockThreshold;
     private boolean lowStock;
+    private BigDecimal weeklySupplyCapacity;
+    private BigDecimal currentWeekReserved = BigDecimal.ZERO;
+    private BigDecimal futureWeeksReserved = BigDecimal.ZERO;
+    private BigDecimal plannedReceiptQty = BigDecimal.ZERO;
+    private BigDecimal needToPurchase = BigDecimal.ZERO;
+    private LocalDate weekStart;
+    private LocalDate weekEnd;
 
     public StockAvailabilityResponse() {}
 
@@ -92,6 +100,62 @@ public class StockAvailabilityResponse {
 
     public void setMinStockThreshold(BigDecimal minStockThreshold) {
         this.minStockThreshold = minStockThreshold;
+    }
+
+    public BigDecimal getWeeklySupplyCapacity() {
+        return weeklySupplyCapacity;
+    }
+
+    public void setWeeklySupplyCapacity(BigDecimal weeklySupplyCapacity) {
+        this.weeklySupplyCapacity = weeklySupplyCapacity;
+    }
+
+    public BigDecimal getCurrentWeekReserved() {
+        return currentWeekReserved;
+    }
+
+    public void setCurrentWeekReserved(BigDecimal currentWeekReserved) {
+        this.currentWeekReserved = currentWeekReserved;
+    }
+
+    public BigDecimal getFutureWeeksReserved() {
+        return futureWeeksReserved;
+    }
+
+    public void setFutureWeeksReserved(BigDecimal futureWeeksReserved) {
+        this.futureWeeksReserved = futureWeeksReserved;
+    }
+
+    public BigDecimal getPlannedReceiptQty() {
+        return plannedReceiptQty;
+    }
+
+    public void setPlannedReceiptQty(BigDecimal plannedReceiptQty) {
+        this.plannedReceiptQty = plannedReceiptQty;
+    }
+
+    public BigDecimal getNeedToPurchase() {
+        return needToPurchase;
+    }
+
+    public void setNeedToPurchase(BigDecimal needToPurchase) {
+        this.needToPurchase = needToPurchase;
+    }
+
+    public LocalDate getWeekStart() {
+        return weekStart;
+    }
+
+    public void setWeekStart(LocalDate weekStart) {
+        this.weekStart = weekStart;
+    }
+
+    public LocalDate getWeekEnd() {
+        return weekEnd;
+    }
+
+    public void setWeekEnd(LocalDate weekEnd) {
+        this.weekEnd = weekEnd;
     }
 
     public boolean isLowStock() {

@@ -8,7 +8,8 @@ export type StockExportRequestStatus =
   | 'ISSUED_SHORT'
   | 'CONFIRMED_FULL'
   | 'CONFIRMED_SHORT'
-  | 'REJECTED';
+  | 'REJECTED'
+  | 'CANCELLED';
 
 export interface StockExportItemDto {
   id: number;

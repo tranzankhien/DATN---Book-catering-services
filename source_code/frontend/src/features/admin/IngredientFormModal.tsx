@@ -26,6 +26,9 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
   const [minStockThreshold, setMinStockThreshold] = useState<string>(
     initialIngredient ? String(initialIngredient.minStockThreshold) : '5'
   );
+  const [weeklySupplyCapacity, setWeeklySupplyCapacity] = useState<string>(
+    initialIngredient?.weeklySupplyCapacity != null ? String(initialIngredient.weeklySupplyCapacity) : ''
+  );
   const [active, setActive] = useState<boolean>(initialIngredient?.active ?? true);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -46,11 +49,22 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
       return;
     }
 
+    let weeklyCapNum: number | null = null;
+    if (weeklySupplyCapacity.trim() !== '') {
+      const parsed = Number(weeklySupplyCapacity);
+      if (Number.isNaN(parsed) || parsed <= 0) {
+        setErrorMsg('Hạn mức cung ứng tuần phải lớn hơn 0 (hoặc để trống nếu không giới hạn).');
+        return;
+      }
+      weeklyCapNum = parsed;
+    }
+
     const payload: IngredientUpsertPayload = {
       code: code.trim().toUpperCase(),
       name: name.trim(),
       unit: unit.trim(),
       minStockThreshold: thresholdNum,
+      weeklySupplyCapacity: weeklyCapNum,
       active,
     };
 
@@ -184,6 +198,21 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
                 className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-600"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-stone-700 mb-1">
+              Hạn mức cung ứng tuần (để trống = không giới hạn tuần sau)
+            </label>
+            <input
+              type="number"
+              min={0.001}
+              step={0.1}
+              value={weeklySupplyCapacity}
+              onChange={(e) => setWeeklySupplyCapacity(e.target.value)}
+              placeholder="VD: 100 (áp dụng cho đặt tiệc tuần tương lai)"
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-600"
+            />
           </div>
 
           <div className="pt-1">

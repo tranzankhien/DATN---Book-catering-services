@@ -36,6 +36,7 @@ const STATUS_META: Record<
   CONFIRMED_FULL: { label: 'Nhân viên xác nhận đủ', className: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
   CONFIRMED_SHORT: { label: 'Nhân viên xác nhận thiếu', className: 'bg-rose-50 text-rose-800 border-rose-200' },
   REJECTED: { label: 'Đã từ chối', className: 'bg-stone-100 text-stone-600 border-stone-200' },
+  CANCELLED: { label: 'Đã hủy (Theo đơn)', className: 'bg-stone-100 text-stone-500 border-stone-200' },
 };
 
 export const AdminStockExportsPage: React.FC = () => {

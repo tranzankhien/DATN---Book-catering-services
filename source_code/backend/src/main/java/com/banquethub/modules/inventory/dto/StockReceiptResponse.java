@@ -20,6 +20,7 @@ public class StockReceiptResponse {
     private String supplierPhone;
     private String supplierAddress;
     private LocalDate receiptDate;
+    private LocalDate plannedReceiptDate;
     private StockReceiptStatus status;
     private BigDecimal totalAmount;
     private BigDecimal amountPaid;
@@ -52,6 +53,7 @@ public class StockReceiptResponse {
         dto.setId(receipt.getId());
         dto.setCode(receipt.getCode());
         dto.setReceiptDate(receipt.getReceiptDate());
+        dto.setPlannedReceiptDate(receipt.getPlannedReceiptDate());
         dto.setStatus(receipt.getStatus());
         dto.setTotalAmount(receipt.getTotalAmount());
         dto.setAmountPaid(receipt.getAmountPaid());
@@ -263,6 +265,9 @@ public class StockReceiptResponse {
     public void setItems(List<StockReceiptItemResponse> items) {
         this.items = items;
     }
+
+    public LocalDate getPlannedReceiptDate() { return plannedReceiptDate; }
+    public void setPlannedReceiptDate(LocalDate plannedReceiptDate) { this.plannedReceiptDate = plannedReceiptDate; }
 
     public String getCancelReasonCategory() { return cancelReasonCategory; }
     public void setCancelReasonCategory(String cancelReasonCategory) { this.cancelReasonCategory = cancelReasonCategory; }

@@ -413,7 +413,7 @@ class Phase3SpoilageEvidenceIntegrationTest {
         createdOrderIds.add(orderId);
 
         Long resId = jdbcTemplate.queryForObject(
-                "INSERT INTO stock_reservations (order_id, status, expires_at) VALUES (?, 'ACTIVE', ?) RETURNING id",
+                "INSERT INTO stock_reservations (order_id, status, expires_at, event_week_start, event_week_end) VALUES (?, 'ACTIVE', ?, DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE, DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE + 6) RETURNING id",
                 Long.class, orderId, expiresAt);
         jdbcTemplate.update(
                 "INSERT INTO stock_reservation_items (reservation_id, ingredient_id, reserved_quantity, unit) VALUES (?, ?, 5.000, 'kg')",
@@ -666,7 +666,7 @@ class Phase3SpoilageEvidenceIntegrationTest {
                 Long.class, "ORD-V27-FLR-" + UUID.randomUUID().toString().substring(0, 5), customerId, OffsetDateTime.now(VN_ZONE).plusDays(2), expiresAt);
         createdOrderIds.add(orderId);
         Long resId = jdbcTemplate.queryForObject(
-                "INSERT INTO stock_reservations (order_id, status, expires_at) VALUES (?, 'ACTIVE', ?) RETURNING id",
+                "INSERT INTO stock_reservations (order_id, status, expires_at, event_week_start, event_week_end) VALUES (?, 'ACTIVE', ?, DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE, DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE + 6) RETURNING id",
                 Long.class, orderId, expiresAt);
         jdbcTemplate.update(
                 "INSERT INTO stock_reservation_items (reservation_id, ingredient_id, reserved_quantity, unit) VALUES (?, ?, 6.000, 'kg')",

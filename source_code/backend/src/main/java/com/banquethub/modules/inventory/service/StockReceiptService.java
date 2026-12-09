@@ -119,6 +119,7 @@ public class StockReceiptService {
         receipt.setCode(receiptCode);
         receipt.setSupplier(supplier);
         receipt.setReceiptDate(request.getReceiptDate() != null ? request.getReceiptDate() : LocalDate.now(VN_ZONE));
+        receipt.setPlannedReceiptDate(request.getPlannedReceiptDate());
         receipt.setStatus(StockReceiptStatus.DRAFT);
         receipt.setNote(StringUtils.hasText(request.getNote()) ? request.getNote().trim() : null);
         receipt.setPaymentNote(StringUtils.hasText(request.getPaymentNote()) ? request.getPaymentNote().trim() : null);
@@ -172,6 +173,7 @@ public class StockReceiptService {
         if (request.getReceiptDate() != null) {
             receipt.setReceiptDate(request.getReceiptDate());
         }
+        receipt.setPlannedReceiptDate(request.getPlannedReceiptDate());
         receipt.setNote(StringUtils.hasText(request.getNote()) ? request.getNote().trim() : null);
         receipt.setPaymentNote(StringUtils.hasText(request.getPaymentNote()) ? request.getPaymentNote().trim() : null);
 
