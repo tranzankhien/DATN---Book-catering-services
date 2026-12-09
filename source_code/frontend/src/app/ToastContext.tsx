@@ -45,7 +45,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <div
               key={toast.id}
               role="alert"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-stone-900/5 transition-all duration-200 ${
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-stone-900/5 transition-[color,background-color,border-color,box-shadow] duration-200 ${
                 isSuccess
                   ? 'border-emerald-200 text-stone-800'
                   : isError

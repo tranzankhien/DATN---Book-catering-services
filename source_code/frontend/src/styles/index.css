@@ -141,7 +141,7 @@
 
 .btn-shimmer {
   background-size: 200% 100%;
-  transition: all 0.3s ease;
+  transition: background-position 0.3s ease, color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 .btn-shimmer:hover {
   background-position: right center;
@@ -152,16 +152,13 @@
   0% {
     opacity: 0.15;
     transform: translateY(-56px) scale(0.93);
-    filter: blur(2px);
   }
   35% {
     opacity: 0.85;
-    filter: blur(0.5px);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
@@ -169,16 +166,13 @@
   0% {
     opacity: 0.15;
     transform: translateY(56px) scale(0.93);
-    filter: blur(2px);
   }
   35% {
     opacity: 0.85;
-    filter: blur(0.5px);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 

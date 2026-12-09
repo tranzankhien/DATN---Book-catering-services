@@ -486,7 +486,7 @@ export const MenuBuilderPage: React.FC = () => {
         {/* LEFT: DISH CATALOG ORGANIZED BY CATEGORY BOXES (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Search Bar & Sticky Category Pills Navigation */}
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs space-y-3.5 sticky top-20 z-20 backdrop-blur-md bg-white/95">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs space-y-3.5 sticky top-20 z-20 bg-white/95">
             <div className="flex items-center gap-3">
               <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
@@ -523,7 +523,7 @@ export const MenuBuilderPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedCategoryId(undefined)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
                   selectedCategoryId === undefined
                     ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
@@ -545,7 +545,7 @@ export const MenuBuilderPage: React.FC = () => {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategoryId(cat.id)}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
                       isSelected
                         ? 'bg-amber-700 text-white shadow-xs'
                         : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
@@ -628,7 +628,7 @@ export const MenuBuilderPage: React.FC = () => {
                       return (
                         <article
                           key={dish.id}
-                          className={`group flex flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-xs transition-all duration-200 ${
+                          className={`group flex flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-xs transition-[color,background-color,border-color,box-shadow] duration-200 ${
                             inBasket
                               ? 'border-amber-500/80 bg-amber-50/20 ring-1 ring-amber-500/30'
                               : 'border-stone-200 bg-white hover:border-amber-300 hover:shadow-xs'
@@ -642,6 +642,7 @@ export const MenuBuilderPage: React.FC = () => {
                                 onError={handleImageError}
                                 className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 loading="lazy"
+                                decoding="async"
                               />
                             </div>
 
@@ -759,7 +760,7 @@ export const MenuBuilderPage: React.FC = () => {
                     setGuestsPerTable(sizeOption);
                     setGuestCount(tableCount * sizeOption);
                   }}
-                  className={`rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
                     guestsPerTable === sizeOption
                       ? 'border-amber-700 bg-amber-50 text-amber-950 ring-1 ring-amber-700'
                       : 'border-stone-200 bg-white text-stone-700 hover:border-amber-300'
@@ -962,7 +963,7 @@ export const MenuBuilderPage: React.FC = () => {
                 type="button"
                 disabled={selectedItems.length === 0}
                 onClick={handleProceedToCheckout}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm font-bold py-3.5 shadow-xs transition-all ${
+                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs sm:text-sm font-bold py-3.5 shadow-xs transition-[color,background-color,border-color,box-shadow] ${
                   selectedItems.length === 0
                     ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
                     : 'bg-amber-700 hover:bg-amber-800 text-white cursor-pointer shadow-sm'
@@ -1007,7 +1008,7 @@ export const MenuBuilderPage: React.FC = () => {
 
       {/* Save Custom Menu Modal (ISS-03) */}
       {saveModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">

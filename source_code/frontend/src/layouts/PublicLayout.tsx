@@ -67,7 +67,7 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#fdfcfa] text-stone-900 font-sans selection:bg-amber-100 selection:text-amber-900">
       {/* Main Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur-md transition-all">
+      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 transition-colors">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 h-20">
           {/* Logo Brand với biểu tượng riêng biệt, chỉn chu */}
           <Logo size="md" />
@@ -79,7 +79,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/employee/orders"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
                         : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
@@ -91,7 +91,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/employee/attendance"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
                         : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
@@ -103,7 +103,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/employee/payrolls"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
                         : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
@@ -115,7 +115,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/employee/stock-exports"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
                         : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
@@ -127,7 +127,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/employee/spoilage-reports"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300/80 shadow-2xs'
                         : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100/70'
@@ -142,7 +142,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/dishes"
                   className={({ isActive }) =>
-                    `rounded-xl px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-500 hover:text-stone-800 hover:bg-stone-100/60'
@@ -154,7 +154,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/menus"
                   className={({ isActive }) =>
-                    `rounded-xl px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-500 hover:text-stone-800 hover:bg-stone-100/60'
@@ -170,7 +170,7 @@ export const PublicLayout: React.FC = () => {
                   to="/"
                   end
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -182,7 +182,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/menus"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -194,7 +194,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/menu-builder"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -206,7 +206,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/ai-menu"
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-100/80 text-amber-900 font-bold border border-amber-200'
                         : 'text-amber-800 hover:text-amber-950 hover:bg-amber-50/80 font-semibold'
@@ -219,7 +219,7 @@ export const PublicLayout: React.FC = () => {
                 <NavLink
                   to="/dishes"
                   className={({ isActive }) =>
-                    `rounded-xl px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                    `rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-amber-50 text-amber-900 font-semibold'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -239,7 +239,7 @@ export const PublicLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2.5 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50/80 px-3.5 py-2 transition-all cursor-pointer shadow-xs hover:border-stone-300"
+                  className="flex items-center gap-2.5 rounded-xl border border-stone-200/90 bg-white hover:bg-stone-50/80 px-3.5 py-2 transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-xs hover:border-stone-300"
                 >
                   <UserCircle2 className="h-5 w-5 text-amber-800" />
                   <span className="text-xs font-semibold text-stone-900 max-w-36 truncate">
@@ -369,7 +369,7 @@ export const PublicLayout: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="rounded-xl border border-stone-300 bg-white px-4.5 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:text-stone-900 transition-all shadow-xs"
+                  className="rounded-xl border border-stone-300 bg-white px-4.5 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:text-stone-900 transition-[color,background-color,border-color,box-shadow] shadow-xs"
                 >
                   Đăng nhập
                 </Link>

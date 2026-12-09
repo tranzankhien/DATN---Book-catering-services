@@ -153,7 +153,7 @@ export const AdminStockReceiptsPage: React.FC = () => {
 
         <Link
           to="/admin/inventory/receipts/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-all shadow-xs cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-[color,background-color,border-color,box-shadow] shadow-xs cursor-pointer self-start md:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Tạo phiếu nhập mới</span>

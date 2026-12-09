@@ -624,13 +624,13 @@ export const AdminDashboardPage: React.FC = () => {
             <Link
               key={idx}
               to={item.link}
-              className="group bg-white rounded-2xl border border-stone-200/90 p-4 shadow-xs hover:border-amber-300 hover:shadow-sm transition-all flex flex-col justify-between"
+              className="group bg-white rounded-2xl border border-stone-200/90 p-4 shadow-xs hover:border-amber-300 hover:shadow-sm transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
                 <div className={`h-8 w-8 rounded-xl ${item.color} flex items-center justify-center`}>
                   <Icon className="h-4 w-4" />
                 </div>
-                <ChevronRight className="h-4 w-4 text-stone-300 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="h-4 w-4 text-stone-300 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-[transform,color,background-color,border-color]" />
               </div>
               <div className="mt-3">
                 <p className="text-xs font-bold text-stone-900 group-hover:text-amber-800 transition-colors">

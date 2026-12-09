@@ -161,7 +161,7 @@ export function AdminPaymentsPage() {
                   setSearch({ tab: t.key });
                   setPage(0);
                 }}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 shadow-2xs'

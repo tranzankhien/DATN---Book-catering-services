@@ -153,7 +153,7 @@ export function OrderProgress({
             type="button"
             disabled={busy || hasOpenCancellation}
             onClick={advance}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? (
               <>
@@ -257,7 +257,7 @@ export function OrderProgress({
                 <div className="flex items-center sm:flex-col sm:items-center text-left sm:text-center gap-3 sm:gap-2 z-10">
                   {/* Circle Node */}
                   <div
-                    className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                    className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isTerminalStep
                         ? isCancelled
                           ? 'bg-rose-100 text-rose-700 border border-rose-300'

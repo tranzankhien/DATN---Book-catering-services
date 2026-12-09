@@ -34,6 +34,7 @@ export const Logo: React.FC<LogoProps> = ({
           <img
             src="/logo-icon.jpg"
             alt="BanquetHub"
+            decoding="async"
             onError={() => setImageError(true)}
             className="h-full w-full object-cover object-center"
           />

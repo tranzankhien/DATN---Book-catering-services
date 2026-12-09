@@ -150,7 +150,7 @@ export const AdminLayout: React.FC = () => {
       <aside
         onMouseEnter={() => !isPinned && setIsHovered(true)}
         onMouseLeave={() => !isPinned && setIsHovered(false)}
-        className={`fixed inset-y-0 left-0 lg:sticky top-0 h-screen shrink-0 bg-stone-900 text-stone-200 border-r border-stone-800 flex flex-col justify-between transition-all duration-300 ease-in-out select-none overflow-y-auto overflow-x-hidden ${
+        className={`fixed inset-y-0 left-0 lg:sticky top-0 h-screen shrink-0 bg-stone-900 text-stone-200 border-r border-stone-800 flex flex-col justify-between transition-[width,transform] duration-300 ease-in-out select-none overflow-y-auto overflow-x-hidden ${
           mobileNavOpen ? 'translate-x-0 z-50 w-64 shadow-2xl' : '-translate-x-full lg:translate-x-0 lg:z-30'
         } ${
           isOpen
@@ -161,7 +161,7 @@ export const AdminLayout: React.FC = () => {
           <div>
             {/* Brand Header */}
             <div
-              className={`h-16 border-b border-stone-800 flex items-center px-3.5 transition-all ${
+              className={`h-16 border-b border-stone-800 flex items-center px-3.5 transition-colors ${
                 isOpen ? 'justify-between' : 'justify-center'
               }`}
             >
@@ -173,6 +173,7 @@ export const AdminLayout: React.FC = () => {
                     <img
                       src="/logo-icon.jpg"
                       alt="BanquetHub"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -203,7 +204,7 @@ export const AdminLayout: React.FC = () => {
             {/* Quick Status Pill */}
             <div className="px-3 pt-3">
               <div
-                className={`rounded-xl border border-stone-800 bg-stone-950/70 p-2 flex items-center transition-all ${
+                className={`rounded-xl border border-stone-800 bg-stone-950/70 p-2 flex items-center transition-colors ${
                   isOpen ? 'justify-between px-3' : 'justify-center px-0'
                 }`}
                 title="Hệ thống vận hành máy chủ PostgreSQL"
@@ -239,7 +240,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/overview"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -263,7 +264,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/catalog"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -287,7 +288,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/ingredients"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -311,7 +312,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/receipts"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -335,7 +336,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/exports"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -359,7 +360,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/movements"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -383,7 +384,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/suppliers"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -418,7 +419,7 @@ export const AdminLayout: React.FC = () => {
                     to="/admin"
                     end
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -442,7 +443,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/menus"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -466,7 +467,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/orders"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3 justify-between' : 'justify-center px-0'
                       } ${
                         isActive
@@ -509,7 +510,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/booking-settings"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -533,7 +534,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/vouchers"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -557,7 +558,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/payments"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -581,7 +582,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/inventory/reservations"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -615,7 +616,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/employees"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -639,7 +640,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/attendance"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -663,7 +664,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/payroll-periods"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -687,7 +688,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/payrolls"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -711,7 +712,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/salary-payments"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -745,7 +746,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/dashboard"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -769,7 +770,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/reports/revenue"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -793,7 +794,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/reports/inventory"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -817,7 +818,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/expenses"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -841,7 +842,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/reports/payroll"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -865,7 +866,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/reports/profit"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -889,7 +890,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/reports/cashflow"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -923,7 +924,7 @@ export const AdminLayout: React.FC = () => {
                   <NavLink
                     to="/admin/users"
                     className={({ isActive }) =>
-                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-all group ${
+                      `relative flex items-center rounded-lg py-2.5 text-xs font-semibold transition-colors group ${
                         isOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
                       } ${
                         isActive
@@ -1012,7 +1013,7 @@ export const AdminLayout: React.FC = () => {
         </aside>
 
       {/* Main Content Viewport: Adaptive width that expands and contracts smoothly with aside */}
-      <div className="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out">
+      <div className="flex-1 flex flex-col min-w-0 transition-colors duration-300 ease-in-out">
         {/* Executive Header Bar */}
         <header className="h-16 border-b border-stone-200 bg-white px-3.5 sm:px-8 flex items-center justify-between gap-2 shadow-xs sticky top-0 z-20">
           <div className="flex items-center gap-2.5 min-w-0">

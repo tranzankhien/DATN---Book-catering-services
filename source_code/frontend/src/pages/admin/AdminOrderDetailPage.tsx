@@ -1,10 +1,9 @@
 import { OrderProgress } from '../../components/OrderProgress';
 import { OrderPaymentPanel } from '../../components/OrderPaymentPanel';
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { AdminOrderHeaderSection } from '../../components/order/OrderPendingCancelSections';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   Calendar,
   Clock,
   User,
@@ -14,15 +13,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Copy,
   Clock4,
   History,
   ShieldCheck,
   CreditCard,
-  Ban,
   Package,
-  RefreshCw,
-  X,
   ClipboardList,
   Tag,
 } from 'lucide-react';
@@ -48,12 +43,8 @@ export const AdminOrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Admin Cancel Modal & Paid-Order Refund Review
-  const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
-  const [cancelReason, setCancelReason] = useState<string>('');
-  const [cancelling, setCancelling] = useState<boolean>(false);
+  // Paid-Order Refund Review & Payment Snapshot State
   const [paymentSnapshot, setPaymentSnapshot] = useState<PaymentState>();
-  const [now, setNow] = useState(Date.now);
   const [cancellationRequests, setCancellationRequests] = useState<CancellationRequestDto[]>([]);
   const [stockResolution, setStockResolution] = useState<StockResolution>('RESTOCK_INGREDIENTS');
   const [refundAmount, setRefundAmount] = useState<string>('0');
@@ -62,17 +53,6 @@ export const AdminOrderDetailPage: React.FC = () => {
   const [refundReference, setRefundReference] = useState<string>('');
   const [decisionNote, setDecisionNote] = useState<string>('');
   const [processingCancelAction, setProcessingCancelAction] = useState<boolean>(false);
-
-  const currentPayment = paymentSnapshot?.orderId === order?.id ? paymentSnapshot : undefined;
-  const eligibleToCancel = order?.orderStatus === 'PENDING_PAYMENT' && order.paymentStatus === 'UNPAID'
-    && Boolean(order.paymentExpiresAt && Date.parse(order.paymentExpiresAt) > now);
-  const hasOpenAttempt = currentPayment?.transactions.some(attempt =>
-    attempt.status === 'PENDING' && Date.parse(attempt.expiresAt) > now
-  );
-  const cancelHint = hasOpenAttempt
-    ? 'Phiên SePay đang mở. Hệ thống sẽ tự động đối soát SePay trước khi hủy.'
-    : '';
-  const canCancel = eligibleToCancel;
 
   const fetchOrderDetail = async (showLoading = true) => {
     if (!id) return;
@@ -114,35 +94,9 @@ export const AdminOrderDetailPage: React.FC = () => {
     };
   }, [id]);
 
-  useEffect(() => {
-    if (order?.orderStatus !== 'PENDING_PAYMENT') return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [order?.orderStatus]);
-
-  useEffect(() => {
-    if (!canCancel) setCancelModalOpen(false);
-  }, [canCancel]);
-
-  const handleAdminCancelOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!order || !canCancel || cancelling) return;
-    if (!cancelReason.trim()) {
-      showToast('Vui lòng nhập lý do hủy đơn tiệc', 'error');
-      return;
-    }
-    try {
-      setCancelling(true);
-      const updated = await orderService.adminCancelOrder(order.id, cancelReason.trim());
-      setOrder(updated);
-      setCancelModalOpen(false);
-      showToast('Quản trị viên đã hủy đơn tiệc thành công.', 'success');
-    } catch (err) {
-      showToast(extractErrorMessage(err), 'error');
-    } finally {
-      setCancelling(false);
-    }
-  };
+  const handleOrderCancelled = useCallback((updated: OrderDto) => {
+    setOrder(updated);
+  }, []);
 
   const copyOrderCode = () => {
     if (order?.orderCode) {
@@ -168,60 +122,13 @@ export const AdminOrderDetailPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-[1720px] mx-auto space-y-8 animate-fade-up-1">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-amber-700">
-            <Link to="/admin/orders" className="hover:underline flex items-center gap-1">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Danh sách đơn đặt tiệc</span>
-            </Link>
-            <span>/</span>
-            <span className="font-semibold text-stone-900 tabular-nums">{order.orderCode}</span>
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mt-1 flex items-center gap-3">
-            <span>Hợp đồng tiệc {order.orderCode}</span>
-            <button
-              type="button"
-              onClick={copyOrderCode}
-              className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
-              title="Sao chép mã đơn"
-            >
-              <Copy className="h-4 w-4" />
-            </button>
-          </h1>
-          <p className="text-xs text-stone-500 mt-1 tabular-nums">
-            Thời gian tạo: {formatDateTimeVn(order.createdAt)}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void fetchOrderDetail(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors shadow-xs cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Làm mới</span>
-          </button>
-
-          {eligibleToCancel && (
-            <button
-              type="button"
-              disabled={!canCancel}
-              aria-describedby={cancelHint ? 'admin-cancel-hint' : undefined}
-              onClick={() => setCancelModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 transition-colors shadow-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Ban className="h-3.5 w-3.5" />
-              <span>Admin hủy đơn</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {eligibleToCancel && cancelHint && <p id="admin-cancel-hint" className="text-sm text-stone-600">{cancelHint}</p>}
+      <AdminOrderHeaderSection
+        order={order}
+        paymentSnapshot={paymentSnapshot}
+        onCopyOrderCode={copyOrderCode}
+        onRefresh={() => void fetchOrderDetail(true)}
+        onOrderCancelled={handleOrderCancelled}
+      />
 
       {/* Progress & Payment Panels */}
       <OrderProgress order={order} role="admin" onUpdate={setOrder} />
@@ -406,7 +313,6 @@ export const AdminOrderDetailPage: React.FC = () => {
         order={order}
         onStatus={(status) => {
           setPaymentSnapshot(status);
-          setNow(Date.now());
           setOrder((current) =>
             current?.id === status.orderId
               ? {
@@ -675,65 +581,6 @@ export const AdminOrderDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Admin Cancel Modal */}
-      {cancelModalOpen && canCancel &&
-        createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-              <h3 className="font-bold text-base text-stone-900">
-                Quản trị viên hủy đơn tiệc
-              </h3>
-              <button
-                type="button"
-                onClick={() => setCancelModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Thao tác hủy đơn <strong>{order.orderCode}</strong> sẽ lập tức giải phóng toàn bộ nguyên liệu đã giữ trong kho về lại tồn khả dụng.
-            </p>
-
-            <form onSubmit={handleAdminCancelOrder} className="space-y-4">
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-stone-700">
-                  Lý do hủy đơn tiệc (Bắt buộc):
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Nhập lý do nghiệp vụ..."
-                  value={cancelReason}
-                  onChange={(e) => setCancelReason(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 p-2.5 text-xs focus:border-amber-600 focus:outline-none shadow-xs"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
-                <button
-                  type="button"
-                  onClick={() => setCancelModalOpen(false)}
-                  className="rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-700 shadow-xs"
-                >
-                  Đóng
-                </button>
-                <button
-                  type="submit"
-                  disabled={cancelling}
-                  className="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 text-xs font-semibold shadow-xs"
-                >
-                  {cancelling ? 'Đang hủy...' : 'Xác nhận hủy đơn'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 };

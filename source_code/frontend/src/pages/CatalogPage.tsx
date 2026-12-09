@@ -284,7 +284,7 @@ export const CatalogPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSelectCategory(undefined)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               selectedCategoryId === undefined
                 ? 'bg-amber-700 text-white shadow-sm'
                 : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 hover:border-stone-400'
@@ -298,7 +298,7 @@ export const CatalogPage: React.FC = () => {
               key={cat.id}
               type="button"
               onClick={() => handleSelectCategory(cat.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 selectedCategoryId === cat.id
                   ? 'bg-amber-700 text-white shadow-sm'
                   : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 hover:border-stone-400'
@@ -343,7 +343,7 @@ export const CatalogPage: React.FC = () => {
                 return (
                   <article
                     key={dish.id}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-amber-300 hover:shadow-md transition-all shadow-sm"
+                    className="group flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-amber-300 hover:shadow-md transition-[color,background-color,border-color,box-shadow] shadow-sm"
                   >
                     <div className="relative h-48 bg-stone-100 overflow-hidden">
                       <img
@@ -352,6 +352,7 @@ export const CatalogPage: React.FC = () => {
                         onError={handleImageError}
                         className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-500"
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
 
@@ -385,7 +386,7 @@ export const CatalogPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => addDishToCalculator(dish)}
-                            className={`inline-flex items-center gap-1.5 h-8.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs ${
+                            className={`inline-flex items-center gap-1.5 h-8.5 px-3 rounded-xl text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-xs ${
                               draftItem
                                 ? 'bg-amber-900 hover:bg-amber-950 text-white ring-2 ring-amber-500/30'
                                 : 'bg-amber-700 hover:bg-amber-800 text-white'
@@ -427,7 +428,7 @@ export const CatalogPage: React.FC = () => {
                 return (
                   <article
                     key={dish.id}
-                    className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border border-stone-200 bg-white p-3.5 hover:border-amber-300 hover:shadow-sm transition-all shadow-sm"
+                    className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border border-stone-200 bg-white p-3.5 hover:border-amber-300 hover:shadow-sm transition-[color,background-color,border-color,box-shadow] shadow-sm"
                   >
                     <div className="h-20 w-24 shrink-0 rounded-lg overflow-hidden bg-stone-100">
                       <img
@@ -435,6 +436,8 @@ export const CatalogPage: React.FC = () => {
                         alt={dish.name}
                         onError={handleImageError}
                         className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
 
@@ -468,7 +471,7 @@ export const CatalogPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => addDishToCalculator(dish)}
-                        className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs ${
+                        className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-xs ${
                           draftItem
                             ? 'bg-amber-900 hover:bg-amber-950 text-white ring-2 ring-amber-500/30'
                             : 'bg-amber-700 hover:bg-amber-800 text-white'

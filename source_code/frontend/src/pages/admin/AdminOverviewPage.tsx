@@ -203,7 +203,7 @@ export function AdminOverviewPage() {
             <Link
               key={card.key}
               to={card.to}
-              className="group bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+              className="group bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between space-y-4"
             >
               <div className="flex items-start justify-between">
                 <div className="space-y-1">
@@ -246,7 +246,7 @@ export function AdminOverviewPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
           <Link
             to="/admin/menus"
-            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-all shadow-2xs group"
+            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-[color,background-color,border-color,box-shadow] shadow-2xs group"
           >
             <div className="flex items-center gap-2.5 font-bold text-xs text-stone-900 group-hover:text-amber-900">
               <Utensils className="h-4 w-4 text-amber-700" />
@@ -259,7 +259,7 @@ export function AdminOverviewPage() {
 
           <Link
             to="/admin/orders"
-            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-all shadow-2xs group"
+            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-[color,background-color,border-color,box-shadow] shadow-2xs group"
           >
             <div className="flex items-center gap-2.5 font-bold text-xs text-stone-900 group-hover:text-amber-900">
               <ClipboardList className="h-4 w-4 text-amber-700" />
@@ -272,7 +272,7 @@ export function AdminOverviewPage() {
 
           <Link
             to="/admin/payments"
-            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-all shadow-2xs group"
+            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-[color,background-color,border-color,box-shadow] shadow-2xs group"
           >
             <div className="flex items-center gap-2.5 font-bold text-xs text-stone-900 group-hover:text-amber-900">
               <CreditCard className="h-4 w-4 text-amber-700" />
@@ -285,7 +285,7 @@ export function AdminOverviewPage() {
 
           <Link
             to="/admin/inventory/reservations"
-            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-all shadow-2xs group"
+            className="rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-amber-400 p-4 transition-[color,background-color,border-color,box-shadow] shadow-2xs group"
           >
             <div className="flex items-center gap-2.5 font-bold text-xs text-stone-900 group-hover:text-amber-900">
               <PackageCheck className="h-4 w-4 text-amber-700" />

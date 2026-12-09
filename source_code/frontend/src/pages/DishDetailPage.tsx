@@ -158,6 +158,7 @@ export const DishDetailPage: React.FC = () => {
               src={dish.imageUrl || DEFAULT_DISH_IMAGE}
               alt={dish.name}
               onError={handleImageError}
+              decoding="async"
               className="h-full w-full object-cover object-center block transition-transform duration-500 group-hover:scale-102"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/20 via-transparent to-transparent pointer-events-none" />

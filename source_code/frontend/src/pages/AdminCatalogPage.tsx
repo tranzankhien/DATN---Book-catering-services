@@ -207,7 +207,7 @@ export const AdminCatalogPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('dishes')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'dishes'
                 ? 'bg-white text-stone-900 shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
@@ -220,7 +220,7 @@ export const AdminCatalogPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('ingredients')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'ingredients'
                 ? 'bg-white text-stone-900 shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
@@ -348,6 +348,8 @@ export const AdminCatalogPage: React.FC = () => {
                                 src={dish.imageUrl || DEFAULT_DISH_IMAGE}
                                 alt={dish.name}
                                 onError={handleImageError}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                               />
                             </div>

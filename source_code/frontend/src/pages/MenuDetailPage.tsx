@@ -181,11 +181,12 @@ export const MenuDetailPage: React.FC = () => {
               src={menu.imageUrl || DEFAULT_MENU_IMAGE}
               alt={menu.name}
               onError={handleImageError}
+              decoding="async"
               className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs font-medium">
-              <span className="bg-stone-900/80 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-white/20">
+              <span className="bg-stone-900/85 px-2.5 py-1 rounded-lg border border-white/20">
                 Set {menu.itemsCount} món tiệc chuẩn
               </span>
               <span className="text-[11px] text-stone-200">
@@ -230,6 +231,7 @@ export const MenuDetailPage: React.FC = () => {
                       onError={handleImageError}
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
 
@@ -345,7 +347,7 @@ export const MenuDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/checkout?menuId=${menu.id}&tables=${tableCount}&guests=${estimatedGuests}&guestsPerTable=${guestsPerTable}`)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs py-3 shadow-xs transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs py-3 shadow-xs transition-[color,background-color,border-color,box-shadow] cursor-pointer"
               >
                 <Calendar className="h-4 w-4" />
                 <span>Tiến hành đặt tiệc</span>

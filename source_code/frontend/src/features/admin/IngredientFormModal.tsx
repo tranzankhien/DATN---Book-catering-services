@@ -91,7 +91,7 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/65 p-4 animate-fade-in">
       <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-stone-50">

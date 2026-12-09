@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { OrderProgress } from '../components/OrderProgress';
 import { OrderPaymentPanel } from '../components/OrderPaymentPanel';
+import { CustomerOrderHeaderSection } from '../components/order/OrderPendingCancelSections';
 import {
   ArrowLeft,
   Calendar,
@@ -14,7 +15,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Copy,
   Clock4,
   RefreshCw,
   History,
@@ -22,7 +22,6 @@ import {
   CreditCard,
   X,
   FileCheck,
-  RotateCcw,
   PhoneCall,
   Utensils,
   MapPin,
@@ -48,16 +47,12 @@ export const OrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Cancellation Modal & Paid-Order Cancellation Requests
-  const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
-  const [cancelReason, setCancelReason] = useState<string>('');
+  // Paid-Order Cancellation Requests State
   const [paymentSnapshot, setPaymentSnapshot] = useState<PaymentState>();
-  const [now, setNow] = useState(Date.now());
   const [cancellationRequests, setCancellationRequests] = useState<CancellationRequestDto[]>([]);
   const [requestModalOpen, setRequestModalOpen] = useState<boolean>(false);
   const [requestReason, setRequestReason] = useState<string>('');
   const [submittingRequest, setSubmittingRequest] = useState<boolean>(false);
-  const [cancelling, setCancelling] = useState<boolean>(false);
 
   const fetchOrderDetail = async (showLoading = true) => {
     if (!id) return;
@@ -95,30 +90,9 @@ export const OrderDetailPage: React.FC = () => {
     };
   }, [id]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+  const handleOrderCancelled = useCallback((updated: OrderDto) => {
+    setOrder(updated);
   }, []);
-
-  const handleCancelOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!order || !canCancel) return;
-    try {
-      setCancelling(true);
-      const updated = await orderService.cancelOrder(
-        order.id,
-        cancelReason.trim() || 'Khách hàng yêu cầu hủy đơn'
-      );
-      setOrder(updated);
-      setCancelModalOpen(false);
-      notifyOrderUpdated(order.id, 'ORDER_CANCELLED');
-      showToast('Đơn đặt tiệc đã được hủy thành công và giải phóng nguyên liệu kho.', 'success');
-    } catch (err) {
-      showToast(extractErrorMessage(err), 'error');
-    } finally {
-      setCancelling(false);
-    }
-  };
 
   const copyOrderCode = () => {
     if (order?.orderCode) {
@@ -193,25 +167,6 @@ export const OrderDetailPage: React.FC = () => {
     );
   }
 
-  const isExpired =
-    order.orderStatus === 'EXPIRED' ||
-    (order.orderStatus === 'PENDING_PAYMENT' &&
-      order.paymentExpiresAt &&
-      new Date(order.paymentExpiresAt).getTime() <= Date.now());
-
-  const currentPayment = paymentSnapshot?.orderId === order.id ? paymentSnapshot : undefined;
-  const eligibleToCancel =
-    order.orderStatus === 'PENDING_PAYMENT' &&
-    order.paymentStatus === 'UNPAID' &&
-    Boolean(order.paymentExpiresAt && Date.parse(order.paymentExpiresAt) > now);
-  const hasOpenAttempt = currentPayment?.transactions.some(
-    (attempt) => attempt.status === 'PENDING' && Date.parse(attempt.expiresAt) > now
-  );
-  const cancellationHint = hasOpenAttempt
-    ? 'Phiên thanh toán đang mở. Hệ thống sẽ tự động đối soát SePay trước khi hủy đơn.'
-    : '';
-  const canCancel = eligibleToCancel;
-
   const hasOpenCancellationRequest = cancellationRequests.some(
     (r) => r.status === 'PENDING_REVIEW' || r.status === 'APPROVED_REFUND_PENDING'
   );
@@ -259,95 +214,15 @@ export const OrderDetailPage: React.FC = () => {
 
       {/* Header Summary Banner (Spans Full Width 7xl) */}
       <div className="rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-stone-100 pb-5">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-stone-900 tabular-nums">{order.orderCode}</h1>
-              <button
-                type="button"
-                onClick={copyOrderCode}
-                className="rounded-lg p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
-                title="Sao chép mã đơn"
-              >
-                <Copy className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="text-xs text-stone-500 mt-1">
-              Thời gian khởi tạo: {formatDateTimeVn(order.createdAt)}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
-                order.orderStatus === 'PENDING_PAYMENT'
-                  ? isExpired
-                    ? 'bg-stone-100 text-stone-500 border-stone-300'
-                    : 'bg-amber-50 text-amber-800 border-amber-200'
-                  : order.orderStatus === 'PAID'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : order.orderStatus === 'PREPARING'
-                  ? 'bg-blue-50 text-blue-800 border-blue-200'
-                  : order.orderStatus === 'COMPLETED'
-                  ? 'bg-stone-100 text-stone-700 border-stone-200'
-                  : order.orderStatus === 'EXPIRED'
-                  ? 'bg-stone-100 text-stone-500 border-stone-300'
-                  : 'bg-rose-50 text-rose-800 border-rose-200'
-              }`}
-            >
-              {order.orderStatus === 'PENDING_PAYMENT'
-                ? isExpired
-                  ? 'Hết hạn giữ chỗ'
-                  : 'Chờ thanh toán (Giữ kho 15p)'
-                : order.orderStatus === 'PAID'
-                ? 'Đã thanh toán'
-                : order.orderStatus === 'PREPARING'
-                ? 'Đang chuẩn bị tiệc'
-                : order.orderStatus === 'COMPLETED'
-                ? 'Hoàn thành'
-                : order.orderStatus === 'EXPIRED'
-                ? 'Hết hạn giữ chỗ'
-                : 'Đã hủy'}
-            </span>
-
-            <button
-              type="button"
-              onClick={handleReorder}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              title="Khôi phục lại danh sách món và số bàn vào Bàn Phối Món"
-            >
-              <RotateCcw className="h-3.5 w-3.5 text-amber-700" />
-              <span>Tái tạo đơn tiệc này</span>
-            </button>
-
-            {eligibleToCancel && (
-              <button
-                type="button"
-                disabled={!canCancel}
-                aria-describedby={cancellationHint ? 'cancel-order-hint' : undefined}
-                onClick={() => setCancelModalOpen(true)}
-                className="rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Hủy đơn tiệc
-              </button>
-            )}
-            {canSubmitPaidCancelRequest && (
-              <button
-                type="button"
-                onClick={() => setRequestModalOpen(true)}
-                className="rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                Gửi yêu cầu hủy &amp; hoàn tiền
-              </button>
-            )}
-          </div>
-        </div>
-
-        {eligibleToCancel && cancellationHint && (
-          <p id="cancel-order-hint" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-            {cancellationHint}
-          </p>
-        )}
+        <CustomerOrderHeaderSection
+          order={order}
+          paymentSnapshot={paymentSnapshot}
+          canSubmitPaidCancelRequest={canSubmitPaidCancelRequest}
+          onCopyOrderCode={copyOrderCode}
+          onReorder={handleReorder}
+          onOpenRequestModal={() => setRequestModalOpen(true)}
+          onOrderCancelled={handleOrderCancelled}
+        />
 
         {cancellationRequests.length > 0 && (
           <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-2.5">
@@ -494,6 +369,8 @@ export const OrderDetailPage: React.FC = () => {
                         src={it.dishImageUrl || DEFAULT_DISH_IMAGE}
                         alt={it.dishNameSnapshot}
                         onError={handleImageError}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -677,69 +554,9 @@ export const OrderDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Cancellation Modal */}
-      {cancelModalOpen && canCancel &&
-        createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-                <h3 className="font-bold text-base text-stone-900">
-                  Xác nhận hủy đơn tiệc
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setCancelModalOpen(false)}
-                  className="p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Quý khách có chắc chắn muốn hủy đơn tiệc <strong>{order.orderCode}</strong> không?
-                Toàn bộ nguyên liệu đang giữ trong kho sẽ được lập tức giải phóng về lại tồn khả dụng.
-              </p>
-
-              <form onSubmit={handleCancelOrder} className="space-y-4">
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-stone-700">
-                    Lý do hủy đơn tiệc:
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    placeholder="Nhập lý do thay đổi kế hoạch..."
-                    value={cancelReason}
-                    onChange={(e) => setCancelReason(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 p-2.5 text-xs focus:border-amber-600 focus:outline-none shadow-xs"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
-                  <button
-                    type="button"
-                    onClick={() => setCancelModalOpen(false)}
-                    className="rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-700 shadow-xs"
-                  >
-                    Đóng
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={cancelling}
-                    className="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 text-xs font-semibold shadow-xs disabled:opacity-50"
-                  >
-                    {cancelling ? 'Đang hủy...' : 'Xác nhận hủy đơn'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
-        )}
-
       {requestModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-stone-200 space-y-4">
               <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                 <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
