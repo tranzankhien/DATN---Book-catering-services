@@ -280,7 +280,7 @@ export const EmployeeStockExportsPage: React.FC = () => {
 
       {/* Create Modal */}
       {showCreateModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleCreateSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
@@ -433,7 +433,7 @@ export const EmployeeStockExportsPage: React.FC = () => {
 
       {/* Detail Modal */}
       {selected && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <div>
@@ -527,7 +527,7 @@ export const EmployeeStockExportsPage: React.FC = () => {
 
       {/* Employee Confirm Modal */}
       {showConfirmModal && selected && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleConfirmSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-md p-5 space-y-4 text-xs"

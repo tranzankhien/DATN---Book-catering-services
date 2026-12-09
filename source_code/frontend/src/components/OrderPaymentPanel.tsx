@@ -262,7 +262,7 @@ export function OrderPaymentPanel({
               type="button"
               disabled={busy || !checkoutConfigured}
               onClick={pay}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm py-3 px-6 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm py-3 px-6 shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
             >
               {busy ? (
                 <>

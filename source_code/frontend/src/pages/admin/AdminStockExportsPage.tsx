@@ -422,7 +422,7 @@ export const AdminStockExportsPage: React.FC = () => {
 
       {/* Create Modal */}
       {showCreateModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleCreateSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
@@ -578,7 +578,7 @@ export const AdminStockExportsPage: React.FC = () => {
 
       {/* Detail Modal */}
       {selected && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <div>
@@ -742,7 +742,7 @@ export const AdminStockExportsPage: React.FC = () => {
 
       {/* Issue Batch Modal */}
       {showBatchModal && selected && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleIssueBatchSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-xl p-5 space-y-4 text-xs"
@@ -850,7 +850,7 @@ export const AdminStockExportsPage: React.FC = () => {
 
       {/* Complete Modal */}
       {showCompleteModal && selected && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleCompleteSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-md p-5 space-y-4 text-xs"
@@ -905,7 +905,7 @@ export const AdminStockExportsPage: React.FC = () => {
 
       {/* Reject Modal */}
       {showRejectModal && selected && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleRejectSubmit}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-md p-5 space-y-4 text-xs"

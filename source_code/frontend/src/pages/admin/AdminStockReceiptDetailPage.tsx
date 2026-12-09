@@ -373,6 +373,8 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
               <img
                 src={receipt.cancelEvidenceImageUrl}
                 alt="Ảnh minh chứng hủy phiếu"
+                loading="lazy"
+                decoding="async"
                 className="h-16 w-20 object-cover rounded-lg border border-stone-200"
               />
               <div className="text-left pr-2">
@@ -523,7 +525,7 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
       {/* Record Payment Modal */}
       {showPaymentModal &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4">
             <form
               onSubmit={handlePaymentSubmit}
               className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150"
@@ -598,7 +600,7 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
 
       {/* Cancel Confirmed Receipt Modal */}
       {showCancelModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <form
             onSubmit={handleConfirmCancelReceipt}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg p-5 space-y-4"
@@ -678,6 +680,8 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
                   <img
                     src={cancelEvidenceUrl}
                     alt="Preview minh chứng"
+                    loading="lazy"
+                    decoding="async"
                     className="h-14 w-16 object-cover rounded-lg border border-stone-200"
                   />
                   <div className="text-xs flex-1 min-w-0">

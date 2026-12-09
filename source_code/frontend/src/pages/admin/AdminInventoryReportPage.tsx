@@ -158,7 +158,7 @@ export const AdminInventoryReportPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('VALUATION')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'VALUATION'
               ? 'bg-amber-700 text-white shadow-xs'
               : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
@@ -169,7 +169,7 @@ export const AdminInventoryReportPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('SUPPLIERS')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'SUPPLIERS'
               ? 'bg-amber-700 text-white shadow-xs'
               : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'

@@ -499,7 +499,7 @@ export const AdminUsersPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 text-xs font-semibold transition-all cursor-pointer shadow-sm hover:shadow-md"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-sm hover:shadow-md"
           >
             <UserPlus className="h-4 w-4" />
             <span>Thêm tài khoản</span>
@@ -809,7 +809,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 1: TẠO TÀI KHOẢN MỚI */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -975,7 +975,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 2: CHỈNH SỬA TÀI KHOẢN */}
       {showEditModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -1089,7 +1089,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 3: XEM CHI TIẾT TÀI KHOẢN & LỊCH SỬ HOẠT ĐỘNG */}
       {showDetailModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50 sticky top-0 bg-white z-10">
               <div className="flex items-center gap-2">
@@ -1245,7 +1245,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 4: KHÓA / MỞ KHÓA TÀI KHOẢN */}
       {showLockModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="p-6 text-center space-y-3">
               <div
@@ -1404,7 +1404,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 5: ĐẶT LẠI MẬT KHẨU */}
       {showResetModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -1446,7 +1446,7 @@ export const AdminUsersPage: React.FC = () => {
                     type="button"
                     disabled={actionLoading}
                     onClick={handleResetPassword}
-                    className="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50"
+                    className="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-sm transition-[color,background-color,border-color,box-shadow] disabled:opacity-50"
                   >
                     {actionLoading ? 'Đang đặt lại...' : 'Khởi tạo đặt lại mật khẩu'}
                   </button>
@@ -1488,7 +1488,7 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* MODAL 6: XÁC NHẬN XÓA TÀI KHOẢN */}
       {showDeleteModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="p-6 text-center space-y-3">
               <div className="mx-auto h-12 w-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">

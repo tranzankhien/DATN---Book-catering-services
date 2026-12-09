@@ -98,7 +98,7 @@ export const EmployeeMyPayrollsPage: React.FC = () => {
             return (
               <div
                 key={p.id}
-                className="bg-white rounded-2xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:border-amber-400/80 transition-all space-y-5"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:border-amber-400/80 transition-[color,background-color,border-color,box-shadow] space-y-5"
               >
                 {/* Payslip Header Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-stone-100">

@@ -1224,7 +1224,7 @@ export const CheckoutPage: React.FC = () => {
                           setGuestsPerTable(sizeOption);
                           void handleTableCountChange(tableCount, false, sizeOption);
                         }}
-                        className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
+                        className={`text-left rounded-xl border p-3.5 transition-colors cursor-pointer ${
                           selected
                             ? 'border-amber-700 bg-amber-50/70 ring-1 ring-amber-700'
                             : 'border-stone-200 bg-white hover:border-amber-300'
@@ -1584,7 +1584,7 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs font-semibold py-3.5 shadow-xs transition-all ${
+                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl text-xs font-semibold py-3.5 shadow-xs transition-[color,background-color,border-color,box-shadow] ${
                   !canSubmit
                     ? 'bg-stone-300 text-stone-500 cursor-not-allowed shadow-none'
                     : 'bg-amber-700 hover:bg-amber-800 text-white cursor-pointer shadow-sm'
@@ -1617,7 +1617,7 @@ export const CheckoutPage: React.FC = () => {
 
       {/* Voucher Selector Modal */}
       {voucherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
           <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <div>

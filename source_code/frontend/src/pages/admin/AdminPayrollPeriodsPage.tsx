@@ -365,7 +365,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
 
         <button
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 text-sm font-semibold shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 text-sm font-semibold shadow-xs transition-[color,background-color,border-color,box-shadow] cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Tạo kỳ lương mới
@@ -395,7 +395,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
             return (
               <div
                 key={p.id}
-                className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs hover:border-amber-400/70 transition-all flex flex-col justify-between"
+                className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs hover:border-amber-400/70 transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
@@ -520,7 +520,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
       {/* CREATE PERIOD MODAL */}
       {isCreateOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -620,7 +620,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
       {/* PREVIEW & FINALIZE MODAL */}
       {previewPeriodId &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200/90 animate-fade-up-1 max-h-[92vh] flex flex-col my-auto">
               <div className="flex items-center justify-between pb-4 border-b border-stone-100 shrink-0">
                 <div>
@@ -782,7 +782,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
       {/* ADJUSTMENTS MODAL */}
       {adjPeriodId &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl border border-stone-200/90 animate-fade-up-1 max-h-[90vh] flex flex-col my-auto">
               <div className="flex items-center justify-between pb-3.5 border-b border-stone-100 shrink-0">
                 <div>
@@ -961,7 +961,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
       {/* EDIT PERIOD MODAL (DRAFT ONLY) */}
       {editingPeriod &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -1030,7 +1030,7 @@ export const AdminPayrollPeriodsPage: React.FC = () => {
       {/* EDIT ADJUSTMENT MODAL */}
       {editingAdj &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">

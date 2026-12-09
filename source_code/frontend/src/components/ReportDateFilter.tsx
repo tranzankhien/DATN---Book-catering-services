@@ -114,7 +114,7 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
                 key={p.key}
                 type="button"
                 onClick={() => handlePreset(p.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900'

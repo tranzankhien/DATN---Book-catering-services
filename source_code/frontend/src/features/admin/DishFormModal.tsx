@@ -231,7 +231,7 @@ export const DishFormModal: React.FC<DishFormModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 sm:p-6 animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/65 p-4 sm:p-6 animate-fade-in">
       <div className="w-full max-w-4xl rounded-3xl border border-stone-200 bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 px-6 sm:px-8 py-5 bg-stone-50/80">

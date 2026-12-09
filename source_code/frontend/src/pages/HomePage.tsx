@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -25,7 +25,7 @@ import { extractErrorMessage } from '../services/apiClient';
 import { bookingSettingsService } from '../services/bookingSettingsService';
 import type { CategoryDto, DishSummaryDto } from '../services/types';
 import { formatVnd } from '../hooks/useFormatters';
-import { motion, AnimatePresence } from 'motion/react';
+import { HeroDishCarousel } from '../components/home/HeroDishCarousel';
 
 // Data giải pháp yến tiệc & sự kiện
 const banquetSolutions = [
@@ -149,10 +149,6 @@ export const HomePage: React.FC = () => {
   // FAQ Accordion State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Carousel State: Xoay món nhẹ nhàng, êm ái
-  const [currentSlide, setCurrentSlide] = useState<number>(0);
-  const [slideDirection, setSlideDirection] = useState<'down' | 'up'>('down');
-
   const loadHomeData = async () => {
     setLoading(true);
     setError(null);
@@ -178,71 +174,7 @@ export const HomePage: React.FC = () => {
     void loadHomeData();
   }, []);
 
-  const carouselItems = featuredDishes;
-
-  const rotateNext = () => {
-    if (carouselItems.length <= 1) return;
-    setSlideDirection('down');
-    setCurrentSlide((prev) => (prev + 1) % carouselItems.length);
-  };
-
-  const rotatePrev = () => {
-    if (carouselItems.length <= 1) return;
-    setSlideDirection('up');
-    setCurrentSlide((prev) => (prev - 1 + carouselItems.length) % carouselItems.length);
-  };
-
-  // Tự động xoay sau 5s nhịp nhàng, thư thái
-  useEffect(() => {
-    if (carouselItems.length <= 1) return;
-    const timer = setInterval(() => {
-      rotateNext();
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [carouselItems.length]);
-
-  // Kéo chuột nhẹ nhàng để chuyển món
-  const dragStartY = useRef<number | null>(null);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    dragStartY.current = e.clientY;
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (dragStartY.current === null) return;
-    const deltaY = e.clientY - dragStartY.current;
-    if (deltaY > 40) {
-      rotateNext();
-      dragStartY.current = e.clientY;
-    } else if (deltaY < -40) {
-      rotatePrev();
-      dragStartY.current = e.clientY;
-    }
-  };
-
-  const handleMouseUp = () => {
-    dragStartY.current = null;
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length > 0) {
-      dragStartY.current = e.touches[0].clientY;
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (dragStartY.current === null || e.touches.length === 0) return;
-    const deltaY = e.touches[0].clientY - dragStartY.current;
-    if (deltaY > 40) {
-      rotateNext();
-      dragStartY.current = e.touches[0].clientY;
-    } else if (deltaY < -40) {
-      rotatePrev();
-      dragStartY.current = e.touches[0].clientY;
-    }
-  };
-
-  const activeDish = carouselItems[currentSlide] || carouselItems[0] || null;
+  const carouselItems = useMemo(() => featuredDishes, [featuredDishes]);
 
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
@@ -271,7 +203,7 @@ export const HomePage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
                 <Link
                   to="/dishes"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-6 py-3.5 text-sm font-semibold shadow-xs hover:shadow-md transition-all duration-200"
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-6 py-3.5 text-sm font-semibold shadow-xs hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-200"
                 >
                   <span>Khám phá thực đơn</span>
                   <ArrowRight className="h-4 w-4" />
@@ -279,7 +211,7 @@ export const HomePage: React.FC = () => {
 
                 <Link
                   to="/ai-menu"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-5 py-3.5 text-sm font-semibold transition-all duration-200"
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-5 py-3.5 text-sm font-semibold transition-colors duration-200"
                 >
                   <Sparkles className="h-4 w-4 text-amber-700" />
                   <span>Gợi ý thực đơn AI</span>
@@ -287,175 +219,15 @@ export const HomePage: React.FC = () => {
 
                 <Link
                   to="/menu-builder"
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 px-5 py-3.5 text-sm font-semibold transition-all duration-200"
+                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 px-5 py-3.5 text-sm font-semibold transition-colors duration-200"
                 >
                   <span>Tự phối thực đơn</span>
                 </Link>
               </div>
             </div>
 
-            {/* Cột phải: Thẻ Showcase sạch sẽ, không có bất kỳ note nhỏ nào ở 4 góc */}
-            <div
-              className="lg:col-span-6 relative w-full flex flex-col items-center justify-center select-none"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-            >
-              {loading ? (
-                <div className="relative w-full max-w-[580px] flex flex-row items-center gap-4">
-                  <div className="flex-1 w-[62%] h-[360px] rounded-2xl bg-stone-100 animate-pulse" />
-                  <div className="w-[38%] h-[360px] flex flex-col justify-between gap-3.5">
-                    <div className="h-[48%] rounded-2xl bg-stone-100 animate-pulse" />
-                    <div className="h-[48%] rounded-2xl bg-stone-100 animate-pulse" />
-                  </div>
-                </div>
-              ) : carouselItems.length > 0 && activeDish ? (
-                <>
-                  <div className="relative w-full max-w-[580px] flex flex-row items-center gap-4">
-                    {/* Thẻ chính: Ảnh lớn trọn vẹn, không dán note con con ở các góc */}
-                    <div className="flex-1 w-[62%] h-[360px] sm:h-[390px] relative">
-                      <AnimatePresence mode="popLayout" custom={slideDirection}>
-                        <motion.div
-                          key={`main-${activeDish.id}`}
-                          custom={slideDirection}
-                          variants={{
-                            enter: (dir: 'down' | 'up') => ({
-                              y: dir === 'down' ? -28 : 28,
-                              opacity: 0,
-                            }),
-                            center: {
-                              y: 0,
-                              opacity: 1,
-                            },
-                            exit: (dir: 'down' | 'up') => ({
-                              y: dir === 'down' ? 28 : -28,
-                              opacity: 0,
-                            }),
-                          }}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                          transition={{
-                            duration: 0.45,
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className="h-full w-full cursor-grab active:cursor-grabbing"
-                        >
-                          <Link
-                            to={`/dishes/${activeDish.id}`}
-                            className="block h-full w-full rounded-2xl overflow-hidden bg-stone-100 shadow-xl border border-stone-200/80 group transition-all duration-300"
-                          >
-                            <div className="relative h-full w-full">
-                              <img
-                                src={activeDish.imageUrl || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85'}
-                                alt={activeDish.name}
-                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-103"
-                              />
-                              {/* Lớp phủ gradient nhẹ tự nhiên ở đáy để hiện chữ êm mắt */}
-                              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-transparent pointer-events-none" />
-
-                              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-white space-y-1">
-                                <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-amber-300 transition-colors line-clamp-1">
-                                  {activeDish.name}
-                                </h3>
-                                <p className="text-sm font-medium text-stone-200">
-                                  {formatVnd(activeDish.price)} <span className="text-stone-300 text-xs font-normal">/ bàn 10 khách</span>
-                                </p>
-                              </div>
-                            </div>
-                          </Link>
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
-
-                    {/* 2 Thẻ phụ bên phải: Xếp gọn gàng, sạch sẽ */}
-                    <div className="w-[38%] h-[360px] sm:h-[390px] flex flex-col justify-between gap-3.5">
-                      {(() => {
-                        const topIdx = (currentSlide + 1) % carouselItems.length;
-                        const topDish = carouselItems[topIdx];
-                        if (!topDish) return null;
-                        return (
-                          <div
-                            onClick={() => {
-                              setSlideDirection('down');
-                              setCurrentSlide(topIdx);
-                            }}
-                            className="relative h-[48%] w-full cursor-pointer rounded-2xl overflow-hidden bg-stone-100 shadow-md border border-stone-200/70 opacity-80 hover:opacity-100 transition-all duration-300 group"
-                          >
-                            <img
-                              src={topDish.imageUrl || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80'}
-                              alt={topDish.name}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent pointer-events-none" />
-                            <div className="absolute bottom-0 inset-x-0 p-3 text-white">
-                              <p className="text-xs font-bold truncate group-hover:text-amber-300 transition-colors">
-                                {topDish.name}
-                              </p>
-                              <p className="text-[11px] text-stone-300">
-                                {formatVnd(topDish.price)}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                      {(() => {
-                        const btmIdx = (currentSlide + 2) % carouselItems.length;
-                        const btmDish = carouselItems[btmIdx];
-                        if (!btmDish) return null;
-                        return (
-                          <div
-                            onClick={() => {
-                              setSlideDirection('down');
-                              setCurrentSlide(btmIdx);
-                            }}
-                            className="relative h-[48%] w-full cursor-pointer rounded-2xl overflow-hidden bg-stone-100 shadow-md border border-stone-200/70 opacity-80 hover:opacity-100 transition-all duration-300 group"
-                          >
-                            <img
-                              src={btmDish.imageUrl || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80'}
-                              alt={btmDish.name}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent pointer-events-none" />
-                            <div className="absolute bottom-0 inset-x-0 p-3 text-white">
-                              <p className="text-xs font-bold truncate group-hover:text-amber-300 transition-colors">
-                                {btmDish.name}
-                              </p>
-                              <p className="text-[11px] text-stone-300">
-                                {formatVnd(btmDish.price)}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </div>
-
-                  {/* Rotary Dot Indicators nhỏ nhắn, thanh lịch */}
-                  {carouselItems.length > 1 && (
-                    <div className="flex items-center gap-2 pt-4">
-                      {carouselItems.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => {
-                            setSlideDirection(idx > currentSlide ? 'down' : 'up');
-                            setCurrentSlide(idx);
-                          }}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            currentSlide === idx ? 'w-6 bg-amber-800' : 'w-1.5 bg-stone-300 hover:bg-stone-400'
-                          }`}
-                          aria-label={`Chuyển món ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : null}
-            </div>
+            {/* Cột phải: Carousel Showcase món ăn */}
+            <HeroDishCarousel items={carouselItems} loading={loading} />
           </div>
 
           {/* =========================================================================
@@ -518,7 +290,7 @@ export const HomePage: React.FC = () => {
           {banquetSolutions.map((item, idx) => (
             <div
               key={idx}
-              className="group rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+              className="group rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-300 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300 flex flex-col justify-between"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -576,7 +348,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300">
             <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-5">
               <Scale className="h-5 w-5" />
             </div>
@@ -588,7 +360,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300">
             <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-5">
               <Clock className="h-5 w-5" />
             </div>
@@ -600,7 +372,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300">
             <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-5">
               <Sparkles className="h-5 w-5" />
             </div>
@@ -612,7 +384,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300">
             <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-5">
               <ShieldCheck className="h-5 w-5" />
             </div>
@@ -644,7 +416,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 relative">
-            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-all duration-300">
+            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-[color,background-color,border-color,box-shadow] duration-300">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
@@ -664,7 +436,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-all duration-300">
+            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-[color,background-color,border-color,box-shadow] duration-300">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
@@ -684,7 +456,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-all duration-300">
+            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-[color,background-color,border-color,box-shadow] duration-300">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
@@ -704,7 +476,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-all duration-300">
+            <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs relative flex flex-col justify-between hover:border-amber-300 transition-[color,background-color,border-color,box-shadow] duration-300">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
@@ -792,7 +564,7 @@ export const HomePage: React.FC = () => {
             <Link
               key={cat.id}
               to={`/dishes?categoryId=${cat.id}`}
-              className="group rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-300"
+              className="group rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-300"
             >
               <h3 className="text-sm font-bold text-stone-900 group-hover:text-amber-800 transition-colors mb-1">
                 {cat.name}
@@ -827,7 +599,7 @@ export const HomePage: React.FC = () => {
           </div>
           <Link
             to="/dishes"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-[color,background-color,border-color,box-shadow] shadow-xs"
           >
             <span>Tất cả món ăn</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -838,7 +610,7 @@ export const HomePage: React.FC = () => {
           {featuredDishes.map((dish) => (
             <article
               key={dish.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white hover:border-amber-300 hover:shadow-lg transition-all duration-300 shadow-xs"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white hover:border-amber-300 hover:shadow-lg transition-[color,background-color,border-color,box-shadow] duration-300 shadow-xs"
             >
               {/* Ảnh món ăn sạch sẽ, không dán bất kỳ badge hay status dot nào */}
               <div className="relative h-56 bg-stone-100 overflow-hidden">
@@ -848,6 +620,7 @@ export const HomePage: React.FC = () => {
                     alt={dish.name}
                     className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-500"
                     loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-stone-400">
@@ -916,7 +689,7 @@ export const HomePage: React.FC = () => {
           {customerStories.map((item, idx) => (
             <div
               key={idx}
-              className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs flex flex-col justify-between hover:border-amber-300 transition-all duration-300"
+              className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs flex flex-col justify-between hover:border-amber-300 transition-[color,background-color,border-color,box-shadow] duration-300"
             >
               <div className="space-y-4">
                 {/* 5 Stars */}
@@ -1030,14 +803,14 @@ export const HomePage: React.FC = () => {
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center">
               <Link
                 to="/dishes"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-6 py-4 text-xs sm:text-sm font-semibold shadow-xs transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-6 py-4 text-xs sm:text-sm font-semibold shadow-xs transition-[color,background-color,border-color,box-shadow]"
               >
                 <span>Mở bảng tính thực đơn</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 px-6 py-4 text-xs sm:text-sm font-semibold transition-all shadow-xs"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 px-6 py-4 text-xs sm:text-sm font-semibold transition-[color,background-color,border-color,box-shadow] shadow-xs"
               >
                 <span>Đăng ký thành viên</span>
               </Link>

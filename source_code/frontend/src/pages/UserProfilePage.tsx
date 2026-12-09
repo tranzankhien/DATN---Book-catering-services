@@ -201,7 +201,7 @@ export const UserProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'profile'
                   ? 'bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs'
                   : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -214,7 +214,7 @@ export const UserProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('security')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'security'
                   ? 'bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs'
                   : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
@@ -277,7 +277,7 @@ export const UserProfilePage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={profileLoading}
-                    className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
                   >
                     <Save className="h-4 w-4" />
                     <span>{profileLoading ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
@@ -408,7 +408,7 @@ export const UserProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={passwordLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
                 >
                   <Lock className="h-4 w-4" />
                   <span>{passwordLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>

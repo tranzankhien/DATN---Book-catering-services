@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
 } from "react"
 import { useAnimationFrame } from "motion/react"
@@ -74,6 +75,11 @@ const Floating = ({
       const dx = newTargetX - data.currentPosition.x
       const dy = newTargetY - data.currentPosition.y
 
+      // Skip DOM transform write when resting within sub-pixel threshold
+      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+        return
+      }
+
       // Update position only if we're still moving
       data.currentPosition.x += dx * easingFactor
       data.currentPosition.y += dy * easingFactor
@@ -82,8 +88,13 @@ const Floating = ({
     })
   })
 
+  const contextValue = useMemo(
+    () => ({ registerElement, unregisterElement }),
+    [registerElement, unregisterElement]
+  )
+
   return (
-    <FloatingContext.Provider value={{ registerElement, unregisterElement }}>
+    <FloatingContext.Provider value={contextValue}>
       <div
         ref={containerRef}
         className={cn("relative w-full h-full", className)}

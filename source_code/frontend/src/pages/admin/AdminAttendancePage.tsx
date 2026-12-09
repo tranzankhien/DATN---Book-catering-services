@@ -559,7 +559,7 @@ export const AdminAttendancePage: React.FC = () => {
       {/* Edit Single Day Cell Modal */}
       {selectedCell &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <div>
@@ -585,7 +585,7 @@ export const AdminAttendancePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEditStatus('PRESENT')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         editStatus === 'PRESENT'
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                           : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
@@ -598,7 +598,7 @@ export const AdminAttendancePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEditStatus('HALF_DAY')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         editStatus === 'HALF_DAY'
                           ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
                           : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
@@ -611,7 +611,7 @@ export const AdminAttendancePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEditStatus('ABSENT')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         editStatus === 'ABSENT'
                           ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
                           : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'

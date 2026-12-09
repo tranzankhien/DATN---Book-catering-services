@@ -266,7 +266,7 @@ export const ChatbotWidget: React.FC = () => {
       {/* Floating Action Button (FAB) */}
       <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
         {!isOpen && !pillDismissed && (
-          <div className="hidden sm:flex items-center gap-1.5 bg-white/95 backdrop-blur-md pl-4 pr-2 py-2 rounded-full shadow-lg border border-amber-200/90 hover:border-amber-400 hover:shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-right-4">
+          <div className="hidden sm:flex items-center gap-1.5 bg-white/95 pl-4 pr-2 py-2 rounded-full shadow-lg border border-amber-200/90 hover:border-amber-400 hover:shadow-xl transition-[color,background-color,border-color,box-shadow] duration-300 animate-in fade-in slide-in-from-right-4">
             <button
               type="button"
               onClick={() => setIsOpen(true)}
@@ -298,7 +298,7 @@ export const ChatbotWidget: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`relative flex items-center justify-center w-14 h-14 rounded-full shadow-xl transition-all duration-300 transform active:scale-95 cursor-pointer ${
+          className={`relative flex items-center justify-center w-14 h-14 rounded-full shadow-xl transition-[transform,color,background-color,border-color,box-shadow] duration-300 transform active:scale-95 cursor-pointer ${
             isOpen
               ? 'bg-stone-900 text-white hover:bg-stone-800 rotate-90'
               : 'bg-gradient-to-tr from-amber-800 via-amber-700 to-amber-600 text-white hover:shadow-amber-900/40 hover:scale-105'
@@ -322,7 +322,7 @@ export const ChatbotWidget: React.FC = () => {
 
       {/* Modern Luxury Chat Dialog */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[430px] max-h-[640px] h-[600px] bg-white rounded-3xl shadow-2xl border border-stone-200/90 flex flex-col overflow-hidden z-50 transition-all duration-300 animate-in fade-in slide-in-from-bottom-6">
+        <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[430px] max-h-[640px] h-[600px] bg-white rounded-3xl shadow-2xl border border-stone-200/90 flex flex-col overflow-hidden z-50 transition-[color,background-color,border-color,box-shadow] duration-300 animate-in fade-in slide-in-from-bottom-6">
           {/* Header */}
           <div className="px-5 py-3.5 bg-gradient-to-r from-stone-900 via-stone-800 to-amber-950 text-white flex items-center justify-between border-b border-white/10 shrink-0">
             <div className="flex items-center gap-3">
@@ -478,7 +478,7 @@ export const ChatbotWidget: React.FC = () => {
                           type="button"
                           onClick={() => handleSendMessage(q)}
                           disabled={isLoading}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white border border-amber-200/90 text-amber-900 hover:bg-amber-50 hover:border-amber-400 transition-all shadow-2xs cursor-pointer text-left disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white border border-amber-200/90 text-amber-900 hover:bg-amber-50 hover:border-amber-400 transition-[color,background-color,border-color,box-shadow] shadow-2xs cursor-pointer text-left disabled:opacity-50"
                         >
                           <span>{q}</span>
                         </button>
@@ -532,7 +532,7 @@ export const ChatbotWidget: React.FC = () => {
                 onChange={(e) => setInputMessage(e.target.value)}
                 placeholder="Hỏi về món ăn, ngân sách, hợp đồng..."
                 disabled={isLoading}
-                className="flex-1 bg-stone-50 border border-stone-200/90 rounded-2xl px-4 py-2.5 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition-all disabled:opacity-50"
+                className="flex-1 bg-stone-50 border border-stone-200/90 rounded-2xl px-4 py-2.5 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition-[color,background-color,border-color,box-shadow] disabled:opacity-50"
               />
               <button
                 type="submit"

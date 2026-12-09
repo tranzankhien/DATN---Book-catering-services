@@ -225,7 +225,7 @@ export const AdminRevenueReportPage: React.FC = () => {
                 key={g}
                 type="button"
                 onClick={() => setGroupBy(g)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   groupBy === g ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-600 hover:text-stone-900'
                 }`}
               >

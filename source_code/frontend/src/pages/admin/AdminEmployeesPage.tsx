@@ -227,7 +227,7 @@ export const AdminEmployeesPage: React.FC = () => {
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer"
         >
           <UserPlus className="h-4 w-4" />
           Thêm nhân viên mới
@@ -281,12 +281,12 @@ export const AdminEmployeesPage: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm theo mã NV, họ tên, số điện thoại, chức vụ..."
-              className="w-full pl-10 pr-4 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600 transition-all"
+              className="w-full pl-10 pr-4 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600 transition-[color,background-color,border-color,box-shadow]"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold rounded-xl transition-all cursor-pointer"
+            className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
           >
             Tìm kiếm
           </button>
@@ -299,7 +299,7 @@ export const AdminEmployeesPage: React.FC = () => {
           <div className="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200/60 text-xs font-medium">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'ALL' ? 'bg-white text-stone-900 shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -307,7 +307,7 @@ export const AdminEmployeesPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('ACTIVE')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'ACTIVE' ? 'bg-white text-emerald-800 shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -315,7 +315,7 @@ export const AdminEmployeesPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('INACTIVE')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'INACTIVE' ? 'bg-white text-rose-800 shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -417,7 +417,7 @@ export const AdminEmployeesPage: React.FC = () => {
                       <button
                         onClick={() => handleToggleStatus(emp)}
                         title="Bấm để đổi trạng thái"
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                           emp.status === 'ACTIVE'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                             : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
@@ -470,7 +470,7 @@ export const AdminEmployeesPage: React.FC = () => {
       {/* Create / Edit Modal */}
       {isModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 overflow-y-auto max-h-[90vh] my-auto">
               <div className="flex items-center justify-between pb-4 border-b border-stone-100">
                 <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">

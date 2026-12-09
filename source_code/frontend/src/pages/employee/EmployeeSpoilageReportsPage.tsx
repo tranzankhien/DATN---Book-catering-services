@@ -315,7 +315,7 @@ export const EmployeeSpoilageReportsPage: React.FC = () => {
       {/* Create Spoilage Modal */}
       {showModal &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4 overflow-y-auto">
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -418,6 +418,8 @@ export const EmployeeSpoilageReportsPage: React.FC = () => {
                       <img
                         src={evidenceImageUrl}
                         alt="Ảnh minh chứng báo hỏng"
+                        loading="lazy"
+                        decoding="async"
                         className="h-14 w-14 rounded-lg object-cover border border-stone-200"
                       />
                       <div className="flex-1 min-w-0">
@@ -478,6 +480,8 @@ export const EmployeeSpoilageReportsPage: React.FC = () => {
               <img
                 src={previewImageUrl}
                 alt="Ảnh minh chứng báo hỏng"
+                loading="lazy"
+                decoding="async"
                 className="w-full max-h-[70vh] object-contain rounded-xl bg-stone-100"
               />
             </div>

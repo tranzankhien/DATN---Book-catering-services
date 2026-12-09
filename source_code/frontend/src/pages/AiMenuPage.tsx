@@ -470,7 +470,7 @@ export const AiMenuPage: React.FC = () => {
                         setBudgetAmount((perPersonBudget * preset).toString());
                       }
                     }}
-                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                       guestsPerTable === preset
                         ? 'border-amber-700 bg-amber-50 text-amber-900'
                         : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300'
@@ -734,7 +734,7 @@ export const AiMenuPage: React.FC = () => {
                 return (
                   <div
                     key={idx}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs hover:border-amber-400 hover:shadow-lg transition-all duration-300 h-full"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs hover:border-amber-400 hover:shadow-lg transition-[color,background-color,border-color,box-shadow] duration-300 h-full"
                   >
                     {/* Hero Image Banner with Floating Badges */}
                     <div className="relative h-44 bg-stone-900 overflow-hidden select-none shrink-0">
@@ -744,18 +744,19 @@ export const AiMenuPage: React.FC = () => {
                         onError={handleImageError}
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        decoding="async"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/15 pointer-events-none" />
 
                       {/* Top Badges */}
                       <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-amber-300 bg-stone-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-amber-500/30 shadow-xs tabular-nums">
+                        <span className="text-xs font-bold text-amber-300 bg-stone-950/85 px-2.5 py-1 rounded-lg border border-amber-500/30 shadow-xs tabular-nums">
                           Phương án {idx + 1}
                         </span>
 
                         <div className="flex items-center gap-1.5 flex-wrap justify-end">
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-md border ${
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                               isWithinBudget
                                 ? 'bg-emerald-950/85 text-emerald-200 border-emerald-500/40'
                                 : suggestion.budgetStatus === 'OVER_BUDGET'
@@ -771,7 +772,7 @@ export const AiMenuPage: React.FC = () => {
                           </span>
 
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-md border ${
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                               isStockAvailable
                                 ? 'bg-emerald-950/85 text-emerald-200 border-emerald-500/40'
                                 : 'bg-rose-950/85 text-rose-200 border-rose-500/40'
@@ -828,6 +829,8 @@ export const AiMenuPage: React.FC = () => {
                                 src={item.dishImageUrl || item.imageUrl || DEFAULT_DISH_IMAGE}
                                 alt={item.dishName}
                                 onError={handleImageError}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                               />
                             </div>
@@ -878,7 +881,7 @@ export const AiMenuPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleSelectMenuAndCustomize(suggestion)}
-                            className="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
+                            className="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-[color,background-color,border-color,box-shadow] cursor-pointer"
                           >
                             <Utensils className="h-4 w-4" />
                             <span>Chọn thực đơn này & Tùy biến</span>
@@ -904,7 +907,7 @@ export const AiMenuPage: React.FC = () => {
       )}
 
       {savingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">

@@ -334,6 +334,8 @@ export const AdminMenusPage: React.FC = () => {
                             src={m.imageUrl || DEFAULT_MENU_IMAGE}
                             alt=""
                             onError={handleImageError}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         </div>
@@ -434,7 +436,7 @@ export const AdminMenusPage: React.FC = () => {
       {/* Upsert Modal */}
       {modalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-stone-200/90 flex flex-col max-h-[82vh] overflow-hidden my-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 shrink-0 bg-white">
@@ -547,6 +549,8 @@ export const AdminMenusPage: React.FC = () => {
                               src={it.dish?.imageUrl || DEFAULT_DISH_IMAGE}
                               alt=""
                               onError={handleImageError}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           </div>

@@ -489,7 +489,7 @@ export const AdminExpensesPage: React.FC = () => {
       {/* Modal Form using createPortal */}
       {modalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-stone-200/90 flex flex-col max-h-[90vh] overflow-hidden my-auto">
               {/* Modal Header */}
               <div className="p-4.5 border-b border-stone-100 flex items-center justify-between">

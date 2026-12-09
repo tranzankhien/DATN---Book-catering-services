@@ -181,7 +181,7 @@ export const MyOrdersPage: React.FC = () => {
                 setSelectedStatus(f.value as OrderStatus | '');
                 setPage(0);
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 selectedStatus === f.value
                   ? 'bg-amber-700 text-white shadow-xs'
                   : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
@@ -228,7 +228,7 @@ export const MyOrdersPage: React.FC = () => {
             <div
               key={ord.id}
               onClick={() => navigate(`/my-orders/${ord.id}`)}
-              className="group rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between cursor-pointer space-y-5"
+              className="group rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between cursor-pointer space-y-5"
             >
               {/* Card Header: Code & Status */}
               <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3.5">

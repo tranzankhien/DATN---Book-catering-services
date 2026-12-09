@@ -376,7 +376,7 @@ export const AdminPayrollsPage: React.FC = () => {
           <div className="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200/60 text-xs font-medium tabular-nums">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'ALL' ? 'bg-white text-stone-900 shadow-2xs font-bold' : 'text-stone-600'
               }`}
             >
@@ -384,7 +384,7 @@ export const AdminPayrollsPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('UNPAID')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'UNPAID' ? 'bg-white text-rose-800 shadow-2xs font-bold' : 'text-stone-600'
               }`}
             >
@@ -392,7 +392,7 @@ export const AdminPayrollsPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('PAID')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 statusFilter === 'PAID' ? 'bg-white text-emerald-800 shadow-2xs font-bold' : 'text-stone-600'
               }`}
             >
@@ -567,7 +567,7 @@ export const AdminPayrollsPage: React.FC = () => {
       {/* MARK PAID MODAL */}
       {payingPayroll &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -600,7 +600,7 @@ export const AdminPayrollsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPayMethod('BANK_TRANSFER')}
-                      className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-3 rounded-xl font-bold border transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                         payMethod === 'BANK_TRANSFER'
                           ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                           : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
@@ -612,7 +612,7 @@ export const AdminPayrollsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPayMethod('CASH')}
-                      className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-3 rounded-xl font-bold border transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                         payMethod === 'CASH'
                           ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                           : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
@@ -672,7 +672,7 @@ export const AdminPayrollsPage: React.FC = () => {
       {/* VIEW PAYSLIP MODAL */}
       {viewingPayslip &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 animate-fade-in">
             <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200/90 animate-fade-up-1 my-auto">
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                 <div>

@@ -367,7 +367,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-all shadow-xs cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-[color,background-color,border-color,box-shadow] shadow-xs cursor-pointer self-start md:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Thêm nguyên liệu mới</span>
@@ -533,7 +533,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setLowStockOnly(!lowStockOnly)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer ${
               lowStockOnly
                 ? 'bg-rose-100 border-rose-300 text-rose-800 shadow-xs'
                 : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
@@ -889,7 +889,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       {/* Ingredient Detail & Recipe Usage Modal */}
       {selectedIngredientId &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 space-y-5 animate-in fade-in duration-150 my-8">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2">
@@ -1024,7 +1024,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       {/* Adjust Stock / Spoilage Modal */}
       {adjustTarget &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4 overflow-y-auto">
             <form
               onSubmit={handleAdjustSubmit}
               noValidate
@@ -1163,6 +1163,8 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                     <img
                       src={adjustEvidenceUrl}
                       alt="Ảnh minh chứng"
+                      loading="lazy"
+                      decoding="async"
                       className="h-12 w-12 rounded-lg object-cover border border-stone-200"
                     />
                     <span className="flex-1 text-[11px] text-emerald-800 font-semibold truncate">
@@ -1208,7 +1210,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       {/* Review Spoilage Modal */}
       {reviewTarget &&
         createPortal(
-          <div className="fixed inset-0 z-[105] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[105] bg-stone-950/65 flex items-center justify-center p-4">
             <form
               onSubmit={handleReviewSubmit}
               noValidate
@@ -1247,6 +1249,8 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
                     <img
                       src={reviewTarget.evidenceImageUrl}
                       alt="Minh chứng báo hỏng"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full max-h-48 object-contain rounded-lg border border-stone-200 bg-white"
                     />
                   </div>
@@ -1319,6 +1323,8 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
               <img
                 src={previewImageUrl}
                 alt="Ảnh minh chứng báo hỏng"
+                loading="lazy"
+                decoding="async"
                 className="w-full max-h-[70vh] object-contain rounded-xl bg-stone-100"
               />
             </div>
@@ -1329,7 +1335,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
       {/* Create Ingredient Modal */}
       {showCreateModal &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4">
             <form
               onSubmit={handleCreateSubmit}
               className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150"

@@ -198,7 +198,7 @@ export const AdminSuppliersPage: React.FC = () => {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-all shadow-xs cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-700 hover:bg-amber-800 text-white transition-[color,background-color,border-color,box-shadow] shadow-xs cursor-pointer self-start md:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Thêm nhà cung cấp mới</span>
@@ -464,7 +464,7 @@ export const AdminSuppliersPage: React.FC = () => {
       {/* Upsert Supplier Modal */}
       {showUpsertModal &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmit}
             className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150"
@@ -587,7 +587,7 @@ export const AdminSuppliersPage: React.FC = () => {
       {/* Supplier Receipts History Modal */}
       {viewingSupplierReceipts &&
         createPortal(
-          <div className="fixed inset-0 z-[100] bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-stone-950/65 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-in fade-in duration-150 my-8 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div>

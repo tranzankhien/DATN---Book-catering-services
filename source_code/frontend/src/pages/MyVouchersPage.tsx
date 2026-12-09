@@ -139,7 +139,7 @@ export const MyVouchersPage: React.FC = () => {
               return (
                 <div
                   key={v.id}
-                  className={`rounded-2xl border bg-white p-5 shadow-xs flex flex-col justify-between gap-4 transition-all ${
+                  className={`rounded-2xl border bg-white p-5 shadow-xs flex flex-col justify-between gap-4 transition-[color,background-color,border-color,box-shadow] ${
                     v.usable
                       ? 'border-stone-200 hover:border-amber-300'
                       : 'border-stone-200/70 bg-stone-50/70 opacity-80'

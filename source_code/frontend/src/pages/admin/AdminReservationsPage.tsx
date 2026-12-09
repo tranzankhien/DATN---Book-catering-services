@@ -269,7 +269,7 @@ export const AdminReservationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('availability')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'availability'
                   ? 'bg-white text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -280,7 +280,7 @@ export const AdminReservationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('reservations')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'reservations'
                   ? 'bg-white text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -627,7 +627,7 @@ export const AdminReservationsPage: React.FC = () => {
       {/* Modal Lập lịch nhập kho hàng tuần */}
       {showScheduleModal &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/65 p-4">
             <form
               onSubmit={handleConfirmSchedulePurchase}
               className="w-full max-w-2xl rounded-2xl border border-stone-200 bg-white shadow-2xl overflow-hidden text-xs"
