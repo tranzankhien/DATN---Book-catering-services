@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+.vite
+e2e-screenshots
+test-results
+playwright-report
+*.log
+*.tsbuildinfo
+.env
+.env.*

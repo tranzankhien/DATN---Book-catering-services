@@ -1,5 +1,6 @@
 import { EventLocationField, type MapPoint } from '../components/EventLocationField';
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { TimeWheelPicker } from '../components/TimeWheelPicker';
+import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   Calendar,
@@ -73,6 +74,35 @@ const formatFullDateVn = (isoDate: string): string => {
   return `${weekday}, ${formatShortDateVn(isoDate)}`;
 };
 
+const toVnDateAndTime = (epochMs: number): { date: string; time: string } => {
+  const vnWallClock = new Date(epochMs + 7 * 60 * 60 * 1000);
+  const yyyy = vnWallClock.getUTCFullYear();
+  const mm = String(vnWallClock.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(vnWallClock.getUTCDate()).padStart(2, '0');
+  const hh = String(vnWallClock.getUTCHours()).padStart(2, '0');
+  const min = String(vnWallClock.getUTCMinutes()).padStart(2, '0');
+  return { date: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}` };
+};
+
+const shiftVnDateTime = (
+  dateStr: string,
+  timeStr: string,
+  deltaMinutes: number
+): { date: string; time: string } => {
+  const baseMs = Date.parse(`${dateStr}T${timeStr}:00+07:00`);
+  if (Number.isNaN(baseMs)) {
+    return { date: dateStr, time: timeStr };
+  }
+  return toVnDateAndTime(baseMs + deltaMinutes * 60 * 1000);
+};
+
+const SETUP_PRESET_OPTIONS: Array<{ minutes: 60 | 90 | 120 | 180; label: string }> = [
+  { minutes: 60, label: 'Trước 1h' },
+  { minutes: 90, label: 'Trước 1.5h' },
+  { minutes: 120, label: 'Trước 2h' },
+  { minutes: 180, label: 'Trước 3h' },
+];
+
 const getOrGenerateIdempotencyKey = (currentPayloadSignature: string): string => {
   try {
     const savedStr = sessionStorage.getItem(IDEMPOTENCY_STORAGE_KEY);
@@ -118,6 +148,9 @@ export const CheckoutPage: React.FC = () => {
   const [sameAsCustomer, setSameAsCustomer] = useState<boolean>(true);
   const [eventDate, setEventDate] = useState<string>('');
   const [eventTime, setEventTime] = useState<string>('18:00');
+  const [setupOffsetMinutes, setSetupOffsetMinutes] = useState<60 | 90 | 120 | 180 | 'CUSTOM'>(120);
+  const [setupDate, setSetupDate] = useState<string>('');
+  const [setupTime, setSetupTime] = useState<string>('16:00');
   const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(() => {
     if (guestsPerTableParam === '10') return 10;
     if (guestsPerTableParam === '6') return 6;
@@ -247,17 +280,108 @@ export const CheckoutPage: React.FC = () => {
     return minBookableDateStr;
   }, [minBookableDateStr, minLeadTimeHours, effectiveServiceHoursEnabled, effectiveServiceStartTime]);
 
+  const evaluateEventTime = useCallback(
+    (
+      t: string
+    ): {
+      disabled: boolean;
+      reasonType?: 'LEAD_TIME' | 'FULL' | 'CLOSED' | 'OUT_OF_HOURS';
+      reason?: string;
+    } => {
+      const startLimit = effectiveServiceHoursEnabled ? effectiveServiceStartTime : '00:00';
+      const endLimit = effectiveServiceHoursEnabled ? effectiveServiceEndTime : '23:55';
+      if (t < startLimit || t > endLimit) {
+        return {
+          disabled: true,
+          reasonType: 'OUT_OF_HOURS',
+          reason: `Ngoài khung giờ phục vụ (${startLimit}–${endLimit})`,
+        };
+      }
+
+      const slots =
+        availability?.slots ||
+        publicSettings?.serviceSlots.map((s) => ({ ...s, full: false })) ||
+        [];
+      if (slots.length > 0) {
+        const matched = slots.find(
+          (s) =>
+            t >= s.startTime &&
+            (t < s.endTime || (t === s.endTime && s.endTime === effectiveServiceEndTime))
+        );
+        if (effectiveServiceHoursEnabled && (!matched || !matched.enabled)) {
+          return {
+            disabled: true,
+            reasonType: 'CLOSED',
+            reason: 'Tạm ngưng nhận đặt',
+          };
+        }
+        if (matched && !matched.enabled) {
+          return {
+            disabled: true,
+            reasonType: 'CLOSED',
+            reason: 'Tạm ngưng nhận đặt',
+          };
+        }
+        if (matched && matched.full) {
+          return {
+            disabled: true,
+            reasonType: 'FULL',
+            reason: 'Đã kín lịch',
+          };
+        }
+      }
+
+      if (eventDate) {
+        const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
+        const dt = new Date(`${eventDate}T${t}:00+07:00`);
+        if (!isNaN(dt.getTime()) && dt.getTime() < minLeadMs) {
+          return {
+            disabled: true,
+            reasonType: 'LEAD_TIME',
+            reason: `Chưa đủ ${minLeadTimeHours}h đặt trước`,
+          };
+        }
+      }
+
+      return { disabled: false };
+    },
+    [
+      availability,
+      publicSettings,
+      eventDate,
+      minLeadTimeHours,
+      effectiveServiceHoursEnabled,
+      effectiveServiceStartTime,
+      effectiveServiceEndTime,
+    ]
+  );
+
+  const evaluateSetupTime = useCallback(
+    (t: string): { disabled: boolean; reason?: string } => {
+      if (!eventDate || !setupDate) return { disabled: false };
+      const setupMs = Date.parse(`${setupDate}T${t}:00+07:00`);
+      const eventMs = Date.parse(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
+      if (Number.isNaN(setupMs) || Number.isNaN(eventMs)) return { disabled: false };
+      if (setupMs <= Date.now()) {
+        return { disabled: true, reason: 'Thời điểm đã qua' };
+      }
+      if (eventMs - setupMs < 30 * 60 * 1000) {
+        return { disabled: true, reason: 'Phải sớm hơn giờ đón khách tối thiểu 30 phút' };
+      }
+      return { disabled: false };
+    },
+    [eventDate, eventTime, setupDate]
+  );
+
   const timeSlotItems = useMemo(() => {
     const itemsList: Array<{
       time: string;
       disabled: boolean;
-      reasonType?: 'LEAD_TIME' | 'FULL' | 'CLOSED';
+      reasonType?: 'LEAD_TIME' | 'FULL' | 'CLOSED' | 'OUT_OF_HOURS';
       reasonLabel?: string;
     }> = [];
     const startLimit = effectiveServiceHoursEnabled ? effectiveServiceStartTime : '00:00';
     const endLimit = effectiveServiceHoursEnabled ? effectiveServiceEndTime : '23:30';
-    const minLeadMs = Date.now() + minLeadTimeHours * 60 * 60 * 1000;
-    const slots = availability?.slots || publicSettings?.serviceSlots.map((s) => ({ ...s, full: false })) || [];
 
     for (let h = 0; h < 24; h++) {
       for (const m of [0, 30]) {
@@ -265,68 +389,29 @@ export const CheckoutPage: React.FC = () => {
         const mm = String(m).padStart(2, '0');
         const t = `${hh}:${mm}`;
         if (t < startLimit || t > endLimit) continue;
-
-        if (slots.length > 0) {
-          const matched = slots.find(
-            (s) =>
-              t >= s.startTime &&
-              (t < s.endTime || (t === s.endTime && s.endTime === effectiveServiceEndTime))
-          );
-          if (effectiveServiceHoursEnabled && (!matched || !matched.enabled)) {
-            itemsList.push({
-              time: t,
-              disabled: true,
-              reasonType: 'CLOSED',
-              reasonLabel: 'Tạm ngưng nhận đặt',
-            });
-            continue;
-          }
-          if (matched && !matched.enabled) {
-            itemsList.push({
-              time: t,
-              disabled: true,
-              reasonType: 'CLOSED',
-              reasonLabel: 'Tạm ngưng nhận đặt',
-            });
-            continue;
-          }
-          if (matched && matched.full) {
-            itemsList.push({
-              time: t,
-              disabled: true,
-              reasonType: 'FULL',
-              reasonLabel: 'Đã kín lịch',
-            });
-            continue;
-          }
-        }
-
-        if (eventDate) {
-          const dt = new Date(`${eventDate}T${t}:00+07:00`);
-          if (!isNaN(dt.getTime()) && dt.getTime() < minLeadMs) {
-            itemsList.push({
-              time: t,
-              disabled: true,
-              reasonType: 'LEAD_TIME',
-              reasonLabel: `Chưa đủ ${minLeadTimeHours}h đặt trước`,
-            });
-            continue;
-          }
-        }
-
-        itemsList.push({ time: t, disabled: false });
+        const evalRes = evaluateEventTime(t);
+        itemsList.push({
+          time: t,
+          disabled: evalRes.disabled,
+          reasonType: evalRes.reasonType,
+          reasonLabel: evalRes.reason,
+        });
       }
     }
     return itemsList;
-  }, [
-    availability,
-    publicSettings,
-    eventDate,
-    minLeadTimeHours,
-    effectiveServiceHoursEnabled,
-    effectiveServiceStartTime,
-    effectiveServiceEndTime,
-  ]);
+  }, [evaluateEventTime, effectiveServiceHoursEnabled, effectiveServiceStartTime, effectiveServiceEndTime]);
+
+  const eventMinHour = useMemo(() => {
+    if (!effectiveServiceHoursEnabled) return 0;
+    const h = parseInt(effectiveServiceStartTime.split(':')[0] || '7', 10);
+    return Number.isNaN(h) ? 7 : h;
+  }, [effectiveServiceHoursEnabled, effectiveServiceStartTime]);
+
+  const eventMaxHour = useMemo(() => {
+    if (!effectiveServiceHoursEnabled) return 23;
+    const h = parseInt(effectiveServiceEndTime.split(':')[0] || '21', 10);
+    return Number.isNaN(h) ? 21 : h;
+  }, [effectiveServiceHoursEnabled, effectiveServiceEndTime]);
 
   const timeSlotOptions = useMemo(
     () => timeSlotItems.filter((item) => !item.disabled).map((item) => item.time),
@@ -412,6 +497,43 @@ export const CheckoutPage: React.FC = () => {
     return null;
   }, [guestCount, tableCount, guestsPerTable]);
 
+  const setupTimeIssue = useMemo(() => {
+    if (!eventDate) return null;
+    if (!setupDate || !setupTime) {
+      return 'Vui lòng chọn đầy đủ ngày và giờ vào setup.';
+    }
+    const setupMs = Date.parse(`${setupDate}T${setupTime}:00+07:00`);
+    const eventMs = Date.parse(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
+    if (Number.isNaN(setupMs) || Number.isNaN(eventMs)) {
+      return 'Thời gian vào setup không hợp lệ.';
+    }
+    if (setupMs <= Date.now()) {
+      return 'Giờ vào setup phải là thời điểm trong tương lai.';
+    }
+    if (eventMs - setupMs < 30 * 60 * 1000) {
+      return 'Giờ vào setup phải sớm hơn giờ đón khách tối thiểu 30 phút.';
+    }
+    return null;
+  }, [eventDate, eventTime, setupDate, setupTime]);
+
+  const setupDurationSummary = useMemo(() => {
+    if (!eventDate || !setupDate || !setupTime || setupTimeIssue) return null;
+    const setupMs = Date.parse(`${setupDate}T${setupTime}:00+07:00`);
+    const eventMs = Date.parse(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
+    if (Number.isNaN(setupMs) || Number.isNaN(eventMs)) return null;
+    const diffMins = Math.round((eventMs - setupMs) / 60000);
+    const hrs = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    const diffText =
+      hrs > 0 && mins > 0
+        ? `${hrs} giờ ${mins} phút`
+        : hrs > 0
+        ? `${hrs} giờ`
+        : `${mins} phút`;
+    const crossDayNote = setupDate < eventDate ? ' (qua ngày trước)' : '';
+    return `Setup lúc ${setupTime} ngày ${formatShortDateVn(setupDate)} — sớm hơn giờ đón khách ${diffText}${crossDayNote}.`;
+  }, [eventDate, eventTime, setupDate, setupTime, setupTimeIssue]);
+
   // Preview chỉ được coi là hợp lệ khi thành công, khớp chính xác số bàn hiện tại và không có lỗi
   const isPreviewSynchronized = Boolean(
     preview &&
@@ -422,15 +544,19 @@ export const CheckoutPage: React.FC = () => {
 
   const canSubmit = Boolean(
     !submitting &&
+    !voucherLoading &&
     isPreviewSynchronized &&
     preview?.canProceed &&
     !selectedTimeSlotIssue &&
+    !setupTimeIssue &&
     !guestCountIssue
   );
 
   const subtotalAmount = preview?.totalAmount || 0;
   const discountAmount = appliedVoucher?.discountAmount || 0;
-  const finalTotalAmount = Math.max(0, subtotalAmount - discountAmount);
+  const finalTotalAmount = appliedVoucher
+    ? (appliedVoucher.finalAmount ?? Math.max(1000, subtotalAmount - discountAmount))
+    : subtotalAmount;
 
   // Auto-fill user information if logged in
   useEffect(() => {
@@ -489,10 +615,34 @@ export const CheckoutPage: React.FC = () => {
   }, [eventDate]);
 
   useEffect(() => {
-    if (timeSlotOptions.length > 0 && !timeSlotOptions.includes(eventTime)) {
+    if (timeSlotOptions.length > 0 && (!eventTime || evaluateEventTime(eventTime).disabled)) {
       setEventTime(timeSlotOptions.includes('18:00') ? '18:00' : timeSlotOptions[0]);
     }
-  }, [timeSlotOptions, eventTime]);
+  }, [timeSlotOptions, eventTime, evaluateEventTime]);
+
+  // Keep setupDate & setupTime synchronized when a preset offset is active, clamping to valid future boundary
+  useEffect(() => {
+    if (!eventDate || setupOffsetMinutes === 'CUSTOM') return;
+    const targetTime = eventTime || '18:00';
+    const eventMs = Date.parse(`${eventDate}T${targetTime}:00+07:00`);
+    if (Number.isNaN(eventMs)) return;
+
+    const minFutureMs = Date.now() + 60 * 1000;
+    const latestValidMs = eventMs - 30 * 60 * 1000;
+    let candidateMs = eventMs - setupOffsetMinutes * 60 * 1000;
+
+    if (candidateMs <= Date.now() && latestValidMs > Date.now()) {
+      candidateMs = Math.min(minFutureMs, latestValidMs);
+    }
+
+    const next =
+      candidateMs !== eventMs - setupOffsetMinutes * 60 * 1000
+        ? toVnDateAndTime(candidateMs)
+        : shiftVnDateTime(eventDate, targetTime, -setupOffsetMinutes);
+
+    setSetupDate(next.date);
+    setSetupTime(next.time);
+  }, [eventDate, eventTime, setupOffsetMinutes]);
 
   // Load items from menu or sessionStorage
   useEffect(() => {
@@ -651,25 +801,28 @@ export const CheckoutPage: React.FC = () => {
             }))
           );
         }
-        // Tự động kiểm tra lại điều kiện voucher khi thay đổi số lượng bàn / tổng tiền
+        // Tự động kiểm tra lại điều kiện voucher đồng bộ khi thay đổi số lượng bàn / loại bàn / tổng tiền
         if (appliedVoucher && appliedVoucher.voucherCode) {
-          voucherService
-            .applyVoucher(appliedVoucher.voucherCode, prev.totalAmount)
-            .then((recheck) => {
-              if (seq === previewSeqRef.current) {
-                if (recheck.valid) {
-                  setAppliedVoucher(recheck);
-                } else {
-                  setAppliedVoucher(null);
-                  setVoucherError(`Mã ${appliedVoucher.voucherCode} đã tự động gỡ: ${recheck.message}`);
-                }
-              }
-            })
-            .catch(() => {
-              if (seq === previewSeqRef.current) {
+          try {
+            setVoucherLoading(true);
+            const recheck = await voucherService.applyVoucher(appliedVoucher.voucherCode, prev.totalAmount);
+            if (seq === previewSeqRef.current) {
+              if (recheck.valid) {
+                setAppliedVoucher(recheck);
+              } else {
                 setAppliedVoucher(null);
+                setVoucherError(`Mã ${appliedVoucher.voucherCode} đã tự động gỡ: ${recheck.message}`);
               }
-            });
+            }
+          } catch {
+            if (seq === previewSeqRef.current) {
+              setAppliedVoucher(null);
+            }
+          } finally {
+            if (seq === previewSeqRef.current) {
+              setVoucherLoading(false);
+            }
+          }
         }
       }
     } catch (err) {
@@ -761,6 +914,10 @@ export const CheckoutPage: React.FC = () => {
       showToast(selectedTimeSlotIssue, 'error');
       return;
     }
+    if (setupTimeIssue) {
+      showToast(setupTimeIssue, 'error');
+      return;
+    }
     const minHours = availability?.minLeadTimeHours ?? 24;
     const chosenDateTime = new Date(`${eventDate}T${eventTime || '18:00'}:00+07:00`);
     const minLeadTime = new Date(Date.now() + minHours * 60 * 60 * 1000);
@@ -826,6 +983,7 @@ export const CheckoutPage: React.FC = () => {
           : items;
 
       const eventDateTimeIso = `${eventDate}T${eventTime || '18:00'}:00+07:00`;
+      const setupDateTimeIso = setupDate && setupTime ? `${setupDate}T${setupTime}:00+07:00` : undefined;
       const normalizedPayload = {
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
@@ -833,6 +991,7 @@ export const CheckoutPage: React.FC = () => {
         contactName: finalContactName,
         contactPhone: finalContactPhone,
         eventDateTime: eventDateTimeIso,
+        setupDateTime: setupDateTimeIso,
         tableCount,
         guestCount: Number(guestCount),
         guestsPerTable,
@@ -841,6 +1000,7 @@ export const CheckoutPage: React.FC = () => {
         eventLongitude: eventPoint ? Number(eventPoint.lon.toFixed(6)) : undefined,
         note: note.trim() || undefined,
         menuId,
+        voucherCode: appliedVoucher ? appliedVoucher.voucherCode : undefined,
         items: currentItems
           .map((it) => ({ dishId: it.dishId, quantityPerTable: it.quantityPerTable }))
           .sort((a, b) => a.dishId - b.dishId),
@@ -1168,37 +1328,29 @@ export const CheckoutPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-stone-700">
-                    Giờ đón khách <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    required
-                    aria-label="Giờ đón khách"
-                    value={timeSlotOptions.includes(eventTime) ? eventTime : ''}
-                    onChange={(e) => setEventTime(e.target.value)}
-                    disabled={availability?.dateFull || timeSlotOptions.length === 0}
-                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:bg-white focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs disabled:bg-stone-100 disabled:text-stone-400"
-                  >
-                    {timeSlotOptions.length === 0 ? (
-                      <option value="">Không có khung giờ khả dụng</option>
-                    ) : (
-                      timeSlotItems.map((item) => (
-                        <option key={item.time} value={item.time} disabled={item.disabled}>
-                          {item.disabled && item.reasonLabel ? `${item.time} (${item.reasonLabel})` : item.time}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                  <p className="text-[11px] text-stone-500">
-                    {effectiveServiceHoursEnabled && (
-                      <>
-                        Giờ phục vụ: <strong>{effectiveServiceStartTime} – {effectiveServiceEndTime}</strong> •{' '}
-                      </>
-                    )}
-                    Đặt trước tối thiểu <strong>{minLeadTimeHours}h</strong>
-                  </p>
-                </div>
+                <TimeWheelPicker
+                  label="Giờ đón khách"
+                  required
+                  ariaLabel="Giờ đón khách"
+                  value={!availability?.dateFull && timeSlotOptions.length > 0 ? eventTime : ''}
+                  onChange={(t) => setEventTime(t)}
+                  minHour={eventMinHour}
+                  maxHour={eventMaxHour}
+                  minuteStep={5}
+                  disabled={Boolean(availability?.dateFull || timeSlotOptions.length === 0)}
+                  placeholder="Không có khung giờ khả dụng"
+                  isTimeDisabled={evaluateEventTime}
+                  helperText={
+                    <>
+                      {effectiveServiceHoursEnabled && (
+                        <>
+                          Giờ phục vụ: <strong>{effectiveServiceStartTime} – {effectiveServiceEndTime}</strong> •{' '}
+                        </>
+                      )}
+                      Đặt trước tối thiểu <strong>{minLeadTimeHours}h</strong>
+                    </>
+                  }
+                />
               </div>
 
               {selectedTimeSlotIssue && (
@@ -1207,6 +1359,99 @@ export const CheckoutPage: React.FC = () => {
                   <span>{selectedTimeSlotIssue}</span>
                 </div>
               )}
+
+              {/* Setup Entry Time */}
+              <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-800">
+                      Giờ vào setup <span className="text-rose-500">*</span>
+                    </label>
+                    <p className="text-[11px] text-stone-500">
+                      Mặc định sớm hơn giờ đón khách 2 giờ. Cho phép tối thiểu trước 30 phút (hỗ trợ ngày trước nếu tiệc sáng sớm).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {SETUP_PRESET_OPTIONS.map((opt) => {
+                    const active = setupOffsetMinutes === opt.minutes;
+                    return (
+                      <button
+                        key={opt.minutes}
+                        type="button"
+                        onClick={() => setSetupOffsetMinutes(opt.minutes)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
+                            : 'bg-white text-stone-700 border-stone-200 hover:border-amber-300'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setSetupOffsetMinutes('CUSTOM')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                      setupOffsetMinutes === 'CUSTOM'
+                        ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
+                        : 'bg-white text-stone-700 border-stone-200 hover:border-amber-300'
+                    }`}
+                  >
+                    Tùy chỉnh giờ
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-stone-700">
+                      Ngày vào setup
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      aria-label="Ngày vào setup"
+                      min={todayStr}
+                      max={eventDate || maxBookableDateStr}
+                      value={setupDate}
+                      onChange={(e) => {
+                        setSetupOffsetMinutes('CUSTOM');
+                        setSetupDate(e.target.value);
+                      }}
+                      className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
+                    />
+                  </div>
+                  <TimeWheelPicker
+                    label="Giờ vào setup (HH:mm)"
+                    ariaLabel="Giờ vào setup"
+                    value={setupTime}
+                    onChange={(t) => {
+                      setSetupOffsetMinutes('CUSTOM');
+                      setSetupTime(t);
+                    }}
+                    minHour={0}
+                    maxHour={23}
+                    minuteStep={5}
+                    isTimeDisabled={evaluateSetupTime}
+                  />
+                </div>
+
+                {setupDurationSummary && !setupTimeIssue && (
+                  <p className="text-[11px] font-medium text-emerald-800 flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <span>{setupDurationSummary}</span>
+                  </p>
+                )}
+
+                {setupTimeIssue && (
+                  <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800">
+                    <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{setupTimeIssue}</span>
+                  </div>
+                )}
+              </div>
 
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-stone-700">

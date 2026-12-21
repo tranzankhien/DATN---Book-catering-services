@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   PackageCheck,
   Plus,
@@ -9,14 +10,23 @@ import {
   Clock,
   AlertTriangle,
   X,
-  Trash2,
   Send,
   Ban,
   Eye,
   Layers,
 } from 'lucide-react';
 import {
+  StockExportIngredientsField,
+  type StockExportFormItem,
+} from '../../components/common/StockExportIngredientsField';
+import {
+  StockExportOrderField,
+  toVnDateTimeLocalInput,
+  type StockExportMode,
+} from '../../components/common/StockExportOrderField';
+import {
   stockExportService,
+  type EligibleOrderForExportDto,
   type StockExportRequestDto,
   type StockExportRequestStatus,
 } from '../../services/stockExportService';
@@ -24,6 +34,91 @@ import type { IngredientDto } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
 import { extractErrorMessage } from '../../services/apiClient';
 import { formatDateTimeVn, formatQuantity } from '../../hooks/useFormatters';
+import { Pagination, usePagination } from '../../components/common/Pagination';
+import { MultiSelect, type MultiSelectOption } from '../../components/arc/multi-select/multi-select';
+import {
+  DateRangePicker,
+  defaultDateRangePresets,
+  parseIsoDateRange,
+  toIsoDateString,
+  type DateRangePreset,
+} from '@/components/arc/date-range-picker/date-range-picker';
+
+const addDaysLocal = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+const EXPORT_DATE_PRESETS: DateRangePreset[] = [
+  defaultDateRangePresets[0],
+  { label: 'Ngày mai', range: (t) => ({ start: addDaysLocal(t, 1), end: addDaysLocal(t, 1) }) },
+  { label: '7 ngày tới', range: (t) => ({ start: t, end: addDaysLocal(t, 6) }) },
+  ...defaultDateRangePresets.slice(1),
+];
+
+type ExportDateFilterField = 'NEEDED_AT' | 'ISSUED_AT' | 'CREATED_AT';
+
+function normalizeSearchText(value?: string | null): string {
+  if (!value) return '';
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+function toVnIsoDate(isoDateTime?: string | null): string | null {
+  if (!isoDateTime) return null;
+  const parsed = new Date(isoDateTime);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(parsed);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  return year && month && day ? `${year}-${month}-${day}` : null;
+}
+
+function getRequestPerformers(req: StockExportRequestDto): string[] {
+  const seen = new Set<string>();
+  const orderedBatches = [...(req.batches || [])].sort((a, b) => (b.batchNo || 0) - (a.batchNo || 0));
+  for (const batch of orderedBatches) {
+    const issuer = batch.issuedByName?.trim();
+    if (issuer) seen.add(issuer);
+  }
+  const completer = req.completedByName?.trim();
+  if (completer) seen.add(completer);
+  const requester = req.requestedByName?.trim();
+  if (requester) seen.add(requester);
+  return Array.from(seen);
+}
+
+function getPerformerCellDisplay(req: StockExportRequestDto): { primary: string; secondary?: string } {
+  const issuers = new Set<string>();
+  const orderedBatches = [...(req.batches || [])].sort((a, b) => (b.batchNo || 0) - (a.batchNo || 0));
+  for (const batch of orderedBatches) {
+    const issuer = batch.issuedByName?.trim();
+    if (issuer) issuers.add(issuer);
+  }
+  const completer = req.completedByName?.trim();
+  if (completer) issuers.add(completer);
+  const issuerList = Array.from(issuers);
+  const requester = req.requestedByName?.trim();
+
+  if (issuerList.length > 0) {
+    return {
+      primary: issuerList.join(', '),
+      secondary: requester && !issuers.has(requester) ? `Lập phiếu: ${requester}` : 'Xuất kho',
+    };
+  }
+  if (requester) {
+    return { primary: requester, secondary: 'Lập phiếu' };
+  }
+  return { primary: 'Chưa ghi nhận' };
+}
 
 const STATUS_META: Record<
   StockExportRequestStatus,
@@ -41,29 +136,39 @@ const STATUS_META: Record<
 
 export const AdminStockExportsPage: React.FC = () => {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
+  const initialOrderId = searchParams.get('orderId');
+  const initialOrderCode = searchParams.get('orderCode');
+
   const [requests, setRequests] = useState<StockExportRequestDto[]>([]);
   const [ingredients, setIngredients] = useState<IngredientDto[]>([]);
+  const [eligibleOrders, setEligibleOrders] = useState<EligibleOrderForExportDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<StockExportRequestStatus | ''>('');
-  const [keyword, setKeyword] = useState('');
+  const [searchTokens, setSearchTokens] = useState<string[]>([]);
+  const [orderFilter, setOrderFilter] = useState<string>('ALL');
+  const [performerFilter, setPerformerFilter] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<StockExportRequestStatus | 'ALL'>('ALL');
+  const [dateField, setDateField] = useState<ExportDateFilterField>('NEEDED_AT');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
 
   // Detail modal
   const [selected, setSelected] = useState<StockExportRequestDto | null>(null);
 
   // Create modal
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(Boolean(initialOrderId));
   const [creating, setCreating] = useState(false);
+  const [exportMode, setExportMode] = useState<StockExportMode>('ORDER');
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(
+    initialOrderId ? Number(initialOrderId) : null
+  );
   const [recipientName, setRecipientName] = useState('');
   const [recipientRole, setRecipientRole] = useState('Bếp trưởng / Điều phối');
-  const [neededAtLocal, setNeededAtLocal] = useState(() => {
-    const d = new Date(Date.now() + 2 * 3600 * 1000);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  });
-  const [purpose, setPurpose] = useState('');
-  const [createItems, setCreateItems] = useState<Array<{ ingredientId: number; requestedQuantity: string; note: string }>>([
-    { ingredientId: 0, requestedQuantity: '1', note: '' },
-  ]);
+  const [neededAtLocal, setNeededAtLocal] = useState(() => toVnDateTimeLocalInput());
+  const [purpose, setPurpose] = useState(
+    initialOrderCode ? `Xuất nguyên liệu phục vụ đơn tiệc ${initialOrderCode}` : ''
+  );
+  const [createItems, setCreateItems] = useState<StockExportFormItem[]>([]);
 
   // Issue Batch Modal
   const [showBatchModal, setShowBatchModal] = useState(false);
@@ -85,18 +190,49 @@ export const AdminStockExportsPage: React.FC = () => {
   const [rejecting, setRejecting] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
 
+  const applyOrderPrefill = (order: EligibleOrderForExportDto) => {
+    setPurpose(`Xuất nguyên liệu phục vụ đơn tiệc ${order.orderCode}`);
+    setNeededAtLocal(
+      toVnDateTimeLocalInput(order.setupDateTime || order.eventDateTime, order.setupDateTime ? 0 : 2)
+    );
+    setCreateItems(
+      (order.items || [])
+        .filter((it) => Number(it.remainingQuantity) > 0)
+        .map((it) => ({
+          ingredientId: it.ingredientId,
+          requestedQuantity: String(Number(it.remainingQuantity)),
+          note: '',
+        }))
+    );
+  };
+
+  const handleSelectOrder = (order: EligibleOrderForExportDto | null) => {
+    if (!order) {
+      setSelectedOrderId(null);
+      return;
+    }
+    setSelectedOrderId(order.orderId);
+    applyOrderPrefill(order);
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);
-      const [reqs, ings] = await Promise.all([
-        stockExportService.listRequests({ status: statusFilter, keyword }),
+      const [reqs, ings, eligOrders] = await Promise.all([
+        stockExportService.listRequests(),
         ingredients.length ? Promise.resolve(ingredients) : stockExportService.getActiveIngredients(),
+        Promise.resolve(stockExportService.getEligibleOrders?.()).catch(() => []),
       ]);
       setRequests(reqs || []);
+      setEligibleOrders(eligOrders || []);
       if (!ingredients.length) {
         setIngredients(ings || []);
-        if (ings && ings.length > 0) {
-          setCreateItems([{ ingredientId: ings[0].id, requestedQuantity: '1', note: '' }]);
+      }
+      if (initialOrderId && createItems.length === 0) {
+        const matched = (eligOrders || []).find((o) => o.orderId === Number(initialOrderId));
+        if (matched) {
+          setSelectedOrderId(matched.orderId);
+          applyOrderPrefill(matched);
         }
       }
     } catch (err) {
@@ -108,11 +244,136 @@ export const AdminStockExportsPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [statusFilter]);
+  }, []);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    loadData();
+  const distinctOrderCodes = useMemo(() => {
+    const codes = new Set<string>();
+    for (const req of requests) {
+      const code = req.orderCodeSnapshot?.trim();
+      if (code) codes.add(code);
+    }
+    return Array.from(codes).sort((a, b) => b.localeCompare(a));
+  }, [requests]);
+
+  const distinctPerformers = useMemo(() => {
+    const performers = new Set<string>();
+    for (const req of requests) {
+      for (const name of getRequestPerformers(req)) {
+        performers.add(name);
+      }
+    }
+    return Array.from(performers).sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [requests]);
+
+  const searchOptions = useMemo<MultiSelectOption[]>(() => {
+    const recipients = new Set<string>();
+    for (const req of requests) {
+      const name = req.recipientName?.trim();
+      if (name) recipients.add(name);
+    }
+    return [
+      ...requests.map((r) => ({
+        value: `REQ:${r.code}`,
+        label: r.code,
+        meta: 'Phiếu xuất',
+        keywords: r.purpose || '',
+      })),
+      ...distinctOrderCodes.map((code) => ({ value: `ORD:${code}`, label: code, meta: 'Đơn tiệc' })),
+      ...Array.from(recipients)
+        .sort((a, b) => a.localeCompare(b, 'vi'))
+        .map((name) => ({ value: `REC:${name}`, label: name, meta: 'Người nhận' })),
+    ];
+  }, [requests, distinctOrderCodes]);
+
+  const tokensOf = (prefix: string) =>
+    searchTokens.filter((t) => t.startsWith(prefix)).map((t) => t.slice(prefix.length));
+
+  const filteredRequests = useMemo(() => {
+    const selectedRequestCodes = tokensOf('REQ:');
+    const selectedOrderCodes = tokensOf('ORD:');
+    const selectedRecipients = tokensOf('REC:');
+
+    return requests.filter((req) => {
+      if (statusFilter !== 'ALL' && req.status !== statusFilter) {
+        return false;
+      }
+
+      if (orderFilter === 'WITH_ORDER') {
+        if (!req.orderId && !req.orderCodeSnapshot) return false;
+      } else if (orderFilter === 'STANDALONE') {
+        if (req.orderId || req.orderCodeSnapshot) return false;
+      } else if (orderFilter.startsWith('ORDER:')) {
+        const targetCode = orderFilter.slice('ORDER:'.length);
+        if ((req.orderCodeSnapshot || '') !== targetCode) return false;
+      }
+
+      const reqPerformers = getRequestPerformers(req);
+      if (selectedRequestCodes.length > 0 && !selectedRequestCodes.includes(req.code)) {
+        return false;
+      }
+      if (selectedOrderCodes.length > 0 && !selectedOrderCodes.includes(req.orderCodeSnapshot || '')) {
+        return false;
+      }
+      if (selectedRecipients.length > 0 && !selectedRecipients.includes((req.recipientName || '').trim())) {
+        return false;
+      }
+      if (performerFilter !== 'ALL' && !reqPerformers.includes(performerFilter)) {
+        return false;
+      }
+
+      if (fromDate || toDate) {
+        let candidateDates: Array<string | null> = [];
+        if (dateField === 'NEEDED_AT') {
+          candidateDates = [toVnIsoDate(req.neededAt)];
+        } else if (dateField === 'CREATED_AT') {
+          candidateDates = [toVnIsoDate(req.createdAt)];
+        } else {
+          candidateDates = [
+            ...(req.batches || []).map((b) => toVnIsoDate(b.issuedAt)),
+            toVnIsoDate(req.completedAt),
+          ];
+        }
+        const validDates = candidateDates.filter((d): d is string => Boolean(d));
+        if (validDates.length === 0) return false;
+        const matchedDate = validDates.some(
+          (d) => (!fromDate || d >= fromDate) && (!toDate || d <= toDate)
+        );
+        if (!matchedDate) return false;
+      }
+
+      return true;
+    });
+  }, [requests, searchTokens, orderFilter, performerFilter, statusFilter, dateField, fromDate, toDate]);
+
+  const {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    paginatedItems: paginatedRequests,
+    totalItems,
+  } = usePagination(filteredRequests, 10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTokens, orderFilter, performerFilter, statusFilter, dateField, fromDate, toDate, setCurrentPage]);
+
+  const hasActiveFilters =
+    searchTokens.length > 0 ||
+    orderFilter !== 'ALL' ||
+    performerFilter !== 'ALL' ||
+    statusFilter !== 'ALL' ||
+    fromDate !== '' ||
+    toDate !== '';
+
+  const resetAllFilters = () => {
+    setSearchTokens([]);
+    setOrderFilter('ALL');
+    setPerformerFilter('ALL');
+    setStatusFilter('ALL');
+    setDateField('NEEDED_AT');
+    setFromDate('');
+    setToDate('');
   };
 
   const openDetail = async (id: number) => {
@@ -133,6 +394,10 @@ export const AdminStockExportsPage: React.FC = () => {
         requestedQuantity: Number(it.requestedQuantity),
         note: it.note.trim() || undefined,
       }));
+    if (exportMode === 'ORDER' && !selectedOrderId) {
+      showToast('Vui lòng chọn đơn đặt tiệc cần xuất kho hoặc chuyển sang Xuất lẻ nội bộ.', 'error');
+      return;
+    }
     if (validItems.length === 0) {
       showToast('Vui lòng chọn ít nhất 1 nguyên liệu với số lượng > 0.', 'error');
       return;
@@ -141,6 +406,7 @@ export const AdminStockExportsPage: React.FC = () => {
       setCreating(true);
       const isoNeeded = `${neededAtLocal}:00+07:00`;
       const created = await stockExportService.createRequest({
+        orderId: exportMode === 'ORDER' && selectedOrderId ? selectedOrderId : undefined,
         recipientName: recipientName.trim(),
         recipientRole: recipientRole.trim() || undefined,
         purpose: purpose.trim(),
@@ -151,6 +417,8 @@ export const AdminStockExportsPage: React.FC = () => {
       setShowCreateModal(false);
       setRecipientName('');
       setPurpose('');
+      setSelectedOrderId(null);
+      setCreateItems([]);
       loadData();
       setSelected(created);
     } catch (err) {
@@ -281,51 +549,118 @@ export const AdminStockExportsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs">
-        <form onSubmit={handleSearch} className="relative flex-1 max-w-md flex gap-2">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Tìm mã phiếu (PXK...), người nhận, mục đích..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-600 focus:outline-none"
+      {/* Filter Toolbar */}
+      <div className="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs space-y-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+          <div className="flex-1 min-w-[260px]">
+            <MultiSelect
+              searchable
+              label="Tìm phiếu, đơn tiệc, người nhận"
+              options={searchOptions}
+              value={searchTokens}
+              onValueChange={setSearchTokens}
+              placeholder="Tìm mã phiếu, mã đơn tiệc, người nhận, mục đích..."
+              searchPlaceholder="Tìm mã phiếu, mã đơn tiệc, người nhận, mục đích..."
+              emptyText="Không có kết quả phù hợp"
+              maxVisible={4}
             />
           </div>
-          <button
-            type="submit"
-            className="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 cursor-pointer"
-          >
-            Tìm
-          </button>
-        </form>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StockExportRequestStatus | '')}
-            className="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 bg-white focus:border-amber-600 focus:outline-none"
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="PENDING">Chờ xuất kho</option>
-            <option value="IN_PROGRESS">Đang xuất nhiều đợt</option>
-            <option value="ISSUED_FULL">Đã xuất đủ</option>
-            <option value="ISSUED_SHORT">Đã xuất thiếu</option>
-            <option value="CONFIRMED_FULL">NV xác nhận đủ</option>
-            <option value="CONFIRMED_SHORT">NV xác nhận thiếu</option>
-            <option value="REJECTED">Đã từ chối</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Lọc theo đơn tiệc"
+              value={orderFilter}
+              onChange={(e) => setOrderFilter(e.target.value)}
+              className="px-3.5 py-2 text-xs rounded-xl border border-stone-200 bg-white font-medium text-stone-700 focus:outline-none focus:border-amber-600 max-w-[220px] truncate shadow-xs"
+            >
+              <option value="ALL">Tất cả đơn tiệc</option>
+              <option value="WITH_ORDER">Phiếu gắn đơn tiệc</option>
+              <option value="STANDALONE">Xuất lẻ nội bộ</option>
+            </select>
 
-          <button
-            type="button"
-            onClick={loadData}
-            className="p-2 rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 cursor-pointer"
-            title="Làm mới"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-amber-700' : ''}`} />
-          </button>
+            <select
+              aria-label="Lọc theo người thực hiện"
+              value={performerFilter}
+              onChange={(e) => setPerformerFilter(e.target.value)}
+              className="px-3.5 py-2 text-xs rounded-xl border border-stone-200 bg-white font-medium text-stone-700 focus:outline-none focus:border-amber-600 max-w-[210px] truncate shadow-xs"
+            >
+              <option value="ALL">Tất cả người thực hiện</option>
+              {distinctPerformers.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Lọc theo trạng thái"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StockExportRequestStatus | 'ALL')}
+              className="px-3.5 py-2 text-xs rounded-xl border border-stone-200 bg-white font-medium text-stone-700 focus:outline-none focus:border-amber-600 shadow-xs"
+            >
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="PENDING">Chờ xuất kho</option>
+              <option value="IN_PROGRESS">Đang xuất nhiều đợt</option>
+              <option value="ISSUED_FULL">Đã xuất đủ</option>
+              <option value="ISSUED_SHORT">Đã xuất thiếu</option>
+              <option value="CONFIRMED_FULL">Nhân viên xác nhận đủ</option>
+              <option value="CONFIRMED_SHORT">Nhân viên xác nhận thiếu</option>
+              <option value="REJECTED">Đã từ chối</option>
+              <option value="CANCELLED">Đã hủy theo đơn</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={loadData}
+              className="p-2 text-stone-500 hover:text-stone-900 rounded-xl hover:bg-stone-100 transition-colors border border-stone-200 bg-white shadow-xs cursor-pointer"
+              title="Làm mới danh sách"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-amber-700' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-stone-100 text-xs text-stone-600">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-stone-500">Lọc theo ngày:</span>
+            <select
+              aria-label="Tiêu chí ngày lọc"
+              value={dateField}
+              onChange={(e) => setDateField(e.target.value as ExportDateFilterField)}
+              className="px-3 py-1.5 text-xs rounded-xl border border-stone-200 bg-white font-medium text-stone-700 focus:outline-none focus:border-amber-600 shadow-xs"
+            >
+              <option value="NEEDED_AT">Ngày cần xuất</option>
+              <option value="ISSUED_AT">Ngày xuất đợt</option>
+              <option value="CREATED_AT">Ngày lập phiếu</option>
+            </select>
+            <DateRangePicker
+              label="Khoảng ngày xuất kho"
+              placeholder="Chọn khoảng ngày"
+              presets={EXPORT_DATE_PRESETS}
+              value={parseIsoDateRange(fromDate, toDate)}
+              onChange={(range) => {
+                setFromDate(toIsoDateString(range.start));
+                setToDate(toIsoDateString(range.end));
+              }}
+            />
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            {!loading && requests.length > 0 && (
+              <span className="text-[11px] text-stone-500 tabular-nums">
+                Hiển thị {filteredRequests.length} / {requests.length} phiếu
+              </span>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="text-[11px] font-bold text-amber-700 hover:underline cursor-pointer"
+              >
+                Xóa bộ lọc
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -338,6 +673,7 @@ export const AdminStockExportsPage: React.FC = () => {
                 <th className="py-3.5 px-4 whitespace-nowrap">Mã phiếu</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Người / Bộ phận nhận</th>
                 <th className="py-3.5 px-4">Mục đích & Đơn tiệc</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Người thực hiện</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Thời điểm cần</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Số đợt xuất</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Trạng thái</th>
@@ -347,23 +683,24 @@ export const AdminStockExportsPage: React.FC = () => {
             <tbody className="divide-y divide-stone-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-stone-400">
+                  <td colSpan={8} className="py-16 text-center text-stone-400">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto text-amber-700 mb-2" />
                     Đang tải danh sách phiếu xuất kho...
                   </td>
                 </tr>
-              ) : requests.length === 0 ? (
+              ) : filteredRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-stone-400">
+                  <td colSpan={8} className="py-16 text-center text-stone-400">
                     Chưa có phiếu yêu cầu xuất kho nào phù hợp.
                   </td>
                 </tr>
               ) : (
-                requests.map((r) => {
+                paginatedRequests.map((r) => {
                   const meta = STATUS_META[r.status] || {
                     label: r.status,
                     className: 'bg-stone-100 text-stone-700 border-stone-200',
                   };
+                  const performer = getPerformerCellDisplay(r);
                   return (
                     <tr
                       key={r.id}
@@ -381,10 +718,20 @@ export const AdminStockExportsPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4 max-w-xs">
                         <div className="font-medium text-stone-800 line-clamp-1">{r.purpose}</div>
-                        {r.orderCodeSnapshot && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                        {r.orderCodeSnapshot ? (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold tabular-nums">
                             Đơn: {r.orderCodeSnapshot}
                           </span>
+                        ) : (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-medium">
+                            Xuất lẻ nội bộ
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="font-semibold text-stone-800">{performer.primary}</div>
+                        {performer.secondary && (
+                          <div className="text-[11px] text-stone-500">{performer.secondary}</div>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-stone-600 tabular-nums whitespace-nowrap">
@@ -418,6 +765,20 @@ export const AdminStockExportsPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filteredRequests.length > 0 && (
+          <div className="p-4 border-t border-stone-100">
+            <Pagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              pageSizeOptions={[10, 20, 50]}
+              itemLabel="phiếu xuất kho"
+            />
+          </div>
+        )}
       </div>
 
       {/* Create Modal */}
@@ -439,6 +800,15 @@ export const AdminStockExportsPage: React.FC = () => {
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+              <StockExportOrderField
+                mode={exportMode}
+                onModeChange={setExportMode}
+                orders={eligibleOrders}
+                selectedOrderId={selectedOrderId}
+                onSelectOrder={handleSelectOrder}
+                onResetOrderItems={applyOrderPrefill}
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-stone-700 mb-1">Người nhận hàng *</label>
@@ -484,75 +854,12 @@ export const AdminStockExportsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-stone-100">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-800">Danh sách nguyên liệu yêu cầu</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCreateItems((prev) => [
-                        ...prev,
-                        { ingredientId: ingredients[0]?.id || 0, requestedQuantity: '1', note: '' },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 text-amber-800 font-bold hover:underline cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Thêm dòng
-                  </button>
-                </div>
-
-                {createItems.map((row, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                    <select
-                      value={row.ingredientId}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, ingredientId: Number(e.target.value) } : it))
-                        )
-                      }
-                      className="col-span-6 rounded-xl border border-stone-200 px-2.5 py-2 focus:border-amber-600 focus:outline-none"
-                    >
-                      {ingredients.map((ing) => (
-                        <option key={ing.id} value={ing.id}>
-                          {ing.name} (Tồn: {formatQuantity(ing.currentStock)} {ing.unit})
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      step="0.001"
-                      min="0.001"
-                      required
-                      value={row.requestedQuantity}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, requestedQuantity: e.target.value } : it))
-                        )
-                      }
-                      placeholder="SL"
-                      className="col-span-3 rounded-xl border border-stone-200 px-2.5 py-2 tabular-nums focus:border-amber-600 focus:outline-none"
-                    />
-                    <input
-                      value={row.note}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, note: e.target.value } : it))
-                        )
-                      }
-                      placeholder="Ghi chú"
-                      className="col-span-2 rounded-xl border border-stone-200 px-2.5 py-2 focus:border-amber-600 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      disabled={createItems.length === 1}
-                      onClick={() => setCreateItems((prev) => prev.filter((_, i) => i !== idx))}
-                      className="col-span-1 p-1.5 text-stone-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <StockExportIngredientsField
+                ingredients={ingredients}
+                items={createItems}
+                onChange={setCreateItems}
+                label="Danh sách nguyên liệu yêu cầu *"
+              />
             </div>
 
             <div className="px-5 py-3.5 border-t border-stone-200 flex justify-end gap-2 bg-stone-50">

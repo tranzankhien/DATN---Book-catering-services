@@ -238,6 +238,10 @@ public final class EmailTemplate {
                                                 </tr>
                                                 %s
                                                 <tr>
+                                                    <td style="color: #78716c; padding: 6px 0;">Giờ vào setup:</td>
+                                                    <td style="font-weight: 600; color: #1c1917; padding: 6px 0;">%s</td>
+                                                </tr>
+                                                <tr>
                                                     <td style="color: #78716c; padding: 6px 0;">Thời gian đón khách:</td>
                                                     <td style="font-weight: 600; color: #1c1917; padding: 6px 0;">%s</td>
                                                 </tr>
@@ -330,6 +334,9 @@ public final class EmailTemplate {
                 esc(order.getCustomerName()),
                 esc(order.getCustomerPhone()),
                 contactPersonRow,
+                time(order.getSetupDateTime() != null
+                        ? order.getSetupDateTime()
+                        : (order.getEventDateTime() != null ? order.getEventDateTime().minusHours(2) : null)),
                 time(order.getEventDateTime()),
                 order.getTableCount(),
                 guestEstimate,

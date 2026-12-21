@@ -87,6 +87,7 @@ public class AdminReportsController {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
         validateDateRange(start, end);
+        validateLimit(limit, 100, "Số lượng món bán chạy");
         List<TopDishReportDto> dishes = revenueReportService.getTopDishes(start, end, limit);
         return ResponseEntity.ok(ApiResponse.success(dishes, "Tải danh sách món bán chạy thành công"));
     }
@@ -100,6 +101,10 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
+        if (page < 0 || size < 1 || size > 200) {
+            throw new BusinessValidationException("Tham số phân trang không hợp lệ (page >= 0, size từ 1 đến 200).");
+        }
         Page<PaidOrderReportDto> orders = revenueReportService.getPaidOrders(start, end, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.success(orders, "Tải danh sách đơn đã thanh toán thành công"));
     }
@@ -133,6 +138,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         List<SupplierPurchaseDto> purchases = inventoryReportService.getSupplierPurchases(start, end);
         return ResponseEntity.ok(ApiResponse.success(purchases, "Tải báo cáo mua hàng nhà cung cấp thành công"));
     }
@@ -148,6 +154,7 @@ public class AdminReportsController {
     ) {
         LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+        validateDateRange(start, end);
         PayrollReportResponse data = payrollReportService.getPayrollOverview(start, end);
         return ResponseEntity.ok(ApiResponse.success(data, "Tải báo cáo chi phí lương thành công"));
     }
@@ -159,9 +166,13 @@ public class AdminReportsController {
             @RequestParam(defaultValue = "6") int months
     ) {
         List<TimeSeriesPoint> trend;
-        if (startDate != null && endDate != null) {
-            trend = payrollReportService.getPayrollTrend(startDate, endDate);
+        if (startDate != null || endDate != null) {
+            LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
+            LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+            validateDateRange(start, end);
+            trend = payrollReportService.getPayrollTrend(start, end);
         } else {
+            validateLimit(months, 36, "Số tháng thống kê");
             trend = payrollReportService.getPayrollTrend(months);
         }
         return ResponseEntity.ok(ApiResponse.success(trend, "Tải xu hướng chi phí lương thành công"));
@@ -190,9 +201,13 @@ public class AdminReportsController {
             @RequestParam(defaultValue = "6") int months
     ) {
         List<TimeSeriesPoint> trend;
-        if (startDate != null && endDate != null) {
-            trend = profitReportService.getProfitTrend(startDate, endDate);
+        if (startDate != null || endDate != null) {
+            LocalDate end = endDate != null ? endDate : LocalDate.now(VN_ZONE);
+            LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
+            validateDateRange(start, end);
+            trend = profitReportService.getProfitTrend(start, end);
         } else {
+            validateLimit(months, 36, "Số tháng thống kê");
             trend = profitReportService.getProfitTrend(months);
         }
         return ResponseEntity.ok(ApiResponse.success(trend, "Tải xu hướng lợi nhuận ước tính thành công"));
@@ -241,6 +256,12 @@ public class AdminReportsController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
                 .body(csvData);
+    }
+
+    private void validateLimit(int value, int max, String label) {
+        if (value < 1 || value > max) {
+            throw new BusinessValidationException(String.format("%s phải nằm trong khoảng từ 1 đến %d.", label, max));
+        }
     }
 
     private void validateDateRange(LocalDate start, LocalDate end) {

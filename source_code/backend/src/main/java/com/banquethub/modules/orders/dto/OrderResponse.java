@@ -25,6 +25,7 @@ public class OrderResponse {
     private String contactName;
     private String contactPhone;
     private OffsetDateTime eventDateTime;
+    private OffsetDateTime setupDateTime;
     private Integer tableCount;
     private String note;
     private String eventLocation;
@@ -73,6 +74,11 @@ public class OrderResponse {
         resp.setContactName(order.getContactName());
         resp.setContactPhone(order.getContactPhone());
         resp.setEventDateTime(order.getEventDateTime());
+        resp.setSetupDateTime(
+                order.getSetupDateTime() != null
+                        ? order.getSetupDateTime()
+                        : (order.getEventDateTime() != null ? order.getEventDateTime().minusHours(2) : null)
+        );
         resp.setTableCount(order.getTableCount());
         resp.setNote(order.getNote());
         resp.setEventLocation(order.getEventLocation());
@@ -199,6 +205,14 @@ public class OrderResponse {
 
     public void setEventDateTime(OffsetDateTime eventDateTime) {
         this.eventDateTime = eventDateTime;
+    }
+
+    public OffsetDateTime getSetupDateTime() {
+        return setupDateTime;
+    }
+
+    public void setSetupDateTime(OffsetDateTime setupDateTime) {
+        this.setupDateTime = setupDateTime;
     }
 
     public Integer getTableCount() {

@@ -309,12 +309,15 @@ export function extractAiMenuParameters(text: string): ExtractedAiMenuParams {
     /(?:(?:không|khong)\s*(?:ăn|an|lấy|lay|thích|thich|dùng|dung)?|(?:tránh|tranh)|(?:dị\s*ứng|di\s*ung)(?:\s*(?:với|voi))?|(?:kiêng|kieng))\s+([^.!?\n;]+)/gi;
   let exMatch: RegExpExecArray | null;
   while ((exMatch = excludeGlobalRegex.exec(raw)) !== null) {
-    let rawPhrase = exMatch[1].trim();
+    const fullMatched = exMatch[0];
+    const capturedTail = exMatch[1];
+    const prefixPart = fullMatched.slice(0, fullMatched.length - capturedTail.length);
     // Stop if next clause starts
-    rawPhrase = rawPhrase.split(/(?:\bthích|\bthich|\bưu tiên|\buu tien|\bmuốn|\bmuon|\bngân sách|\bngan sach|\bchi phí|\bchi phi|\btài chính|\btai chinh)\b/i)[0];
+    const truncatedTail = capturedTail.split(/(?:\bthích|\bthich|\bưu tiên|\buu tien|\bmuốn|\bmuon|\bngân sách|\bngan sach|\bchi phí|\bchi phi|\btài chính|\btai chinh)/i)[0];
+    const rawPhrase = truncatedTail.trim();
 
-    // Replace in copy so "thích" inside "không thích" never pollutes preferences
-    sanitizedForPref = sanitizedForPref.replace(exMatch[0], ' ');
+    // Replace only the exclusion segment so trailing preference clauses after a comma are preserved
+    sanitizedForPref = sanitizedForPref.replace(prefixPart + truncatedTail, ' ');
 
     // Normalize compound tokens ("tôm, cua và đậu phộng", "tom, cua va dau phong")
     const tokens = rawPhrase

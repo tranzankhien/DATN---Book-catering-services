@@ -68,6 +68,34 @@ public class CancellationRequestResponse {
         return dto;
     }
 
+    public static CancellationRequestResponse fromDirectPendingCancel(
+            OrderResponse cancelledOrder,
+            com.banquethub.modules.users.entity.User admin,
+            String reason
+    ) {
+        CancellationRequestResponse dto = new CancellationRequestResponse();
+        if (cancelledOrder != null) {
+            dto.orderId = cancelledOrder.getId();
+            dto.orderCode = cancelledOrder.getOrderCode();
+            dto.orderTotalAmount = cancelledOrder.getTotalAmount();
+            dto.customerName = cancelledOrder.getCustomerName();
+            dto.createdAt = cancelledOrder.getCancelledAt();
+            dto.updatedAt = cancelledOrder.getCancelledAt();
+        }
+        if (admin != null) {
+            dto.requestedById = admin.getId();
+            dto.requestedByName = admin.getFullName();
+            dto.handledById = admin.getId();
+            dto.handledByName = admin.getFullName();
+        }
+        dto.source = CancellationSource.ADMIN;
+        dto.status = CancellationRequestStatus.REFUNDED;
+        dto.reason = reason != null ? reason.trim() : null;
+        dto.refundAmount = BigDecimal.ZERO;
+        dto.hasStockExportRequests = false;
+        return dto;
+    }
+
     public Long getId() { return id; }
     public Long getOrderId() { return orderId; }
     public String getOrderCode() { return orderCode; }

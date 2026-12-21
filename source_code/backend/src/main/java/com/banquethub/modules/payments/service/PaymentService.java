@@ -25,6 +25,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.*;
 import java.time.format.*;
 import java.util.*;
@@ -80,6 +81,7 @@ public class PaymentService {
     @Transactional
     public Attempt create(Long orderId, Long userId, boolean isAdmin, String customReturnUrl) {
         config.requireConfigured();
+        String safeReturnUrl = resolveSafeReturnUrl(customReturnUrl);
         Order order=lockOrder(orderId);
         if (!isAdmin) {
             requireOwner(order,userId);
@@ -103,7 +105,7 @@ public class PaymentService {
             PaymentTransaction pending = existing.get();
             if ("SEPAY".equals(pending.getProvider()) && pending.getExpiresAt().isAfter(expiry))
                 throw new BusinessValidationException("Yêu cầu thanh toán cũ vượt quá thời hạn hiện tại. Vui lòng liên hệ hỗ trợ.");
-            if ("SEPAY".equals(pending.getProvider()) && pending.getExpiresAt().isAfter(now)) return attempt(pending, customReturnUrl);
+            if ("SEPAY".equals(pending.getProvider()) && pending.getExpiresAt().isAfter(now)) return attempt(pending, safeReturnUrl);
             pending.setStatus("EXPIRED");
             payments.flush();
         }
@@ -118,13 +120,13 @@ public class PaymentService {
         payment.setUpdatedAt(now);
         payment.setExpiresAt(expiry);
         payment.setPaymentUrl(config.checkoutUrl);
-        return attempt(payments.save(payment), customReturnUrl);
+        return attempt(payments.save(payment), safeReturnUrl);
     }
 
-    private Attempt attempt(PaymentTransaction payment, String customReturnUrl) {
+    private Attempt attempt(PaymentTransaction payment, String safeReturnUrl) {
         String reference = payment.getTransactionReference();
-        String baseReturnUrl = (customReturnUrl != null && !customReturnUrl.isBlank())
-                ? customReturnUrl
+        String baseReturnUrl = (safeReturnUrl != null && !safeReturnUrl.isBlank())
+                ? safeReturnUrl
                 : config.returnUrl;
         String callback = org.springframework.web.util.UriComponentsBuilder.fromUriString(baseReturnUrl)
             .replaceQueryParam("reference", reference).build().toUriString();
@@ -292,10 +294,10 @@ public class PaymentService {
         if(order.getPaymentStatus()==PaymentStatus.PAID) return "Đơn đã được thanh toán bằng giao dịch khác.";
         if(order.getPaymentStatus()!=PaymentStatus.UNPAID && actor==null) return "Đơn đang cần đối soát.";
         if(!Set.of(OrderStatus.PENDING_PAYMENT,OrderStatus.EXPIRED).contains(order.getOrderStatus())
-            || !order.getEventDateTime().isAfter(OffsetDateTime.now()))
+            || !order.getEventDateTime().isAfter(OffsetDateTime.now(ZONE)))
             return "Đơn không còn chấp nhận thanh toán.";
         OffsetDateTime paidAt=payment.getPaidAt();
-        if(paidAt.isBefore(payment.getCreatedAt().withNano(0)) || paidAt.isAfter(OffsetDateTime.now().plusMinutes(2))
+        if(paidAt.isBefore(payment.getCreatedAt().withNano(0)) || paidAt.isAfter(OffsetDateTime.now(ZONE).plusMinutes(2))
             || !paidAt.isBefore(order.getEventDateTime()) || !paidAt.isBefore(payment.getExpiresAt()) || !paidAt.isBefore(order.getPaymentExpiresAt()))
             return "Thời điểm thanh toán nằm ngoài thời hạn giữ kho.";
         var reservation=reservations.findSnapshotByOrderId(order.getId()).orElse(null);
@@ -354,13 +356,11 @@ public class PaymentService {
         List<Ingredient> locked=ingredients.findAllByIdInForUpdate(demand.keySet());
         if(locked.size()!=demand.size()) return false;
         Map<Long,BigDecimal> holds=new HashMap<>();
-        reservations.getPhysicalActiveReservedQuantitiesByIds(demand.keySet(), nowWeek, now).forEach(row->holds.put(((Number)row[0]).longValue(),(BigDecimal)row[1]));
-        reservations.getWeeklyCommittedQuantitiesByIds(demand.keySet(), nowWeek).forEach(row->holds.merge(((Number)row[0]).longValue(),(BigDecimal)row[1],BigDecimal::add));
-        boolean ownHold=reservation.getStatus()==ReservationStatus.ACTIVE && reservation.getExpiresAt().isAfter(now);
+        reservations.getPhysicalProtectedReservedQuantitiesByIds(demand.keySet(), nowWeek, now, order.getId())
+                .forEach(row->holds.put(((Number)row[0]).longValue(),(BigDecimal)row[1]));
         for(Ingredient ingredient:locked) {
             BigDecimal used=demand.get(ingredient.getId());
             BigDecimal others=holds.getOrDefault(ingredient.getId(),BigDecimal.ZERO);
-            if(ownHold) others=others.subtract(used).max(BigDecimal.ZERO);
             if(ingredient.getCurrentStock().subtract(others).compareTo(used)<0) return false;
         }
         for(Ingredient ingredient:locked) {
@@ -439,6 +439,9 @@ public class PaymentService {
 
     @Transactional
     public PaymentView simulateSandboxSuccess(Long orderId, Long userId, boolean isAdmin) {
+        if (!config.isSandboxSimulationAllowed()) {
+            throw new AccessDeniedException("Chức năng giả lập thanh toán Sandbox đã bị tắt trên môi trường hiện tại.");
+        }
         Order order = lockOrder(orderId);
         if (!isAdmin) {
             requireOwner(order, userId);
@@ -449,18 +452,36 @@ public class PaymentService {
                 return PaymentView.from(existing.getFirst());
             }
         }
-        OffsetDateTime now = OffsetDateTime.now(ZONE);
-        if (order.getPaymentExpiresAt() == null || !order.getPaymentExpiresAt().isAfter(now)) {
-            order.setPaymentExpiresAt(now.plusMinutes(15));
+        if (order.getOrderStatus() != OrderStatus.PENDING_PAYMENT || order.getPaymentStatus() != PaymentStatus.UNPAID) {
+            throw new BusinessValidationException("Đơn không còn ở trạng thái chờ thanh toán.");
         }
-        StockReservation reservation = reservations.findByOrderId(orderId).orElse(null);
-        if (reservation != null && (!reservation.isActive() || reservation.getExpiresAt().isBefore(now))) {
-            reservation.setStatus(ReservationStatus.ACTIVE);
-            reservation.setExpiresAt(now.plusMinutes(15));
-            reservations.save(reservation);
+        if (payments.existsByOrderIdAndStatus(orderId, "REVIEW_REQUIRED")) {
+            throw new BusinessValidationException("Đơn đang đối soát thanh toán.");
+        }
+        OffsetDateTime now = OffsetDateTime.now(ZONE);
+        if (order.getEventDateTime() == null || !order.getEventDateTime().isAfter(now)) {
+            throw new BusinessValidationException("Thời gian tổ chức tiệc không còn hợp lệ để thanh toán.");
+        }
+        if (order.getPaymentExpiresAt() == null || !order.getPaymentExpiresAt().isAfter(now)) {
+            throw new BusinessValidationException("Đơn hàng đã hết thời hạn thanh toán.");
+        }
+        StockReservation reservation = reservations.findByOrderId(orderId)
+                .orElseThrow(() -> new BusinessValidationException("Đơn không có giữ kho."));
+        if (!reservation.isActive() || reservation.getExpiresAt() == null || !reservation.getExpiresAt().isAfter(now)) {
+            throw new BusinessValidationException("Thời gian giữ kho đã hết hạn, không thể thanh toán.");
+        }
+        OffsetDateTime rawExpiry = reservation.getExpiresAt().isBefore(order.getPaymentExpiresAt())
+                ? reservation.getExpiresAt()
+                : order.getPaymentExpiresAt();
+        OffsetDateTime expiry = order.getEventDateTime().isBefore(rawExpiry)
+                ? order.getEventDateTime()
+                : rawExpiry;
+        if (!expiry.isAfter(now)) {
+            throw new BusinessValidationException("Thời gian giữ kho đã hết hạn, không thể thanh toán.");
         }
 
         PaymentTransaction payment = payments.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(orderId, "PENDING")
+                .filter(p -> p.getExpiresAt() != null && p.getExpiresAt().isAfter(now))
                 .orElseGet(() -> {
                     PaymentTransaction p = new PaymentTransaction();
                     p.setOrder(order);
@@ -471,7 +492,7 @@ public class PaymentService {
                     p.setTransactionReference(UUID.randomUUID().toString().replace("-", ""));
                     p.setCreatedAt(now);
                     p.setUpdatedAt(now);
-                    p.setExpiresAt(now.plusMinutes(15));
+                    p.setExpiresAt(expiry);
                     p.setPaymentUrl(config.checkoutUrl);
                     return payments.save(p);
                 });
@@ -481,13 +502,95 @@ public class PaymentService {
         payment.setProviderTransactionNo("SIM-" + System.currentTimeMillis());
         payment.setPaidAt(now);
         payment.setBankCode("SANDBOX");
-        payment.setExpiresAt(now.plusMinutes(15));
+        if (payment.getExpiresAt() == null || payment.getExpiresAt().isAfter(expiry)) {
+            payment.setExpiresAt(expiry);
+        }
 
         String reason = settle(order, payment, null, "Giả lập thanh toán thành công (Sandbox Demo).");
         if (reason != null) {
-            flagReview(order, payment, reason);
+            throw new BusinessValidationException(reason);
         }
         return PaymentView.from(payment);
+    }
+
+    private String resolveSafeReturnUrl(String customReturnUrl) {
+        if (customReturnUrl == null || customReturnUrl.isBlank()) {
+            return config.returnUrl;
+        }
+        String raw = customReturnUrl.trim();
+        if (raw.contains("\\") || raw.contains("\r") || raw.contains("\n")) {
+            throw new BusinessValidationException("URL chuyển hướng thanh toán không hợp lệ.");
+        }
+        Set<String> allowedOrigins = collectAllowedReturnOrigins();
+        if (raw.startsWith("/")) {
+            if (raw.startsWith("//")) {
+                throw new BusinessValidationException("URL chuyển hướng thanh toán không hợp lệ.");
+            }
+            String fallbackOrigin = extractOrigin(config.returnUrl);
+            if (fallbackOrigin == null) {
+                throw new BusinessValidationException("Cấu hình URL chuyển hướng thanh toán không hợp lệ.");
+            }
+            return fallbackOrigin + raw;
+        }
+        URI candidate;
+        try {
+            candidate = URI.create(raw);
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessValidationException("URL chuyển hướng thanh toán không hợp lệ.");
+        }
+        if (candidate.getRawUserInfo() != null) {
+            throw new BusinessValidationException("URL chuyển hướng thanh toán không được chứa thông tin xác thực.");
+        }
+        String origin = extractOrigin(candidate);
+        if (origin == null || !allowedOrigins.contains(origin)) {
+            throw new BusinessValidationException("URL chuyển hướng thanh toán không nằm trong danh sách tên miền cho phép.");
+        }
+        return raw;
+    }
+
+    private Set<String> collectAllowedReturnOrigins() {
+        Set<String> origins = new HashSet<>();
+        addOriginIfValid(origins, config.returnUrl);
+        addOriginIfValid(origins, config.websiteUrl);
+        addCommaSeparatedOrigins(origins, config.corsAllowedOrigins);
+        addCommaSeparatedOrigins(origins, config.allowedReturnOrigins);
+        return origins;
+    }
+
+    private void addCommaSeparatedOrigins(Set<String> origins, String csv) {
+        if (csv == null || csv.isBlank()) return;
+        for (String item : csv.split(",")) {
+            addOriginIfValid(origins, item.trim());
+        }
+    }
+
+    private void addOriginIfValid(Set<String> origins, String url) {
+        String origin = extractOrigin(url);
+        if (origin != null) {
+            origins.add(origin);
+        }
+    }
+
+    private String extractOrigin(String url) {
+        if (url == null || url.isBlank()) return null;
+        try {
+            return extractOrigin(URI.create(url.trim()));
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private String extractOrigin(URI uri) {
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        if (scheme == null || host == null) return null;
+        String lowerScheme = scheme.toLowerCase(Locale.ROOT);
+        if (!"http".equals(lowerScheme) && !"https".equals(lowerScheme)) return null;
+        int port = uri.getPort();
+        int effectivePort = port != -1 ? port : ("https".equals(lowerScheme) ? 443 : 80);
+        boolean isDefault = ("http".equals(lowerScheme) && effectivePort == 80)
+                || ("https".equals(lowerScheme) && effectivePort == 443);
+        return lowerScheme + "://" + host.toLowerCase(Locale.ROOT) + (isDefault ? "" : ":" + effectivePort);
     }
 
     private Order lockOrder(Long id) {

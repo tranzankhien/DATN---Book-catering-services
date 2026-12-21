@@ -34,9 +34,9 @@ public class ProfitReportService {
 
         ProfitReportResponse resp = new ProfitReportResponse();
 
-        // A: Doanh thu từ đơn đã thanh toán theo paid_at
+        // A: Doanh thu từ đơn đã thanh toán theo paid_at (loại trừ đơn đã hủy)
         String revSql = "SELECT COALESCE(SUM(total_amount), 0) FROM orders " +
-                        "WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?";
+                        "WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?";
         BigDecimal revenue = jdbcTemplate.queryForObject(revSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (revenue == null) revenue = BigDecimal.ZERO;
@@ -46,7 +46,7 @@ public class ProfitReportService {
         String cogsSql = "SELECT COALESCE(SUM(oic.total_cost), 0) " +
                          "FROM order_ingredient_consumptions oic " +
                          "JOIN orders o ON o.id = oic.order_id " +
-                         "WHERE o.payment_status = 'PAID' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?";
+                         "WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?";
         BigDecimal materialCost = jdbcTemplate.queryForObject(cogsSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (materialCost == null) materialCost = BigDecimal.ZERO;
@@ -55,7 +55,8 @@ public class ProfitReportService {
         String spoilageSql = "SELECT COALESCE(SUM(ABS(sa.quantity_change) * COALESCE(sa.unit_cost_snapshot, i.avg_unit_cost)), 0) " +
                              "FROM stock_adjustments sa " +
                              "JOIN ingredients i ON i.id = sa.ingredient_id " +
-                             "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' AND sa.created_at >= ? AND sa.created_at < ?";
+                             "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' " +
+                             "  AND COALESCE(sa.reviewed_at, sa.created_at) >= ? AND COALESCE(sa.reviewed_at, sa.created_at) < ?";
         BigDecimal spoilageCost = jdbcTemplate.queryForObject(spoilageSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (spoilageCost == null) spoilageCost = BigDecimal.ZERO;
@@ -124,6 +125,9 @@ public class ProfitReportService {
     }
 
     public List<TimeSeriesPoint> getProfitTrend(int months) {
+        if (months < 1) {
+            throw new IllegalArgumentException("Số tháng thống kê phải từ 1 trở lên.");
+        }
         LocalDate now = LocalDate.now(VN_ZONE);
         List<TimeSeriesPoint> trend = new ArrayList<>();
 
@@ -180,18 +184,19 @@ public class ProfitReportService {
 
             // Doanh thu
             BigDecimal rev = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?",
+                    "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             // Giá vốn nguyên liệu bán được + tổn thất hao hụt kiểm kê âm tháng này
             BigDecimal mat = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(oic.total_cost), 0) FROM order_ingredient_consumptions oic JOIN orders o ON o.id = oic.order_id WHERE o.payment_status = 'PAID' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?",
+                    "SELECT COALESCE(SUM(oic.total_cost), 0) FROM order_ingredient_consumptions oic JOIN orders o ON o.id = oic.order_id WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             BigDecimal spoilage = jdbcTemplate.queryForObject(
                     "SELECT COALESCE(SUM(ABS(sa.quantity_change) * COALESCE(sa.unit_cost_snapshot, i.avg_unit_cost)), 0) " +
                     "FROM stock_adjustments sa JOIN ingredients i ON i.id = sa.ingredient_id " +
-                    "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' AND sa.created_at >= ? AND sa.created_at < ?",
+                    "WHERE sa.quantity_change < 0 AND sa.approval_status = 'APPROVED' " +
+                    "  AND COALESCE(sa.reviewed_at, sa.created_at) >= ? AND COALESCE(sa.reviewed_at, sa.created_at) < ?",
                     BigDecimal.class, Timestamp.from(startTs.toInstant()), Timestamp.from(endTs.toInstant()));
 
             // Lương đã chốt tháng này

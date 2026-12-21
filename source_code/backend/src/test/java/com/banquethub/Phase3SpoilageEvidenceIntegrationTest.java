@@ -39,7 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "app.email.worker-enabled=false"
+        "app.email.worker-enabled=false",
+        "app.blob.enabled=false"
 })
 @AutoConfigureMockMvc
 class Phase3SpoilageEvidenceIntegrationTest {

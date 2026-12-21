@@ -1,4 +1,4 @@
-export type Role = 'ROLE_USER' | 'ROLE_EMPLOYEE' | 'ROLE_ADMIN';
+﻿export type Role = 'ROLE_USER' | 'ROLE_EMPLOYEE' | 'ROLE_ADMIN';
 
 export type DishStatus = 'ACTIVE' | 'HIDDEN';
 
@@ -36,7 +36,6 @@ export interface AuthResponse {
   expiresInMs: number;
   user: UserDto;
   emailVerificationRequired?: boolean;
-  devVerificationCode?: string;
 }
 
 export interface VerifyEmailPayload {
@@ -484,6 +483,7 @@ export interface OrderDto {
   contactName?: string | null;
   contactPhone?: string | null;
   eventDateTime: string;
+  setupDateTime?: string | null;
   tableCount: number;
   note?: string | null;
   eventLocation?: string | null;
@@ -568,6 +568,7 @@ export interface CreateOrderPayload {
   contactName?: string;
   contactPhone?: string;
   eventDateTime: string;
+  setupDateTime?: string;
   tableCount: number;
   note?: string;
   eventLocation?: string;
@@ -721,6 +722,7 @@ export interface CreateEmployeePayload {
 
 export interface UpdateEmployeePayload {
   userId?: number | null;
+  unlinkUser?: boolean;
   fullName: string;
   phone?: string | null;
   email?: string | null;
@@ -1447,6 +1449,31 @@ export interface SavedMenuResponse {
   items: SavedMenuItemResponse[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface FavoriteDishDto {
+  id: number;
+  dishId: number;
+  dishCode: string;
+  dishName: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  price: number;
+  priceTable10?: number | null;
+  effectivePriceTable10: number;
+  categoryId?: number | null;
+  categoryName?: string | null;
+  dishStatus: DishStatus;
+  categoryActive: boolean;
+  available: boolean;
+  warningMessage?: string | null;
+  favoritedAt: string;
+}
+
+export interface FavoriteToggleResponseDto {
+  dishId: number;
+  favorited: boolean;
+  totalFavorites: number;
 }
 
 

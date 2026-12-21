@@ -35,6 +35,21 @@ public record UpdateEmployeeRequest(
 
         EmployeeStatus status,
 
-        String note
+        String note,
+
+        Boolean unlinkUser
 ) {
+    public UpdateEmployeeRequest(
+            Long userId,
+            String fullName,
+            String phone,
+            String email,
+            String position,
+            LocalDate hireDate,
+            BigDecimal baseSalary,
+            EmployeeStatus status,
+            String note
+    ) {
+        this(userId, fullName, phone, email, position, hireDate, baseSalary, status, note, null);
+    }
 }

@@ -65,7 +65,17 @@ public class ReservationExpiryScheduler {
                         return;
                     }
                     Order order = lockedOpt.get();
-                    if (order.getOrderStatus() != OrderStatus.PENDING_PAYMENT || !order.getPaymentExpiresAt().isBefore(now)) {
+                    if (order.getOrderStatus() != OrderStatus.PENDING_PAYMENT
+                            || order.getPaymentStatus() != com.banquethub.modules.orders.entity.PaymentStatus.UNPAID
+                            || !order.getPaymentExpiresAt().isBefore(now)) {
+                        return;
+                    }
+                    Boolean hasReviewOrSettledTx = jdbc.queryForObject(
+                            "SELECT EXISTS (SELECT 1 FROM payment_transactions WHERE order_id = ? AND status IN ('REVIEW_REQUIRED', 'SUCCESS'))",
+                            Boolean.class,
+                            order.getId()
+                    );
+                    if (Boolean.TRUE.equals(hasReviewOrSettledTx)) {
                         return;
                     }
 

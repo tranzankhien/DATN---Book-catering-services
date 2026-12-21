@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { Calendar, Download, RefreshCw } from 'lucide-react';
+import {
+  DateRangePicker,
+  parseIsoDateRange,
+  toIsoDateString,
+} from '@/components/arc/date-range-picker/date-range-picker';
 
 export interface DateRange {
   startDate: string;
@@ -114,11 +119,10 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
                 key={p.key}
                 type="button"
                 onClick={() => handlePreset(p.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-amber-700 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${isSelected
+                  ? 'bg-amber-700 text-white shadow-xs'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900'
+                  }`}
               >
                 {p.label}
               </button>
@@ -155,45 +159,22 @@ export const ReportDateFilter: React.FC<ReportDateFilterProps> = ({
         </div>
       </div>
 
-      {/* Date Pickers (Custom range) */}
+      {/* Date Range Picker (Custom range) */}
       <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-stone-100 text-xs">
         <div className="flex items-center gap-2">
-          <label className="font-semibold text-stone-600">Từ ngày:</label>
-          <input
-            type="date"
-            value={startDate}
-            max={endDate || undefined}
-            onChange={(e) => {
-              const nextStart = e.target.value;
+          <span className="font-semibold text-stone-600">Khoảng ngày:</span>
+          <DateRangePicker
+            label="Khoảng ngày báo cáo"
+            placeholder="Chọn khoảng ngày"
+            value={parseIsoDateRange(startDate, endDate)}
+            onChange={(range) => {
               setActivePreset('CUSTOM');
-              if (nextStart && endDate && nextStart > endDate) {
-                setRangeError('Từ ngày không được lớn hơn Đến ngày.');
-                return;
-              }
               setRangeError(null);
-              onChange({ startDate: nextStart, endDate });
+              onChange({
+                startDate: toIsoDateString(range.start),
+                endDate: toIsoDateString(range.end),
+              });
             }}
-            className="rounded-lg border border-stone-300 bg-stone-50/50 px-2.5 py-1 text-xs text-stone-900 font-medium tabular-nums focus:bg-white focus:outline-amber-600 focus:ring-1 focus:ring-amber-600"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <label className="font-semibold text-stone-600">Đến ngày:</label>
-          <input
-            type="date"
-            value={endDate}
-            min={startDate || undefined}
-            onChange={(e) => {
-              const nextEnd = e.target.value;
-              setActivePreset('CUSTOM');
-              if (startDate && nextEnd && nextEnd < startDate) {
-                setRangeError('Đến ngày không được nhỏ hơn Từ ngày.');
-                return;
-              }
-              setRangeError(null);
-              onChange({ startDate, endDate: nextEnd });
-            }}
-            className="rounded-lg border border-stone-300 bg-stone-50/50 px-2.5 py-1 text-xs text-stone-900 font-medium tabular-nums focus:bg-white focus:outline-amber-600 focus:ring-1 focus:ring-amber-600"
           />
         </div>
 

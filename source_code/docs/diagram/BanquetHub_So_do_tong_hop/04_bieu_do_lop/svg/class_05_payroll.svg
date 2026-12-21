@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp quản lý nhân sự, chấm công, kỳ lương và chi trả</text>
+<rect x="80" y="160" width="500" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="80" y1="218" x2="580" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="330.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Employee</text>
+<text x="330.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">employeeCode, position, baseSalary</text>
+<text x="330.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Liên kết 1–1 tùy chọn với User</text>
+<text x="330.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">để nhân viên tự tra cứu công &amp; lương</text>
+<rect x="740" y="160" width="520" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="740" y1="218" x2="1260" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1000.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Attendance</text>
+<text x="1000.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">UNIQUE (employee_id, work_date)</text>
+<text x="1000.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PRESENT (1,0) · HALF_DAY (0,5) · ABSENT (0)</text>
+<text x="1000.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tự khóa sửa khi kỳ lương tháng đã chốt</text>
+<rect x="1400" y="160" width="520" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1400" y1="218" x2="1920" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1660.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">PayrollPeriod</text>
+<text x="1660.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">UNIQUE (month, year), standardWorkingDays</text>
+<text x="1660.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">DRAFT → FINALIZED → CLOSED</text>
+<text x="1660.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Đối chiếu mã previewHash trước khi chốt</text>
+<rect x="330" y="590" width="580" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="330" y1="648" x2="910" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="620.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">PayrollAdjustment &amp; Audit</text>
+<text x="620.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Phụ cấp (BONUS) và Khấu trừ (DEDUCTION)</text>
+<text x="620.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PayrollAdjustmentAudit lưu giá trị cũ/mới</text>
+<text x="620.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">và người thực hiện mọi lần chỉnh sửa</text>
+<rect x="1090" y="590" width="580" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1090" y1="648" x2="1670" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="1380.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Payroll &amp; SalaryPayment</text>
+<text x="1380.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">UNIQUE (employee_id, payroll_period_id)</text>
+<text x="1380.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Chụp lương cơ bản, ngày công, thực lĩnh</text>
+<text x="1380.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">SalaryPayment ghi chứng từ giải ngân</text>
+<polyline points="580,275 740,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="605" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="710" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="330,395 330,495 1380,495 1380,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="305" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="1415" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1660,395 1660,495 620,495 620,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1685" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="655" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="910,705 1090,705" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="945" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<text x="1055" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Lương đã chốt (FINALIZED/CLOSED) hạch toán vào báo cáo Lợi nhuận; khoản đã chi qua SalaryPayment hạch toán vào Dòng tiền.</text>
+</svg>

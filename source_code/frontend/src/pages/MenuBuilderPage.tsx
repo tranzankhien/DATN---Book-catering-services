@@ -19,13 +19,16 @@ import {
   ExternalLink,
   BookmarkCheck,
   Loader2,
+  Heart,
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { menuService } from '../services/menuService';
 import { orderService } from '../services/orderService';
 import { savedMenuService } from '../services/savedMenuService';
 import { useAuth } from '../hooks/useAuth';
+import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
+import { FavoriteDishButton } from '../components/dishes/FavoriteDishButton';
 import type {
   CategoryDto,
   DishSummaryDto,
@@ -48,6 +51,9 @@ export const MenuBuilderPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { favoriteIds } = useFavorites();
+  const isCustomer = isAuthenticated && user?.role === 'ROLE_USER';
+  const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
   const { showToast } = useToast();
   const menuIdParam = searchParams.get('menuId');
   const savedMenuIdParam = searchParams.get('savedMenuId');
@@ -414,6 +420,7 @@ export const MenuBuilderPage: React.FC = () => {
       .map((cat) => {
         const catDishes = dishes.filter((d) => {
           if (d.categoryId !== cat.id) return false;
+          if (onlyFavorites && !favoriteIds.has(d.id)) return false;
           if (keyword.trim()) {
             const kw = keyword.toLowerCase();
             return (
@@ -433,8 +440,12 @@ export const MenuBuilderPage: React.FC = () => {
           selectedCount,
         };
       })
-      .filter((group) => group.dishes.length > 0 || (selectedCategoryId !== undefined && group.category.id === selectedCategoryId));
-  }, [categories, dishes, keyword, selectedCategoryId, selectedItems]);
+      .filter(
+        (group) =>
+          group.dishes.length > 0 ||
+          (!onlyFavorites && selectedCategoryId !== undefined && group.category.id === selectedCategoryId)
+      );
+  }, [categories, dishes, keyword, selectedCategoryId, selectedItems, onlyFavorites, favoriteIds]);
 
   // Group selected items by category for the order summary sidebar (PITO style)
   const selectedGroupedByCategory = useMemo(() => {
@@ -522,20 +533,44 @@ export const MenuBuilderPage: React.FC = () => {
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none pt-0.5">
               <button
                 type="button"
-                onClick={() => setSelectedCategoryId(undefined)}
+                onClick={() => {
+                  setSelectedCategoryId(undefined);
+                  setOnlyFavorites(false);
+                }}
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  selectedCategoryId === undefined
+                  selectedCategoryId === undefined && !onlyFavorites
                     ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
                 }`}
               >
                 <span>Tất cả</span>
                 <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                  selectedCategoryId === undefined ? 'bg-amber-800 text-amber-100' : 'bg-stone-200 text-stone-600'
+                  selectedCategoryId === undefined && !onlyFavorites ? 'bg-amber-800 text-amber-100' : 'bg-stone-200 text-stone-600'
                 }`}>
                   {dishes.length}
                 </span>
               </button>
+
+              {isCustomer && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyFavorites((prev) => !prev)}
+                  aria-pressed={onlyFavorites}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    onlyFavorites
+                      ? 'bg-rose-600 text-white shadow-xs'
+                      : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80'
+                  }`}
+                >
+                  <Heart className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-white text-white' : 'text-rose-600'}`} />
+                  <span>Món yêu thích</span>
+                  <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                    onlyFavorites ? 'bg-rose-700 text-rose-50' : 'bg-rose-100 text-rose-700'
+                  }`}>
+                    {favoriteIds.size}
+                  </span>
+                </button>
+              )}
 
               {categories.map((cat) => {
                 const countSelected = getSelectedCountForCategory(cat.id);
@@ -669,15 +704,22 @@ export const MenuBuilderPage: React.FC = () => {
                           </div>
 
                           {/* Bottom Action Bar */}
-                          <div className="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between">
-                            <Link
-                              to={`/dishes/${dish.id}`}
-                              target="_blank"
-                              className="text-[11px] font-medium text-stone-400 hover:text-stone-700 flex items-center gap-0.5 transition-colors"
-                            >
-                              <span>Xem chi tiết</span>
-                              <ExternalLink className="h-2.5 w-2.5" />
-                            </Link>
+                          <div className="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <FavoriteDishButton
+                                dishId={dish.id}
+                                dishName={dish.name}
+                                className="h-7 w-7 rounded-lg"
+                              />
+                              <Link
+                                to={`/dishes/${dish.id}`}
+                                target="_blank"
+                                className="text-[11px] font-medium text-stone-400 hover:text-stone-700 flex items-center gap-0.5 transition-colors"
+                              >
+                                <span>Xem chi tiết</span>
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </Link>
+                            </div>
 
                             {inBasket ? (
                               /* Card Stepper for selected dish */

@@ -83,9 +83,7 @@ public class PayrollPeriodService {
             ));
         }
 
-        if (request.standardWorkdays() == null || request.standardWorkdays().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BusinessValidationException("Số ngày công chuẩn phải lớn hơn 0.");
-        }
+        validateStandardWorkdays(request.standardWorkdays(), requestedYm);
 
         if (periodRepository.existsByYearAndMonth(request.year(), request.month())) {
             throw new DuplicateResourceException(String.format("Kỳ lương tháng %d/%d đã tồn tại.", request.month(), request.year()));
@@ -103,6 +101,19 @@ public class PayrollPeriodService {
         return enrichPeriodDto(saved);
     }
 
+    private void validateStandardWorkdays(BigDecimal standardWorkdays, YearMonth ym) {
+        if (standardWorkdays == null || standardWorkdays.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessValidationException("Số ngày công chuẩn phải lớn hơn 0.");
+        }
+        BigDecimal maxDays = BigDecimal.valueOf(ym.lengthOfMonth());
+        if (standardWorkdays.compareTo(maxDays) > 0) {
+            throw new BusinessValidationException(String.format(
+                    "Số ngày công chuẩn (%s) không được vượt quá số ngày của tháng %02d/%d (%d ngày).",
+                    standardWorkdays.stripTrailingZeros().toPlainString(), ym.getMonthValue(), ym.getYear(), ym.lengthOfMonth()
+            ));
+        }
+    }
+
     public PayrollPeriodDto updatePeriod(Long id, UpdatePayrollPeriodRequest request) {
         // Concurrency protection: lock payroll period row
         PayrollPeriod period = periodRepository.findByIdForUpdate(id)
@@ -112,9 +123,7 @@ public class PayrollPeriodService {
             throw new BusinessValidationException("Kỳ lương đã ở trạng thái " + period.getStatus() + ". Không thể chỉnh sửa cấu hình.");
         }
 
-        if (request.standardWorkdays() == null || request.standardWorkdays().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BusinessValidationException("Số ngày công chuẩn phải lớn hơn 0.");
-        }
+        validateStandardWorkdays(request.standardWorkdays(), YearMonth.of(period.getYear(), period.getMonth()));
 
         period.setStandardWorkdays(request.standardWorkdays());
         if (request.note() != null) {

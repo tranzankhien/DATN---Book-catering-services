@@ -2,6 +2,7 @@ services:
   - type: web
     name: banquethub-api
     runtime: docker
+    rootDir: source_code
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: starter
@@ -51,4 +52,14 @@ services:
       - key: MAIL_PASSWORD
         sync: false
       - key: MAIL_FROM
+        sync: false
+      - key: EMAIL_WORKER_ENABLED
+        value: "true"
+      - key: MAIL_SMTP_AUTH
+        value: "true"
+      - key: MAIL_STARTTLS_ENABLE
+        value: "true"
+      - key: BLOB_ENABLED
+        value: "true"
+      - key: BLOB_READ_WRITE_TOKEN
         sync: false

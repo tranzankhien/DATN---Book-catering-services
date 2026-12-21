@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1180" viewBox="0 0 2000 1180">
+<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M2,3 L19,10 L2,17" fill="none" stroke="#000" stroke-width="2.3"/></marker></defs>
+<rect width="2000" height="1180" fill="#fff"/>
+<text x="1000.0" y="52" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Mô hình phát triển cục bộ và triển khai đám mây (Vercel &amp; Railway)</text>
+<rect x="50" y="95" width="1900" height="360" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="1000" y="135" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1. MÔI TRƯỜNG PHÁT TRIỂN VÀ KIỂM THỬ CỤC BỘ</text>
+<rect x="90" y="180" width="360" height="180" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="90" y1="234" x2="450" y2="234" stroke="#000" stroke-width="2"/>
+<text x="270.0" y="207.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">TRÌNH DUYỆT</text>
+<text x="270.0" y="279.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">http://localhost:5173</text>
+<text x="270.0" y="315.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000"> Giao diện 3 vai trò </text>
+<rect x="550" y="180" width="390" height="180" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="550" y1="234" x2="940" y2="234" stroke="#000" stroke-width="2"/>
+<text x="745.0" y="207.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">VITE DEV / NGINX</text>
+<text x="745.0" y="279.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Phục vụ SPA (:5173)</text>
+<text x="745.0" y="315.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Chuyển tiếp /api &amp; /uploads</text>
+<rect x="1050" y="180" width="410" height="180" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1050" y1="234" x2="1460" y2="234" stroke="#000" stroke-width="2"/>
+<text x="1255.0" y="207.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SPRING BOOT (:8080)</text>
+<text x="1255.0" y="279.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Java 21 · Maven · JUnit 5</text>
+<text x="1255.0" y="315.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Tệp cục bộ ./uploads</text>
+<rect x="1560" y="180" width="350" height="180" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1560" y1="234" x2="1910" y2="234" stroke="#000" stroke-width="2"/>
+<text x="1735.0" y="207.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">POSTGRESQL 17</text>
+<text x="1735.0" y="279.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Docker cổng :5433</text>
+<text x="1735.0" y="315.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Flyway V1–V27</text>
+<line x1="450" y1="270" x2="550" y2="270" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="500.0" y="248" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">HTTP</text>
+<line x1="940" y1="270" x2="1050" y2="270" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="995.0" y="248" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">Proxy</text>
+<line x1="1460" y1="270" x2="1560" y2="270" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1510.0" y="248" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">JDBC</text>
+<text x="1000" y="412" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Dùng cho phát triển hằng ngày, chạy 207 ca JUnit 5, 36 ca Vitest và đóng gói kiểm chứng qua Docker Compose.</text>
+<rect x="50" y="495" width="1900" height="635" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="1000" y="538" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">2. MÔI TRƯỜNG TRIỂN KHAI ĐÁM MÂY TRÊN VERCEL VÀ RAILWAY</text>
+<rect x="85" y="610" width="310" height="200" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="85" y1="664" x2="395" y2="664" stroke="#000" stroke-width="2"/>
+<text x="240.0" y="637.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">NGƯỜI DÙNG</text>
+<text x="240.0" y="719.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Trình duyệt máy tính</text>
+<text x="240.0" y="755.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">và điện thoại (HTTPS)</text>
+<rect x="470" y="575" width="420" height="280" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="12,8"/>
+<text x="680" y="605" font-family="Arial" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">NỀN TẢNG VERCEL</text>
+<rect x="500" y="635" width="360" height="195" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="500" y1="687" x2="860" y2="687" stroke="#000" stroke-width="2"/>
+<text x="680.0" y="661.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">FRONTEND REACT SPA</text>
+<text x="680.0" y="722.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Bản dựng tĩnh Vite (dist/)</text>
+<text x="680.0" y="758.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Rewrite mọi tuyến về index.html</text>
+<text x="680.0" y="794.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">VITE_API_BASE_URL trỏ Railway</text>
+<rect x="985" y="575" width="530" height="495" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="12,8"/>
+<text x="1250" y="605" font-family="Arial" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">NỀN TẢNG RAILWAY</text>
+<rect x="1020" y="635" width="460" height="210" fill="#fff" stroke="#000" stroke-width="2.4"/>
+<line x1="1020" y1="687" x2="1480" y2="687" stroke="#000" stroke-width="2.4"/>
+<text x="1250.0" y="661.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">BACKEND SPRING BOOT</text>
+<text x="1250.0" y="712.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Container từ backend/Dockerfile</text>
+<text x="1250.0" y="748.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Cổng động $PORT · Healthcheck</text>
+<text x="1250.0" y="784.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">APP_CORS_ALLOWED_ORIGINS</text>
+<text x="1250.0" y="820.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Volume lưu trữ /app/uploads</text>
+<rect x="1020" y="895" width="460" height="150" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1020" y1="945" x2="1480" y2="945" stroke="#000" stroke-width="2"/>
+<text x="1250.0" y="920.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">RAILWAY POSTGRESQL 17</text>
+<text x="1250.0" y="977.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">SPRING_DATASOURCE_URL nội bộ</text>
+<text x="1250.0" y="1013.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Tự động chạy Flyway V1–V27</text>
+<rect x="1595" y="600" width="320" height="145" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1595" y1="648" x2="1915" y2="648" stroke="#000" stroke-width="2"/>
+<text x="1755.0" y="624.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SEPAY SANDBOX</text>
+<text x="1755.0" y="678.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Form thanh toán</text>
+<text x="1755.0" y="714.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Gọi IPN HTTPS công khai</text>
+<rect x="1595" y="775" width="320" height="130" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1595" y1="823" x2="1915" y2="823" stroke="#000" stroke-width="2"/>
+<text x="1755.0" y="799.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">GEMINI API</text>
+<text x="1755.0" y="846.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Gợi ý thực đơn JSON</text>
+<text x="1755.0" y="882.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Hộp thoại tư vấn</text>
+<rect x="1595" y="935" width="320" height="130" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1595" y1="983" x2="1915" y2="983" stroke="#000" stroke-width="2"/>
+<text x="1755.0" y="959.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SMTP &amp; BẢN ĐỒ</text>
+<text x="1755.0" y="1006.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Gửi OTP, thư đơn tiệc</text>
+<text x="1755.0" y="1042.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Mapbox · Photon · OSM</text>
+<polyline points="395,710 500,710" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="447" y="686" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">HTTPS</text>
+<polyline points="860,730 1020,730" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="940" y="705" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">REST / JWT</text>
+<polyline points="1250,845 1250,895" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1295" y="872" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">JDBC</text>
+<polyline points="1595,675 1480,675" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1538" y="653" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">IPN</text>
+<polyline points="1480,715 1595,715" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1538" y="740" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">Đối soát</text>
+<polyline points="1480,815 1595,815" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1538" y="793" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">HTTPS</text>
+<polyline points="1480,985 1540,985 1540,995 1595,995" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1538" y="965" font-family="Arial" font-size="21" text-anchor="middle" dominant-baseline="middle" fill="#000">SMTP</text>
+<text x="485" y="935" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Trình duyệt tải gói SPA từ CDN Vercel,</text>
+<text x="485" y="970" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">sau đó gọi trực tiếp API kèm JWT tới</text>
+<text x="485" y="1005" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">tên miền HTTPS của Spring Boot trên Railway.</text>
+</svg>

@@ -72,6 +72,7 @@ class Phase2StrictValidationAndEdgeTest {
     @AfterEach
     void cleanup() {
         for (Long exportId : createdExportIds) {
+            jdbcTemplate.update("DELETE FROM stock_movements WHERE reference_type = 'STOCK_EXPORT_REQUEST' AND reference_id = ?", exportId);
             jdbcTemplate.update("DELETE FROM stock_export_batch_items WHERE batch_id IN (SELECT id FROM stock_export_batches WHERE request_id = ?)", exportId);
             jdbcTemplate.update("DELETE FROM stock_export_batches WHERE request_id = ?", exportId);
             jdbcTemplate.update("DELETE FROM stock_export_request_items WHERE request_id = ?", exportId);
@@ -90,6 +91,7 @@ class Phase2StrictValidationAndEdgeTest {
             jdbcTemplate.update("DELETE FROM stock_export_batches WHERE request_id IN (SELECT id FROM stock_export_requests WHERE order_id = ?)", orderId);
             jdbcTemplate.update("DELETE FROM stock_export_request_items WHERE request_id IN (SELECT id FROM stock_export_requests WHERE order_id = ?)", orderId);
             jdbcTemplate.update("DELETE FROM stock_export_requests WHERE order_id = ?", orderId);
+            jdbcTemplate.update("DELETE FROM stock_movements WHERE reference_id IN (SELECT id FROM stock_export_requests WHERE order_id = ?) AND reference_type = 'STOCK_EXPORT_REQUEST'", orderId);
             jdbcTemplate.update("DELETE FROM stock_movements WHERE reference_id = ? AND reference_type IN ('ORDER', 'ORDER_CANCELLATION')", orderId);
             jdbcTemplate.update("DELETE FROM email_outbox WHERE order_id = ?", orderId);
             jdbcTemplate.update("DELETE FROM order_cancellation_requests WHERE order_id = ?", orderId);
@@ -140,13 +142,10 @@ class Phase2StrictValidationAndEdgeTest {
     private Long createOrder(String userToken, int dayOffset) throws Exception {
         Long dishId = jdbcTemplate.queryForObject("SELECT id FROM dishes WHERE status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
         OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
-        java.time.LocalDate weekEnd = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
         OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
         if (cand.getHour() < 8) cand = cand.withHour(10);
         else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
-        OffsetDateTime eventTime = !cand.toLocalDate().isAfter(weekEnd)
-                ? cand
-                : weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
+        OffsetDateTime eventTime = cand;
         MvcResult res = mockMvc.perform(post("/api/v1/orders")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -164,6 +163,17 @@ class Phase2StrictValidationAndEdgeTest {
                 .andReturn();
         Long orderId = objectMapper.readTree(res.getResponse().getContentAsString()).path("data").path("id").asLong();
         createdOrderIds.add(orderId);
+        var curWeekStart = com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(now);
+        var curWeekEnd = com.banquethub.modules.reservations.entity.StockReservation.computeWeekEnd(curWeekStart);
+        if (com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(eventTime).isAfter(curWeekStart)) {
+            OffsetDateTime sameWeekEvent = now.plusMinutes(30);
+            OffsetDateTime weekEndDt = curWeekEnd.atTime(23, 59, 0).atZone(VN_ZONE).toOffsetDateTime();
+            if (sameWeekEvent.isAfter(weekEndDt)) sameWeekEvent = weekEndDt;
+            jdbcTemplate.update("UPDATE orders SET event_date_time = ?, setup_date_time = ? WHERE id = ?",
+                    java.sql.Timestamp.from(sameWeekEvent.toInstant()), java.sql.Timestamp.from(sameWeekEvent.minusHours(2).toInstant()), orderId);
+            jdbcTemplate.update("UPDATE stock_reservations SET event_week_start = ?, event_week_end = ? WHERE order_id = ?",
+                    curWeekStart, curWeekEnd, orderId);
+        }
         return orderId;
     }
 
@@ -362,16 +372,72 @@ class Phase2StrictValidationAndEdgeTest {
                 .isEqualTo("EXPIRED");
     }
 
+    private Long createFutureWeekOrder(String userToken) throws Exception {
+        Long dishId = jdbcTemplate.queryForObject("SELECT id FROM dishes WHERE status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
+        OffsetDateTime eventTime = OffsetDateTime.now(VN_ZONE).plusDays(8).withHour(11).withMinute(0).withSecond(0).withNano(0);
+        MvcResult res = mockMvc.perform(post("/api/v1/orders")
+                        .header("Authorization", "Bearer " + userToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "customerName", "Khách Future Strict Test",
+                                "customerPhone", "0912345678",
+                                "customerEmail", "user@banquethub.vn",
+                                "eventDateTime", eventTime.toString(),
+                                "tableCount", 1,
+                                "guestCount", 10,
+                                "eventLocation", "Sảnh Strict",
+                                "items", List.of(Map.of("dishId", dishId, "quantityPerTable", 1))
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long orderId = objectMapper.readTree(res.getResponse().getContentAsString()).path("data").path("id").asLong();
+        createdOrderIds.add(orderId);
+        return orderId;
+    }
+
     @Test
     @DisplayName("ABSORB_COST, StockExportRequest lock/close, PaymentService REFUNDED preservation, and AdminCancelAndRefund")
     void absorbCostExportLockAndRefundedPreservation() throws Exception {
         String adminToken = login("admin@banquethub.vn", "Admin@123");
         String userToken = login("user@banquethub.vn", "User@123");
 
-        Long orderId = createOrder(userToken, 8);
+        Long orderId = createFutureWeekOrder(userToken);
         simulatePaid(orderId, userToken);
 
-        Long ingId = jdbcTemplate.queryForObject("SELECT ingredient_id FROM order_ingredient_consumptions WHERE order_id = ? LIMIT 1", Long.class, orderId);
+        Map<String, Object> resItem = jdbcTemplate.queryForMap(
+                "SELECT sri.ingredient_id, sri.reserved_quantity FROM stock_reservation_items sri " +
+                "JOIN stock_reservations sr ON sr.id = sri.reservation_id WHERE sr.order_id = ? ORDER BY sri.id LIMIT 1",
+                orderId
+        );
+        Long ingId = ((Number) resItem.get("ingredient_id")).longValue();
+        BigDecimal reservedQty = (BigDecimal) resItem.get("reserved_quantity");
+        BigDecimal partialQty = reservedQty.divide(BigDecimal.valueOf(2), 3, java.math.RoundingMode.HALF_UP).max(new BigDecimal("0.001"));
+
+        // Issue a partial batch on an export request so order_ingredient_consumptions has deducted stock
+        MvcResult partialExpRes = mockMvc.perform(post("/api/v1/inventory/export-requests")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "orderId", orderId,
+                                "recipientName", "Bếp sơ chế",
+                                "purpose", "Xuất đợt 1 sơ chế",
+                                "neededAt", OffsetDateTime.now(VN_ZONE).plusDays(7).toString(),
+                                "items", List.of(Map.of("ingredientId", ingId, "requestedQuantity", reservedQty))
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long partialExportId = objectMapper.readTree(partialExpRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+        createdExportIds.add(partialExportId);
+        mockMvc.perform(post("/api/v1/admin/inventory/export-requests/" + partialExportId + "/batches")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "handedOverTo", "Bếp sơ chế",
+                                "finalizeAfterBatch", false,
+                                "items", List.of(Map.of("ingredientId", ingId, "quantity", partialQty))
+                        ))))
+                .andExpect(status().isOk());
+
         BigDecimal stockBefore = jdbcTemplate.queryForObject("SELECT current_stock FROM ingredients WHERE id = ?", BigDecimal.class, ingId);
 
         // Create a PENDING StockExportRequest linked to orderId
@@ -383,7 +449,7 @@ class Phase2StrictValidationAndEdgeTest {
                                 "recipientName", "Bếp trưởng",
                                 "purpose", "Xuất nấu tiệc",
                                 "neededAt", OffsetDateTime.now(VN_ZONE).plusDays(7).toString(),
-                                "items", List.of(Map.of("ingredientId", ingId, "requestedQuantity", 1))
+                                "items", List.of(Map.of("ingredientId", ingId, "requestedQuantity", partialQty))
                         ))))
                 .andExpect(status().isCreated())
                 .andReturn();

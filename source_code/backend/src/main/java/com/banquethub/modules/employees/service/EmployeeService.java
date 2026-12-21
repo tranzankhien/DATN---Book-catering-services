@@ -137,10 +137,9 @@ public class EmployeeService {
             throw new BusinessValidationException("Mức lương cơ bản không được âm.");
         }
 
-        // User link validation
-        User linkedUser = null;
+        // User link validation: preserve existing link unless a new userId or explicit unlinkUser=true is sent
         if (request.userId() != null) {
-            linkedUser = userRepository.findById(request.userId())
+            User linkedUser = userRepository.findById(request.userId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với ID: " + request.userId()));
 
             if (linkedUser.getRole() != Role.ROLE_EMPLOYEE) {
@@ -150,9 +149,11 @@ public class EmployeeService {
             if (employeeRepository.existsByUserIdAndIdNot(request.userId(), id)) {
                 throw new DuplicateResourceException("Tài khoản người dùng này đã được liên kết với một hồ sơ nhân viên khác.");
             }
+            employee.setUser(linkedUser);
+        } else if (Boolean.TRUE.equals(request.unlinkUser())) {
+            employee.setUser(null);
         }
 
-        employee.setUser(linkedUser);
         employee.setFullName(request.fullName().trim());
         employee.setPhone(request.phone() != null ? request.phone().trim() : null);
         employee.setEmail(request.email() != null ? request.email().trim().toLowerCase() : null);

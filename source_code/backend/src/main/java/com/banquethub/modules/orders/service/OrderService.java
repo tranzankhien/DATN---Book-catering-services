@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -215,6 +216,8 @@ public class OrderService {
             throw new BusinessValidationException("Số lượng bàn tiệc không được vượt quá 500 bàn.");
         }
 
+        OffsetDateTime setupDateTime = validateAndResolveSetupDateTime(request, now);
+
         int guestsPerTable = TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable());
         TableScalingUtils.validateGuestCount(request.getTableCount(), request.getGuestsPerTable(), request.getGuestCount());
 
@@ -271,8 +274,8 @@ public class OrderService {
             if (dish == null) {
                 throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + ir.getDishId());
             }
-            if (dish.getStatus() != DishStatus.ACTIVE) {
-                throw new BusinessValidationException("Món '" + dish.getName() + "' hiện đang ngừng phục vụ, không thể đặt tiệc.");
+            if (dish.getStatus() != DishStatus.ACTIVE || dish.getCategory() == null || !dish.getCategory().isActive()) {
+                throw new BusinessValidationException("Món '" + dish.getName() + "' hiện đang ngừng phục vụ hoặc thuộc danh mục đã ẩn, không thể đặt tiệc.");
             }
             if (dish.getRecipeItems() == null || dish.getRecipeItems().isEmpty()) {
                 throw new BusinessValidationException("Món '" + dish.getName() + "' chưa có công thức định lượng nguyên liệu, không thể kiểm tra tồn kho.");
@@ -357,6 +360,7 @@ public class OrderService {
         order.setContactPhone(request.getContactPhone() != null && !request.getContactPhone().isBlank()
                 ? request.getContactPhone().trim() : request.getCustomerPhone().trim());
         order.setEventDateTime(request.getEventDateTime());
+        order.setSetupDateTime(setupDateTime);
         order.setTableCount(tableCount);
         order.setNote(request.getNote());
         order.setEventLocation(request.getEventLocation() != null ? request.getEventLocation().trim() : null);
@@ -696,8 +700,18 @@ public class OrderService {
                 || Math.abs(existing.getEventDateTime().toInstant().toEpochMilli() - request.getEventDateTime().toInstant().toEpochMilli()) > 1000) {
             return false;
         }
+        OffsetDateTime reqSetup = resolveSetupDateTime(request);
+        OffsetDateTime existingSetup = existing.getSetupDateTime() != null
+                ? existing.getSetupDateTime()
+                : existing.getEventDateTime().minusHours(2);
+        if ((reqSetup == null) || Math.abs(existingSetup.toInstant().toEpochMilli() - reqSetup.toInstant().toEpochMilli()) > 1000) {
+            return false;
+        }
         Long existingMenuId = existing.getMenu() != null ? existing.getMenu().getId() : null;
         if (!Objects.equals(existingMenuId, request.getMenuId())) {
+            return false;
+        }
+        if (!Objects.equals(trimUpperToNull(existing.getVoucherCode()), trimUpperToNull(request.getVoucherCode()))) {
             return false;
         }
 
@@ -736,6 +750,8 @@ public class OrderService {
         sb.append("phone:").append(trim(request.getCustomerPhone())).append("|");
         sb.append("email:").append(trimLower(request.getCustomerEmail())).append("|");
         sb.append("time:").append(request.getEventDateTime() != null ? request.getEventDateTime().toInstant().getEpochSecond() : "").append("|");
+        OffsetDateTime setupForHash = resolveSetupDateTime(request);
+        sb.append("setup:").append(setupForHash != null ? setupForHash.toInstant().getEpochSecond() : "").append("|");
         sb.append("tables:").append(request.getTableCount()).append("|");
         sb.append("guests:").append(request.getGuestCount()).append("|");
         sb.append("gpt:").append(TableScalingUtils.normalizeGuestsPerTable(request.getGuestsPerTable())).append("|");
@@ -746,6 +762,7 @@ public class OrderService {
         }
         sb.append("note:").append(trimToNull(request.getNote())).append("|");
         sb.append("menu:").append(request.getMenuId()).append("|");
+        sb.append("voucher:").append(trimUpperToNull(request.getVoucherCode())).append("|");
 
         List<CreateOrderItemRequest> items = request.getItems();
         if (items == null || items.isEmpty()) {
@@ -779,10 +796,40 @@ public class OrderService {
         }
     }
 
+    private OffsetDateTime resolveSetupDateTime(CreateOrderRequest request) {
+        if (request.getSetupDateTime() != null) {
+            return request.getSetupDateTime();
+        }
+        return request.getEventDateTime() != null ? request.getEventDateTime().minusHours(2) : null;
+    }
+
+    private OffsetDateTime validateAndResolveSetupDateTime(CreateOrderRequest request, OffsetDateTime now) {
+        OffsetDateTime eventDt = request.getEventDateTime();
+        OffsetDateTime setupDt = resolveSetupDateTime(request);
+        if (request.getSetupDateTime() == null && setupDt != null && !setupDt.isAfter(now)) {
+            OffsetDateTime latestAllowed = eventDt.minusMinutes(30);
+            if (latestAllowed.isAfter(now)) {
+                setupDt = now.plusMinutes(1);
+            }
+        }
+        if (setupDt == null || !setupDt.isAfter(now)) {
+            throw new BusinessValidationException("Giờ vào setup phải là thời điểm trong tương lai.");
+        }
+        if (setupDt.isAfter(eventDt.minusMinutes(30))) {
+            throw new BusinessValidationException("Giờ vào setup phải sớm hơn giờ đón khách tối thiểu 30 phút.");
+        }
+        return setupDt;
+    }
+
     private String trimToNull(String val) {
         if (val == null) return null;
         String t = val.trim();
         return t.isEmpty() ? null : t;
+    }
+
+    private String trimUpperToNull(String val) {
+        String t = trimToNull(val);
+        return t == null ? null : t.toUpperCase(Locale.ROOT);
     }
 
     private String trim(String val) {

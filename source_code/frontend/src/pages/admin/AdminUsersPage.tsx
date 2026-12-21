@@ -510,37 +510,25 @@ export const AdminUsersPage: React.FC = () => {
       {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-stone-500 mb-1">
-            <span className="text-xs font-medium">Tổng tài khoản</span>
-            <Users className="h-4 w-4 text-amber-700" />
-          </div>
+          <span className="text-xs font-medium text-stone-500 block mb-1">Tổng tài khoản</span>
           <p className="text-2xl font-bold text-stone-900">{totalElements}</p>
           <p className="text-[11px] text-stone-400 mt-0.5">Tất cả tài khoản hệ thống</p>
         </div>
 
         <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-stone-500 mb-1">
-            <span className="text-xs font-medium">Quản trị viên</span>
-            <ShieldCheck className="h-4 w-4 text-purple-600" />
-          </div>
+          <span className="text-xs font-medium text-stone-500 block mb-1">Quản trị viên</span>
           <p className="text-2xl font-bold text-purple-700">{totalAdmins}</p>
           <p className="text-[11px] text-stone-400 mt-0.5">Quyền hạn cao nhất</p>
         </div>
 
         <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-stone-500 mb-1">
-            <span className="text-xs font-medium">Nhân sự / Bếp</span>
-            <Briefcase className="h-4 w-4 text-blue-600" />
-          </div>
+          <span className="text-xs font-medium text-stone-500 block mb-1">Nhân sự / Bếp</span>
           <p className="text-2xl font-bold text-blue-700">{totalEmployees}</p>
           <p className="text-[11px] text-stone-400 mt-0.5">Liên kết hồ sơ nhân sự</p>
         </div>
 
         <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-stone-500 mb-1">
-            <span className="text-xs font-medium">Đang hoạt động</span>
-            <UserCheck className="h-4 w-4 text-emerald-600" />
-          </div>
+          <span className="text-xs font-medium text-stone-500 block mb-1">Đang hoạt động</span>
           <p className="text-2xl font-bold text-emerald-700">{totalActive}</p>
           <p className="text-[11px] text-stone-400 mt-0.5">Sẵn sàng đăng nhập</p>
         </div>

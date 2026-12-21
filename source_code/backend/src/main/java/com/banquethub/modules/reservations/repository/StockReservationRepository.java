@@ -51,6 +51,47 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
             @Param("now") OffsetDateTime now
     );
 
+    @Query(value = "SELECT COALESCE(SUM(GREATEST(sri.reserved_quantity - COALESCE(oic.qty, 0), 0)), 0) " +
+                   "FROM stock_reservation_items sri " +
+                   "JOIN stock_reservations sr ON sr.id = sri.reservation_id " +
+                   "LEFT JOIN ( " +
+                   "    SELECT order_id, ingredient_id, COALESCE(SUM(quantity_used), 0) AS qty " +
+                   "    FROM order_ingredient_consumptions " +
+                   "    WHERE restocked = FALSE " +
+                   "    GROUP BY order_id, ingredient_id " +
+                   ") oic ON oic.order_id = sr.order_id AND oic.ingredient_id = sri.ingredient_id " +
+                   "WHERE sri.ingredient_id = :ingredientId " +
+                   "  AND sr.event_week_start <= :currentWeekStart " +
+                   "  AND (sr.status = 'WEEKLY_COMMITTED' OR (sr.status = 'ACTIVE' AND sr.expires_at > :now))",
+           nativeQuery = true)
+    BigDecimal getPhysicalProtectedReservedQuantity(
+            @Param("ingredientId") Long ingredientId,
+            @Param("currentWeekStart") LocalDate currentWeekStart,
+            @Param("now") OffsetDateTime now
+    );
+
+    @Query(value = "SELECT sri.ingredient_id, COALESCE(SUM(GREATEST(sri.reserved_quantity - COALESCE(oic.qty, 0), 0)), 0) " +
+                   "FROM stock_reservation_items sri " +
+                   "JOIN stock_reservations sr ON sr.id = sri.reservation_id " +
+                   "LEFT JOIN ( " +
+                   "    SELECT order_id, ingredient_id, COALESCE(SUM(quantity_used), 0) AS qty " +
+                   "    FROM order_ingredient_consumptions " +
+                   "    WHERE restocked = FALSE " +
+                   "    GROUP BY order_id, ingredient_id " +
+                   ") oic ON oic.order_id = sr.order_id AND oic.ingredient_id = sri.ingredient_id " +
+                   "WHERE sri.ingredient_id IN (:ingredientIds) " +
+                   "  AND sr.event_week_start <= :currentWeekStart " +
+                   "  AND sr.order_id <> :excludeOrderId " +
+                   "  AND (sr.status = 'WEEKLY_COMMITTED' OR (sr.status = 'ACTIVE' AND sr.expires_at > :now)) " +
+                   "GROUP BY sri.ingredient_id",
+           nativeQuery = true)
+    List<Object[]> getPhysicalProtectedReservedQuantitiesByIds(
+            @Param("ingredientIds") Collection<Long> ingredientIds,
+            @Param("currentWeekStart") LocalDate currentWeekStart,
+            @Param("now") OffsetDateTime now,
+            @Param("excludeOrderId") Long excludeOrderId
+    );
+
     @Query("SELECT sri.ingredient.id, COALESCE(SUM(sri.reservedQuantity), 0) " +
            "FROM StockReservationItem sri " +
            "JOIN sri.reservation sr " +
@@ -107,7 +148,7 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
            "FROM StockReservationItem sri " +
            "JOIN sri.reservation sr " +
            "WHERE sr.status = 'WEEKLY_COMMITTED' " +
-           "AND sr.eventWeekStart = :weekStart " +
+           "AND sr.eventWeekStart <= :weekStart " +
            "AND sri.ingredient.id IN :ingredientIds " +
            "GROUP BY sri.ingredient.id")
     List<Object[]> getWeeklyCommittedQuantitiesByIds(

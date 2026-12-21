@@ -2,8 +2,10 @@ package com.banquethub.common.controller;
 
 import com.banquethub.common.dto.ApiResponse;
 import com.banquethub.common.exception.BusinessValidationException;
+import com.banquethub.common.service.VercelBlobStorageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,6 +39,17 @@ public class MediaUploadController {
             "image/gif"
     );
 
+    private final VercelBlobStorageService blobStorageService;
+
+    public MediaUploadController() {
+        this(null);
+    }
+
+    @Autowired
+    public MediaUploadController(VercelBlobStorageService blobStorageService) {
+        this.blobStorageService = blobStorageService;
+    }
+
     @PostMapping(value = "/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_EMPLOYEE')")
     @Operation(summary = "Tải lên ảnh minh chứng (JPEG/PNG/WEBP/GIF, tối đa 5MB)")
@@ -61,11 +74,16 @@ public class MediaUploadController {
 
         String filename = UUID.randomUUID() + ext;
         try {
-            Path targetDir = Paths.get("uploads", "evidence").toAbsolutePath().normalize();
-            Files.createDirectories(targetDir);
-            Path targetFile = targetDir.resolve(filename);
-            Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
-            String url = "/uploads/evidence/" + filename;
+            String url;
+            if (blobStorageService != null && blobStorageService.isEnabled()) {
+                url = blobStorageService.uploadPublicObject("evidence/" + filename, file.getBytes(), contentType);
+            } else {
+                Path targetDir = Paths.get("uploads", "evidence").toAbsolutePath().normalize();
+                Files.createDirectories(targetDir);
+                Path targetFile = targetDir.resolve(filename);
+                Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
+                url = "/uploads/evidence/" + filename;
+            }
             return ResponseEntity.ok(ApiResponse.ok("Tải ảnh minh chứng thành công", Map.of(
                     "url", url,
                     "fileName", filename

@@ -265,6 +265,11 @@ export const OrderDetailPage: React.FC = () => {
             <span className="font-bold text-stone-900 text-sm block">
               {formatDateTimeVn(order.eventDateTime)}
             </span>
+            {order.setupDateTime && (
+              <span className="text-[11px] text-stone-600 font-medium block tabular-nums">
+                Giờ vào setup: {formatDateTimeVn(order.setupDateTime)}
+              </span>
+            )}
           </div>
 
           <div className="rounded-xl bg-stone-50 p-4 border border-stone-100 space-y-1">
@@ -493,7 +498,9 @@ export const OrderDetailPage: React.FC = () => {
                   <ShieldCheck className={`h-4 w-4 ${
                     order.reservation.status === 'ACTIVE'
                       ? 'text-emerald-600'
-                      : order.reservation.status === 'CONSUMED'
+                      : order.reservation.status === 'WEEKLY_COMMITTED'
+                      ? 'text-indigo-600'
+                      : order.reservation.status === 'CONSUMED' || order.reservation.status === 'FULFILLED'
                       ? 'text-blue-600'
                       : 'text-stone-400'
                   }`} />
@@ -504,14 +511,20 @@ export const OrderDetailPage: React.FC = () => {
                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   order.reservation.status === 'ACTIVE'
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : order.reservation.status === 'CONSUMED'
+                    : order.reservation.status === 'WEEKLY_COMMITTED'
+                    ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                    : order.reservation.status === 'CONSUMED' || order.reservation.status === 'FULFILLED'
                     ? 'bg-blue-50 text-blue-800 border-blue-200'
                     : 'bg-stone-100 text-stone-600 border-stone-200'
                 }`}>
                   {order.reservation.status === 'ACTIVE'
                     ? 'Đang giữ chỗ'
+                    : order.reservation.status === 'WEEKLY_COMMITTED'
+                    ? 'Đã cam kết theo tuần'
                     : order.reservation.status === 'CONSUMED'
                     ? 'Đã xuất kho'
+                    : order.reservation.status === 'FULFILLED'
+                    ? 'Đã xuất dùng tiệc'
                     : order.reservation.status === 'EXPIRED'
                     ? 'Đã hoàn kho'
                     : 'Đã giải phóng'}
@@ -523,9 +536,21 @@ export const OrderDetailPage: React.FC = () => {
                   Đang khóa giữ an toàn <strong>{order.reservation.items?.length || 0}</strong> loại nguyên liệu trong kho. Thời hạn giữ chỗ: {' '}
                   <strong className="text-stone-900 tabular-nums">{formatDateTimeVn(order.reservation.expiresAt)}</strong>.
                 </p>
-              ) : order.reservation.status === 'CONSUMED' ? (
+              ) : order.reservation.status === 'WEEKLY_COMMITTED' ? (
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Đã cam kết giữ suất nguyên liệu theo tuần tiệc
+                  {order.reservation.eventWeekStart && order.reservation.eventWeekEnd
+                    ? ` (${order.reservation.eventWeekStart} → ${order.reservation.eventWeekEnd})`
+                    : ''}{' '}
+                  cho <strong>{order.reservation.items?.length || 0}</strong> loại nguyên liệu.
+                </p>
+              ) : order.reservation.status === 'CONSUMED' || order.reservation.status === 'FULFILLED' ? (
                 <p className="text-xs text-stone-600 leading-relaxed">
                   Đã chuyển giao <strong>{order.reservation.items?.length || 0}</strong> loại nguyên liệu an toàn từ kho sang bộ phận bếp để chuẩn bị tiệc.
+                </p>
+              ) : order.reservation.status === 'RELEASED' ? (
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Đơn tiệc đã hủy nên toàn bộ <strong>{order.reservation.items?.length || 0}</strong> loại nguyên liệu đã được giải phóng hoàn lại kho khả dụng.
                 </p>
               ) : (
                 <p className="text-xs text-stone-600 leading-relaxed">

@@ -14,15 +14,46 @@
     font-variant-numeric: tabular-nums;
   }
 
-  body, button, input, select, textarea, optgroup {
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
   body {
-    background-color: #fafaf9; /* stone-50 */
-    color: #1c1917; /* stone-900 */
+    background-color: #fafaf9;
+    /* stone-50 */
+    color: #1c1917;
+    /* stone-900 */
     line-height: 1.5;
+  }
+
+  /* @uiarc design tokens synced to BanquetHub palette without altering page chrome */
+  :root {
+    --font-display: var(--font-sans);
+    --font-body: var(--font-sans);
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-muted: #f5f5f4;
+    --foreground: #1c1917;
+    --text-secondary: #57534e;
+    --text-muted: #78716c;
+    --border: #e7e5e4;
+    --border-subtle: #f5f5f4;
+    --border-strong: #d6d3d1;
+    --accent: #b45309;
+    --accent-strong: #92400e;
+    --accent-subtle: rgba(180, 83, 9, 0.12);
+    --accent-foreground: #ffffff;
+    --control-on: #b45309;
+    --control-glyph: #ffffff;
+    --radius-control: 8px;
+    --radius-panel: 10px;
+    --radius-surface: 10px;
   }
 
   /* Refined, subtle scrollbar */
@@ -30,13 +61,16 @@
     width: 6px;
     height: 6px;
   }
+
   ::-webkit-scrollbar-track {
     background: #f5f5f4;
   }
+
   ::-webkit-scrollbar-thumb {
     background: #d6d3d1;
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: #a8a29e;
   }
@@ -48,6 +82,7 @@
     opacity: 0;
     transform: translateY(18px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -59,6 +94,7 @@
     opacity: 0;
     transform: scale(0.96) translateY(12px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -66,9 +102,12 @@
 }
 
 @keyframes gentleFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-8px);
   }
@@ -78,6 +117,7 @@
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
@@ -108,10 +148,13 @@
 }
 
 @keyframes pulseGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.45;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.75;
     transform: scale(1.08);
@@ -122,6 +165,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -143,6 +187,7 @@
   background-size: 200% 100%;
   transition: background-position 0.3s ease, color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
+
 .btn-shimmer:hover {
   background-position: right center;
 }
@@ -153,9 +198,11 @@
     opacity: 0.15;
     transform: translateY(-56px) scale(0.93);
   }
+
   35% {
     opacity: 0.85;
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -167,9 +214,11 @@
     opacity: 0.15;
     transform: translateY(56px) scale(0.93);
   }
+
   35% {
     opacity: 0.85;
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -190,6 +239,7 @@
     opacity: 0;
     transform: translateY(-12px) scale(0.88);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -201,6 +251,7 @@
     opacity: 0;
     transform: translateY(18px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -225,6 +276,7 @@
     opacity: 0.25;
     transform: translateY(-36px) scale(0.96);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -236,6 +288,7 @@
     opacity: 0.25;
     transform: translateY(36px) scale(0.96);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -245,12 +298,15 @@
 .animate-stack-down-1 {
   animation: heroStackSlideDown 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
+
 .animate-stack-down-2 {
   animation: heroStackSlideDown 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
+
 .animate-stack-up-1 {
   animation: heroStackSlideUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
+
 .animate-stack-up-2 {
   animation: heroStackSlideUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }

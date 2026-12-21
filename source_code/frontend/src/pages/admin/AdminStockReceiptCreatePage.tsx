@@ -22,6 +22,7 @@ import type {
   SupplierDto,
 } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
+import { getTodayVnDate } from '../../hooks/useFormatters';
 
 interface FormItem {
   id: string; // client temporary key
@@ -43,9 +44,7 @@ export const AdminStockReceiptCreatePage: React.FC = () => {
 
   // Form State
   const [supplierId, setSupplierId] = useState<number | ''>('');
-  const [receiptDate, setReceiptDate] = useState<string>(
-    new Date().toISOString().substring(0, 10)
-  );
+  const [receiptDate, setReceiptDate] = useState<string>(() => getTodayVnDate());
   const [plannedReceiptDate, setPlannedReceiptDate] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [paymentNote, setPaymentNote] = useState<string>('');

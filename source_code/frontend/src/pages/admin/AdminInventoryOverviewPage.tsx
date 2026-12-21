@@ -122,11 +122,8 @@ export const AdminInventoryOverviewPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Tổng nguyên liệu & Cảnh báo tồn */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-medium text-stone-500">Nguyên liệu trong kho</span>
-            <div className="h-8 w-8 rounded-xl bg-stone-100 flex items-center justify-center text-stone-700">
-              <Warehouse className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-bold text-stone-900">{summary?.totalIngredients || 0}</span>
@@ -150,11 +147,8 @@ export const AdminInventoryOverviewPage: React.FC = () => {
 
         {/* Card 2: Giá trị tồn kho ước tính */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-medium text-stone-500">Giá trị tồn kho ước tính</span>
-            <div className="h-8 w-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700">
-              <Coins className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-amber-800 tracking-tight">
@@ -169,11 +163,8 @@ export const AdminInventoryOverviewPage: React.FC = () => {
 
         {/* Card 3: Tiền nhập trong tháng */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-medium text-stone-500">Nhập hàng tháng này</span>
-            <div className="h-8 w-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-700">
-              <Calendar className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-stone-900 tracking-tight">
@@ -188,11 +179,8 @@ export const AdminInventoryOverviewPage: React.FC = () => {
 
         {/* Card 4: Công nợ nhà cung cấp */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-medium text-stone-500">Công nợ phải trả NCC</span>
-            <div className="h-8 w-8 rounded-xl bg-purple-50 flex items-center justify-center text-purple-700">
-              <Receipt className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-purple-900 tracking-tight">

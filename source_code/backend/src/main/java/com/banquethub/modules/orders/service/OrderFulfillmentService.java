@@ -6,6 +6,8 @@ import com.banquethub.modules.orders.entity.*;
 import com.banquethub.modules.orders.repository.OrderCancellationRequestRepository;
 import com.banquethub.modules.orders.repository.OrderRepository;
 import com.banquethub.modules.notifications.service.EmailOutboxService;
+import com.banquethub.modules.inventory.entity.StockExportRequestStatus;
+import com.banquethub.modules.inventory.repository.StockExportRequestRepository;
 import com.banquethub.modules.reservations.entity.ReservationStatus;
 import com.banquethub.modules.reservations.repository.StockReservationRepository;
 import com.banquethub.modules.users.entity.*;
@@ -20,14 +22,17 @@ public class OrderFulfillmentService {
     private final EmailOutboxService emails;
     private final OrderCancellationRequestRepository cancellationRequests;
     private final StockReservationRepository stockReservations;
+    private final StockExportRequestRepository stockExportRequests;
 
     public OrderFulfillmentService(OrderRepository orders, EmailOutboxService emails,
                                    OrderCancellationRequestRepository cancellationRequests,
-                                   StockReservationRepository stockReservations) {
+                                   StockReservationRepository stockReservations,
+                                   StockExportRequestRepository stockExportRequests) {
         this.orders = orders;
         this.emails = emails;
         this.cancellationRequests = cancellationRequests;
         this.stockReservations = stockReservations;
+        this.stockExportRequests = stockExportRequests;
     }
 
     @Transactional
@@ -52,6 +57,13 @@ public class OrderFulfillmentService {
                     );
                 }
             });
+            if (stockExportRequests.existsByOrderIdAndStatusIn(
+                    order.getId(),
+                    List.of(StockExportRequestStatus.PENDING, StockExportRequestStatus.IN_PROGRESS))) {
+                throw new BusinessValidationException(
+                        "Đơn tiệc đang có phiếu yêu cầu xuất kho chưa hoàn tất. Vui lòng hoàn thành xuất kho trước khi chuyển sang Đang chuẩn bị."
+                );
+            }
         }
         order.setOrderStatus(target);
         order.addStatusHistory(new OrderStatusHistory(order,previous,target,actor,actor.getFullName(),

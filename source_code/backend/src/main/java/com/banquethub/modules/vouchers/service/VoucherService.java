@@ -46,6 +46,9 @@ public class VoucherService {
         if (code == null || code.trim().isEmpty()) {
             return VoucherValidationResponse.invalid("Vui lòng nhập mã giảm giá");
         }
+        if (orderAmount == null || orderAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return VoucherValidationResponse.invalid("Giá trị đơn tiệc phải lớn hơn 0");
+        }
 
         String cleanCode = code.trim().toUpperCase();
         Voucher voucher = voucherRepository.findByCodeIgnoreCase(cleanCode)
@@ -87,6 +90,9 @@ public class VoucherService {
         }
 
         BigDecimal discount = computeDiscount(voucher, orderAmount);
+        if (discount.compareTo(BigDecimal.ZERO) <= 0) {
+            return VoucherValidationResponse.invalid("Giá trị đơn tiệc chưa đủ để áp dụng giảm giá (mức thanh toán tối thiểu là 1.000 ₫)");
+        }
         BigDecimal finalAmount = orderAmount.subtract(discount).setScale(0, RoundingMode.FLOOR);
         return VoucherValidationResponse.success(voucher.getCode(), voucher.getName(), discount, finalAmount);
     }
@@ -101,7 +107,9 @@ public class VoucherService {
         } else if (voucher.getDiscountType() == DiscountType.PERCENTAGE) {
             discount = orderAmount.multiply(voucher.getDiscountValue())
                     .divide(BigDecimal.valueOf(100), 0, RoundingMode.FLOOR);
-            if (voucher.getMaxDiscountAmount() != null && discount.compareTo(voucher.getMaxDiscountAmount()) > 0) {
+            if (voucher.getMaxDiscountAmount() != null
+                    && voucher.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) > 0
+                    && discount.compareTo(voucher.getMaxDiscountAmount()) > 0) {
                 discount = voucher.getMaxDiscountAmount();
             }
         }
@@ -209,10 +217,24 @@ public class VoucherService {
     public void recordVoucherUsage(String code, User user, Order order, BigDecimal discountAmount) {
         if (code == null || code.trim().isEmpty()) return;
 
-        // Khóa bi quan Voucher để chống race condition vượt usageLimit khi nhiều đơn cùng đặt đồng thời
+        // Khóa bi quan Voucher để chống race condition vượt usageLimit hoặc đổi trạng thái khi nhiều đơn cùng đặt đồng thời
         Voucher voucher = voucherRepository.findByCodeIgnoreCaseForUpdate(code.trim().toUpperCase())
-                .orElse(null);
-        if (voucher == null) return;
+                .orElseThrow(() -> new BusinessValidationException("Mã giảm giá '" + code.trim().toUpperCase() + "' không tồn tại hoặc đã bị xóa."));
+
+        if (Boolean.FALSE.equals(voucher.getIsActive())) {
+            throw new BusinessValidationException("Mã giảm giá '" + voucher.getCode() + "' hiện đang tạm dừng áp dụng.");
+        }
+        OffsetDateTime now = OffsetDateTime.now();
+        if (voucher.getStartDate() != null && now.isBefore(voucher.getStartDate())) {
+            throw new BusinessValidationException("Mã giảm giá '" + voucher.getCode() + "' chưa đến thời gian áp dụng.");
+        }
+        if (voucher.getEndDate() != null && now.isAfter(voucher.getEndDate())) {
+            throw new BusinessValidationException("Mã giảm giá '" + voucher.getCode() + "' đã hết hạn sử dụng.");
+        }
+        if (order != null && order.getSubtotalAmount() != null && voucher.getMinOrderAmount() != null
+                && order.getSubtotalAmount().compareTo(voucher.getMinOrderAmount()) < 0) {
+            throw new BusinessValidationException("Đơn tiệc chưa đạt giá trị tối thiểu để áp dụng mã '" + voucher.getCode() + "'.");
+        }
 
         if (voucher.getUsageLimit() != null && voucher.getUsedCount() >= voucher.getUsageLimit()) {
             throw new BusinessValidationException("Mã giảm giá '" + voucher.getCode() + "' đã hết lượt sử dụng trên toàn hệ thống.");
@@ -289,13 +311,35 @@ public class VoucherService {
             }
         }
 
+        if (request.getMaxDiscountAmount() != null && request.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessValidationException("Số tiền giảm tối đa không được âm");
+        }
+        if (request.getUsageLimit() != null && request.getUsageLimit() <= 0) {
+            throw new BusinessValidationException("Tổng lượt sử dụng tối đa phải từ 1 trở lên");
+        }
+        if (request.getLimitPerUser() != null && request.getLimitPerUser() <= 0) {
+            throw new BusinessValidationException("Giới hạn lượt dùng mỗi khách phải từ 1 trở lên");
+        }
+
         Voucher v = new Voucher();
         v.setCode(cleanCode);
+        if (request.getMaxDiscountAmount() != null && request.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessValidationException("Số tiền giảm tối đa không được âm");
+        }
+        if (request.getUsageLimit() != null && request.getUsageLimit() <= 0) {
+            throw new BusinessValidationException("Tổng lượt sử dụng tối đa phải từ 1 trở lên");
+        }
+        if (request.getLimitPerUser() != null && request.getLimitPerUser() <= 0) {
+            throw new BusinessValidationException("Giới hạn lượt dùng mỗi khách phải từ 1 trở lên");
+        }
+
         v.setName(request.getName().trim());
         v.setDescription(request.getDescription());
         v.setDiscountType(request.getDiscountType());
         v.setDiscountValue(request.getDiscountValue());
-        v.setMaxDiscountAmount(request.getMaxDiscountAmount());
+        v.setMaxDiscountAmount(request.getMaxDiscountAmount() != null && request.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) > 0
+                ? request.getMaxDiscountAmount()
+                : null);
         v.setMinOrderAmount(request.getMinOrderAmount() != null ? request.getMinOrderAmount() : BigDecimal.ZERO);
         v.setStartDate(request.getStartDate());
         v.setEndDate(request.getEndDate());
@@ -323,11 +367,23 @@ public class VoucherService {
             }
         }
 
+        if (request.getMaxDiscountAmount() != null && request.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessValidationException("Số tiền giảm tối đa không được âm");
+        }
+        if (request.getUsageLimit() != null && request.getUsageLimit() <= 0) {
+            throw new BusinessValidationException("Tổng lượt sử dụng tối đa phải từ 1 trở lên");
+        }
+        if (request.getLimitPerUser() != null && request.getLimitPerUser() <= 0) {
+            throw new BusinessValidationException("Giới hạn lượt dùng mỗi khách phải từ 1 trở lên");
+        }
+
         v.setName(request.getName().trim());
         v.setDescription(request.getDescription());
         v.setDiscountType(request.getDiscountType());
         v.setDiscountValue(request.getDiscountValue());
-        v.setMaxDiscountAmount(request.getMaxDiscountAmount());
+        v.setMaxDiscountAmount(request.getMaxDiscountAmount() != null && request.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) > 0
+                ? request.getMaxDiscountAmount()
+                : null);
         if (request.getMinOrderAmount() != null) {
             v.setMinOrderAmount(request.getMinOrderAmount());
         }

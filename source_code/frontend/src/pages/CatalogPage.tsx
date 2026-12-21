@@ -14,11 +14,15 @@ import {
   Check,
   Users,
   Info,
+  Heart,
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { extractErrorMessage } from '../services/apiClient';
 import type { CategoryDto, DishSummaryDto } from '../services/types';
 import { formatVnd } from '../hooks/useFormatters';
+import { useAuth } from '../hooks/useAuth';
+import { useFavorites } from '../hooks/useFavorites';
+import { FavoriteDishButton } from '../components/dishes/FavoriteDishButton';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusStates';
 import { DEFAULT_DISH_IMAGE, handleImageError } from '../lib/imageConstants';
 import { Pagination, usePagination } from '../components/common/Pagination';
@@ -41,6 +45,10 @@ export const CatalogPage: React.FC = () => {
   const [keyword, setKeyword] = useState<string>('');
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'name'>('default');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
+  const { user, isAuthenticated } = useAuth();
+  const { favoriteIds } = useFavorites();
+  const isCustomer = isAuthenticated && user?.role === 'ROLE_USER';
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -141,7 +149,8 @@ export const CatalogPage: React.FC = () => {
   };
 
   const sortedDishes = useMemo(() => {
-    const list = [...dishes];
+    const base = onlyFavorites ? dishes.filter((d) => favoriteIds.has(d.id)) : dishes;
+    const list = [...base];
     if (sortBy === 'price-asc') {
       return list.sort((a, b) => Number(a.price) - Number(b.price));
     }
@@ -152,7 +161,7 @@ export const CatalogPage: React.FC = () => {
       return list.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
     }
     return list;
-  }, [dishes, sortBy]);
+  }, [dishes, sortBy, onlyFavorites, favoriteIds]);
 
   const {
     currentPage,
@@ -165,7 +174,7 @@ export const CatalogPage: React.FC = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedCategoryId, keyword, sortBy, setCurrentPage]);
+  }, [selectedCategoryId, keyword, sortBy, onlyFavorites, setCurrentPage]);
 
   const getDishDisplayPrice = (dish: DishSummaryDto) =>
     previewGuestsPerTable === 10 ? Number(dish.effectivePriceTable10 ?? dish.price) : Number(dish.price);
@@ -293,6 +302,22 @@ export const CatalogPage: React.FC = () => {
             Tất cả danh mục ({dishes.length})
           </button>
 
+          {isCustomer && (
+            <button
+              type="button"
+              onClick={() => setOnlyFavorites((prev) => !prev)}
+              aria-pressed={onlyFavorites}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                onlyFavorites
+                  ? 'bg-rose-600 text-white shadow-sm'
+                  : 'border border-rose-200 bg-rose-50/60 text-rose-700 hover:bg-rose-100/70'
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-white text-white' : 'text-rose-600'}`} />
+              <span>Chỉ món yêu thích ({favoriteIds.size})</span>
+            </button>
+          )}
+
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -327,6 +352,7 @@ export const CatalogPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setKeyword('');
+                    setOnlyFavorites(false);
                     handleSelectCategory(undefined);
                   }}
                   className="rounded-xl bg-amber-700 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 cursor-pointer shadow-sm transition-colors"
@@ -406,6 +432,8 @@ export const CatalogPage: React.FC = () => {
                             )}
                           </button>
 
+                          <FavoriteDishButton dishId={dish.id} dishName={dish.name} />
+
                           <Link
                             to={`/dishes/${dish.id}`}
                             className="inline-flex items-center justify-center h-8.5 w-8.5 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-amber-800 hover:border-amber-300 hover:bg-amber-50/50 shadow-2xs transition-colors"
@@ -467,6 +495,8 @@ export const CatalogPage: React.FC = () => {
                           {formatVnd(getDishDisplayPrice(dish))}
                         </span>
                       </div>
+
+                      <FavoriteDishButton dishId={dish.id} dishName={dish.name} />
 
                       <button
                         type="button"

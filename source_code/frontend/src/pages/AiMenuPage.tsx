@@ -76,11 +76,18 @@ export const AiMenuPage: React.FC = () => {
     }
     try {
       setSavingAiMenu(true);
+      const resolvedTables = savingTarget.tableCount || tableCount;
+      const rawGpt = submittedPayload?.guestsPerTable ?? guestsPerTable;
+      const tierGpt: 6 | 10 = rawGpt >= 8 ? 10 : 6;
+      const minGuests = resolvedTables * (tierGpt === 10 ? 8 : 4);
+      const maxGuests = resolvedTables * (tierGpt === 10 ? 12 : 7);
+      const clampedGuests = Math.min(maxGuests, Math.max(minGuests, resolvedTables * rawGpt));
       await savedMenuService.createSavedMenu({
         name: saveTitle.trim(),
         note: saveNote.trim() || null,
-        defaultTableCount: savingTarget.tableCount || tableCount,
-        defaultGuestCount: (savingTarget.tableCount || tableCount) * guestsPerTable,
+        defaultTableCount: resolvedTables,
+        defaultGuestsPerTable: tierGpt,
+        defaultGuestCount: clampedGuests,
         source: 'AI_RECOMMENDATION',
         items: savingTarget.items.map((it) => ({
           dishId: it.dishId,
@@ -275,10 +282,11 @@ export const AiMenuPage: React.FC = () => {
       }));
 
       const finalTables = submittedPayload?.tableCount ?? suggestion.tableCount ?? tableCount;
-      const finalGuestsPerTable = submittedPayload?.guestsPerTable ?? guestsPerTable;
+      const rawGuestsPerTable = submittedPayload?.guestsPerTable ?? guestsPerTable;
+      const finalGuestsPerTable: 6 | 10 = rawGuestsPerTable >= 8 ? 10 : 6;
       const finalGuestCount = explicitTotalGuests && explicitTotalGuests > 0
         ? explicitTotalGuests
-        : (finalTables * finalGuestsPerTable);
+        : (finalTables * rawGuestsPerTable);
 
       sessionStorage.setItem(
         STORAGE_KEY,

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120">
+<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,3 L19,10 L1,17 Z" fill="#000"/></marker></defs>
+<rect width="1800" height="1120" fill="#fff"/>
+<rect x="30" y="25" width="1740" height="1065" fill="none" stroke="#000" stroke-width="2.5"/>
+<line x1="30" y1="95" x2="1770" y2="95" stroke="#000" stroke-width="2.5"/>
+<line x1="30" y1="155" x2="1770" y2="155" stroke="#000" stroke-width="2"/>
+<line x1="560" y1="95" x2="560" y2="1090" stroke="#000" stroke-width="2"/>
+<line x1="1200" y1="95" x2="1200" y2="1090" stroke="#000" stroke-width="2"/>
+<text x="900.0" y="60" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Quy trình ghi nhận nguyên liệu hư hỏng có ảnh minh chứng và phê duyệt trừ kho</text>
+<text x="295" y="125" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Nhân viên vận hành</text>
+<text x="880" y="125" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Máy chủ BanquetHub</text>
+<text x="1485" y="125" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Quản trị viên</text>
+<circle cx="295" cy="195" r="13" fill="#000"/>
+<line x1="295" y1="208" x2="295" y2="245" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="75" y="245" width="440" height="125" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="295.0" y="291.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Chọn nguyên liệu, nhập lượng hỏng,</text>
+<text x="295.0" y="323.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">lý do và tải ảnh chụp minh chứng</text>
+<circle cx="1485" cy="195" r="13" fill="#000"/>
+<line x1="1485" y1="208" x2="1485" y2="245" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1255" y="245" width="460" height="125" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="1485.0" y="291.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Mở danh sách phiếu chờ duyệt</text>
+<text x="1485.0" y="323.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">hoặc trực tiếp lập phiếu báo hỏng</text>
+<rect x="615" y="245" width="530" height="125" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="880.0" y="291.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Lưu tệp ảnh vào /uploads, kiểm tra</text>
+<text x="880.0" y="323.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">định dạng ảnh, lý do và lượng khả dụng</text>
+<line x1="515" y1="307" x2="615" y2="307" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<line x1="1255" y1="307" x2="1145" y2="307" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<line x1="880" y1="370" x2="880" y2="425" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<polygon points="880,425 1115,495 880,565 645,495" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="880" y="480" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Đủ ảnh, lý do và không</text>
+<text x="880" y="510" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">lẹm vào lượng đang giữ?</text>
+<line x1="645" y1="495" x2="515" y2="495" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="580" y="473" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Không</text>
+<rect x="75" y="442" width="440" height="105" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="295.0" y="478.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Từ chối lưu phiếu; báo rõ</text>
+<text x="295.0" y="510.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">thiếu ảnh hoặc vượt tồn khả dụng</text>
+<line x1="295" y1="547" x2="295" y2="605" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<circle cx="295" cy="622" r="15" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="295" cy="622" r="9" fill="#000"/>
+<line x1="880" y1="565" x2="880" y2="625" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="915" y="595" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Có</text>
+<rect x="615" y="625" width="530" height="110" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="880.0" y="664.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Lưu StockAdjustment (SPOILAGE)</text>
+<text x="880.0" y="696.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">trạng thái PENDING (chưa trừ tồn kho)</text>
+<polyline points="1145,680 1485,680 1485,735" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<polygon points="1485,735 1705,805 1485,875 1265,805" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="1485" y="790" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Quản trị viên duyệt</text>
+<text x="1485" y="820" font-family="Arial" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">chấp nhận trừ kho?</text>
+<polyline points="1265,805 1235,805 1235,905" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1245" y="783" font-family="Arial" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Từ chối</text>
+<rect x="1215" y="905" width="250" height="110" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="1340.0" y="944.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Đặt REJECTED &amp; lưu</text>
+<text x="1340.0" y="976.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">review_note bắt buộc</text>
+<polyline points="1705,805 1745,805 1745,862 880,862 880,895" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1712" y="782" font-family="Arial" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Duyệt</text>
+<rect x="605" y="895" width="550" height="125" rx="16" ry="16" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<text x="880.0" y="925.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Khóa dòng Ingredient, trừ currentStock,</text>
+<text x="880.0" y="957.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">chốt unit_cost_snapshot, ghi StockMovement</text>
+<text x="880.0" y="989.5" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">và đặt trạng thái APPROVED</text>
+<line x1="880" y1="1020" x2="880" y2="1052" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<circle cx="880" cy="1067" r="14" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="880" cy="1067" r="8" fill="#000"/>
+<line x1="1340" y1="1015" x2="1340" y2="1052" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<circle cx="1340" cy="1067" r="14" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="1340" cy="1067" r="8" fill="#000"/>
+</svg>

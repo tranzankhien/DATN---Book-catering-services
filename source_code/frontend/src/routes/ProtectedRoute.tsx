@@ -4,6 +4,7 @@ import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { LoadingState } from '../components/StatusStates';
 import type { Role } from '../services/types';
+import { SecurityMessage, UserRole } from '../common/enums';
 
 interface ProtectedRouteProps {
   allowedRoles?: Role[];
@@ -28,7 +29,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
       location.pathname.startsWith('/employee') ||
       (allowedRoles &&
         allowedRoles.length > 0 &&
-        !allowedRoles.includes('ROLE_USER'));
+        !allowedRoles.includes(UserRole.USER));
     const targetLogin = isInternalPath ? '/internal/login' : '/login';
     return <Navigate to={targetLogin} state={{ from: `${location.pathname}${location.search}` }} replace />;
   }
@@ -40,10 +41,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
             <ShieldAlert className="h-7 w-7" />
           </div>
-          <h2 className="text-xl font-bold text-stone-900 tracking-tight">Truy Cập Bị Từ Chối (403)</h2>
+          <h2 className="text-xl font-bold text-stone-900 tracking-tight">{SecurityMessage.FORBIDDEN_TITLE}</h2>
           <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Tài khoản <span className="font-semibold text-stone-900">{user.email}</span> không có quyền
-            truy cập phân hệ quản trị này theo ma trận phân quyền.
+            Tài khoản <span className="font-semibold text-stone-900">{user.email}</span>{' '}
+            {SecurityMessage.FORBIDDEN_DESCRIPTION}
           </p>
           <div className="mt-6 flex justify-center">
             <Link

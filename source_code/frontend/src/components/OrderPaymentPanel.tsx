@@ -101,8 +101,8 @@ export function OrderPaymentPanel({
     try {
       const returnUrl = `${window.location.origin}/payment/result`;
       const result = await paymentService.create(order.id, returnUrl);
-      if (result.checkoutUrl !== 'https://pay-sandbox.sepay.vn/v1/checkout/init') {
-        throw new Error('URL thanh toán Sandbox không hợp lệ.');
+      if (!/^https:\/\//.test(result.checkoutUrl)) {
+        throw new Error('URL thanh toán không hợp lệ.');
       }
       const form = document.createElement('form');
       form.method = 'POST';

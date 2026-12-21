@@ -20,6 +20,11 @@ import { inventoryService } from '../../services/inventoryService';
 import type { IngredientDto, MovementType, StockMovementDto } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
 import { Pagination } from '../../components/common/Pagination';
+import {
+  DateRangePicker,
+  parseIsoDateRange,
+  toIsoDateString,
+} from '@/components/arc/date-range-picker/date-range-picker';
 
 export const AdminStockMovementsPage: React.FC = () => {
   const [movements, setMovements] = useState<StockMovementDto[]>([]);
@@ -146,7 +151,7 @@ export const AdminStockMovementsPage: React.FC = () => {
 
   const getPerformerLabel = (name?: string | null) => {
     if (!name) return 'Hệ thống';
-    if (name.toUpperCase() === 'SEPAY') return 'Cổng SePay';
+    if (name.toUpperCase() === 'SEPAY') return 'Tự động xuất theo đơn trong tuần';
     if (name.toUpperCase() === 'SYSTEM') return 'Hệ thống tự động';
     return name;
   };
@@ -217,26 +222,18 @@ export const AdminStockMovementsPage: React.FC = () => {
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 pointer-events-none" />
           </div>
 
-          {/* Date range filters */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-stone-500 font-medium shrink-0">Từ ngày:</span>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => handleFilterChange(() => setFromDate(e.target.value))}
-              className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-stone-800 text-xs focus:outline-none focus:border-amber-600 tabular-nums shadow-xs transition-colors"
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-stone-500 font-medium shrink-0">Đến ngày:</span>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => handleFilterChange(() => setToDate(e.target.value))}
-              className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-stone-800 text-xs focus:outline-none focus:border-amber-600 tabular-nums shadow-xs transition-colors"
-            />
-          </div>
+          {/* Date range filter */}
+          <DateRangePicker
+            label="Khoảng ngày biến động"
+            placeholder="Chọn khoảng ngày tra cứu"
+            value={parseIsoDateRange(fromDate, toDate)}
+            onChange={(range) =>
+              handleFilterChange(() => {
+                setFromDate(toIsoDateString(range.start));
+                setToDate(toIsoDateString(range.end));
+              })
+            }
+          />
 
           {/* Page size */}
           <div className="relative">
@@ -318,19 +315,18 @@ export const AdminStockMovementsPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                            m.movementType === 'IMPORT'
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                              : m.movementType === 'ADJUSTMENT'
+                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${m.movementType === 'IMPORT'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : m.movementType === 'ADJUSTMENT'
                               ? 'bg-purple-50 text-purple-700 border border-purple-200'
                               : 'bg-rose-50 text-rose-700 border border-rose-200'
-                          }`}
+                            }`}
                         >
                           {m.movementType === 'IMPORT'
                             ? 'Nhập kho'
                             : m.movementType === 'ADJUSTMENT'
-                            ? 'Điều chỉnh'
-                            : 'Xuất kho'}
+                              ? 'Điều chỉnh'
+                              : 'Xuất kho'}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right tabular-nums font-bold whitespace-nowrap">

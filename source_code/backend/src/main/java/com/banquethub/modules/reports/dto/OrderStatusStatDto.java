@@ -22,11 +22,19 @@ public class OrderStatusStatDto {
         return statusCode;
     }
 
+    public String getStatus() {
+        return statusCode;
+    }
+
     public void setStatusCode(String statusCode) {
         this.statusCode = statusCode;
     }
 
     public String getStatusName() {
+        return statusName;
+    }
+
+    public String getStatusLabel() {
         return statusName;
     }
 

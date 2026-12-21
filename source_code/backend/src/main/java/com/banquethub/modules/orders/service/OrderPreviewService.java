@@ -147,9 +147,9 @@ public class OrderPreviewService {
             if (dish == null) {
                 throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + itemReq.getDishId());
             }
-            if (dish.getStatus() != DishStatus.ACTIVE) {
+            if (dish.getStatus() != DishStatus.ACTIVE || dish.getCategory() == null || !dish.getCategory().isActive()) {
                 canProceed = false;
-                validationMessages.add(String.format("Món '%s' hiện đang ngừng phục vụ.", dish.getName()));
+                validationMessages.add(String.format("Món '%s' hiện đang ngừng phục vụ hoặc thuộc danh mục đã ẩn.", dish.getName()));
             }
             if (dish.getRecipeItems() == null || dish.getRecipeItems().isEmpty()) {
                 canProceed = false;

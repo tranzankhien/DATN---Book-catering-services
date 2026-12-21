@@ -18,6 +18,7 @@ import com.banquethub.modules.orders.dto.CancelOrderRequest;
 import com.banquethub.modules.orders.dto.CancellationRequestResponse;
 import com.banquethub.modules.orders.dto.CreateCancellationRequest;
 import com.banquethub.modules.orders.dto.MarkRefundedRequest;
+import com.banquethub.modules.orders.dto.OrderResponse;
 import com.banquethub.modules.orders.dto.RejectCancellationRequest;
 import com.banquethub.modules.orders.entity.CancellationRequestStatus;
 import com.banquethub.modules.orders.entity.CancellationSource;
@@ -41,7 +42,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -70,6 +73,7 @@ public class OrderCancellationService {
     private final EmailOutboxService emailOutboxService;
     private final OrderService orderService;
     private final JdbcTemplate jdbcTemplate;
+    private final TransactionTemplate transactionTemplate;
 
     public OrderCancellationService(
             OrderRepository orderRepository,
@@ -82,7 +86,8 @@ public class OrderCancellationService {
             VoucherService voucherService,
             EmailOutboxService emailOutboxService,
             OrderService orderService,
-            JdbcTemplate jdbcTemplate
+            JdbcTemplate jdbcTemplate,
+            PlatformTransactionManager transactionManager
     ) {
         this.orderRepository = orderRepository;
         this.cancellationRepository = cancellationRepository;
@@ -95,6 +100,7 @@ public class OrderCancellationService {
         this.emailOutboxService = emailOutboxService;
         this.orderService = orderService;
         this.jdbcTemplate = jdbcTemplate;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Transactional
@@ -262,7 +268,6 @@ public class OrderCancellationService {
         return CancellationRequestResponse.fromEntity(saved, hasExports);
     }
 
-    @Transactional
     public CancellationRequestResponse adminCancelAndRefund(Long orderId, AdminCancelAndRefundRequest dto, User admin) {
         if (admin == null || admin.getRole() != Role.ROLE_ADMIN) {
             throw new AccessDeniedException("Chỉ Quản trị viên mới có quyền hủy và hoàn tiền đơn hàng.");
@@ -272,36 +277,37 @@ public class OrderCancellationService {
         if (preOrder.getOrderStatus() == OrderStatus.PENDING_PAYMENT) {
             CancelOrderRequest cancelReq = new CancelOrderRequest();
             cancelReq.setReason(dto.getReason());
-            orderService.cancelOrder(orderId, cancelReq, admin);
-            CancellationRequestResponse resp = new CancellationRequestResponse();
-            return resp;
+            OrderResponse cancelled = orderService.cancelOrder(orderId, cancelReq, admin);
+            return CancellationRequestResponse.fromDirectPendingCancel(cancelled, admin, dto.getReason());
         }
 
-        Order order = orderRepository.findByIdForUpdate(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng ID: " + orderId));
-        if (order.getOrderStatus() != OrderStatus.PAID && order.getOrderStatus() != OrderStatus.PREPARING) {
-            throw new BusinessValidationException("Không thể hủy và hoàn tiền đơn ở trạng thái: " + order.getOrderStatus());
-        }
-        if (cancellationRepository.existsByOrderIdAndStatusIn(orderId,
-                List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
-            throw new DataIntegrityViolationException("Đơn hàng đã có yêu cầu hủy đang mở.");
-        }
+        return transactionTemplate.execute(status -> {
+            Order order = orderRepository.findByIdForUpdate(orderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng ID: " + orderId));
+            if (order.getOrderStatus() != OrderStatus.PAID && order.getOrderStatus() != OrderStatus.PREPARING) {
+                throw new BusinessValidationException("Không thể hủy và hoàn tiền đơn ở trạng thái: " + order.getOrderStatus());
+            }
+            if (cancellationRepository.existsByOrderIdAndStatusIn(orderId,
+                    List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
+                throw new DataIntegrityViolationException("Đơn hàng đã có yêu cầu hủy đang mở.");
+            }
 
-        BigDecimal refundAmount = dto.getRefundAmount() != null ? dto.getRefundAmount() : order.getTotalAmount();
-        StockResolution resolution = dto.getStockResolution() != null ? dto.getStockResolution() : StockResolution.RESTOCK_INGREDIENTS;
+            BigDecimal refundAmount = dto.getRefundAmount() != null ? dto.getRefundAmount() : order.getTotalAmount();
+            StockResolution resolution = dto.getStockResolution() != null ? dto.getStockResolution() : StockResolution.RESTOCK_INGREDIENTS;
 
-        OrderCancellationRequest ocr = new OrderCancellationRequest();
-        ocr.setOrder(order);
-        ocr.setRequestedBy(admin);
-        ocr.setHandledBy(admin);
-        ocr.setSource(CancellationSource.ADMIN);
-        ocr.setStatus(CancellationRequestStatus.PENDING_REVIEW);
-        ocr.setReason(dto.getReason().trim());
-        ocr.setRefundRequestId("RF-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase());
-        ocr = cancellationRepository.saveAndFlush(ocr);
+            OrderCancellationRequest ocr = new OrderCancellationRequest();
+            ocr.setOrder(order);
+            ocr.setRequestedBy(admin);
+            ocr.setHandledBy(admin);
+            ocr.setSource(CancellationSource.ADMIN);
+            ocr.setStatus(CancellationRequestStatus.PENDING_REVIEW);
+            ocr.setReason(dto.getReason().trim());
+            ocr.setRefundRequestId("RF-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase());
+            ocr = cancellationRepository.saveAndFlush(ocr);
 
-        return executeApproveAndCancel(order, ocr, dto.getDecisionNote(), resolution,
-                refundAmount, dto.isRefundNow(), dto.getRefundMethod(), dto.getRefundReference(), admin);
+            return executeApproveAndCancel(order, ocr, dto.getDecisionNote(), resolution,
+                    refundAmount, dto.isRefundNow(), dto.getRefundMethod(), dto.getRefundReference(), admin);
+        });
     }
 
     private CancellationRequestResponse executeApproveAndCancel(

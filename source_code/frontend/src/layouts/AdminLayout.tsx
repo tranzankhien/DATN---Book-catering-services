@@ -898,15 +898,15 @@ export const AdminLayout: React.FC = () => {
                           : 'text-stone-300 hover:bg-stone-800 hover:text-white'
                       }`
                     }
-                    title={!isOpen ? 'Dòng tiền mô phỏng' : undefined}
+                    title={!isOpen ? 'Dòng tiền' : undefined}
                   >
                     <Activity className="h-4 w-4 shrink-0 text-amber-300 group-hover:scale-110 transition-transform" />
                     {isOpen && (
-                      <span className="whitespace-nowrap truncate">Dòng tiền mô phỏng</span>
+                      <span className="whitespace-nowrap truncate">Dòng tiền</span>
                     )}
                     {!isOpen && (
                       <div className="pointer-events-none absolute left-full ml-2.5 z-50 hidden rounded-lg bg-stone-900 border border-stone-700 px-2.5 py-1 text-xs font-semibold text-white shadow-xl whitespace-nowrap group-hover:block">
-                        Dòng tiền mô phỏng
+                        Dòng tiền
                       </div>
                     )}
                   </NavLink>
@@ -1155,16 +1155,6 @@ export const AdminLayout: React.FC = () => {
               <span>Xem trang khách</span>
               <ExternalLink className="h-3 w-3" />
             </Link>
-
-            <a
-              href="/swagger-ui.html"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:border-stone-400 transition-colors shadow-xs"
-            >
-              <span>Tài liệu API</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
           </div>
         </header>
 

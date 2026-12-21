@@ -126,7 +126,7 @@ export const AdminDashboardPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 shadow-xs transition-colors"
           >
             <Activity className="h-4 w-4" />
-            <span>Dòng tiền mô phỏng</span>
+            <span>Dòng tiền</span>
           </Link>
         </div>
       </div>
@@ -151,11 +151,8 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Đơn đặt tiệc */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tổng đơn đặt tiệc</span>
-            <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <ShoppingCart className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -182,11 +179,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 2: Doanh thu thực thu */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Doanh thu đã thanh toán</span>
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <DollarSign className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums">
@@ -213,11 +207,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 3: Giá vốn tiêu hao (COGS) */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Giá vốn NVL tiêu hao (B)</span>
-            <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-              <Boxes className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -231,11 +222,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 4: Lợi nhuận gộp */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Lợi nhuận gộp (A - B)</span>
-            <div className="h-9 w-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-              <Layers className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -252,11 +240,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 5: Chi phí lương nội bộ */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Lương nội bộ chốt số (C)</span>
-            <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-              <Users className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -270,11 +255,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 6: Chi phí vận hành khác */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Chi phí vận hành khác (D)</span>
-            <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-              <Receipt className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -288,11 +270,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 7: Lợi nhuận ước tính A - B - C - D */}
         <div className="bg-white rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/40 via-white to-white p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">Lợi nhuận ước tính (A-B-C-D)</span>
-            <div className="h-9 w-9 rounded-xl bg-amber-700 text-white flex items-center justify-center shadow-xs">
-              <PieChartIcon className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div
@@ -317,11 +296,8 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* KPI 8: Giá trị đơn trung bình (AOV) */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-4.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Giá trị đơn TB (AOV)</span>
-            <div className="h-9 w-9 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center">
-              <Banknote className="h-5 w-5" />
-            </div>
           </div>
           <div className="mt-3">
             <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
@@ -612,7 +588,7 @@ export const AdminDashboardPage: React.FC = () => {
             color: 'text-teal-700 bg-teal-50',
           },
           {
-            title: 'Dòng tiền mô phỏng',
+            title: 'Dòng tiền',
             desc: 'Thu - Chi thực tế',
             link: '/admin/reports/cashflow',
             icon: Activity,
@@ -626,18 +602,13 @@ export const AdminDashboardPage: React.FC = () => {
               to={item.link}
               className="group bg-white rounded-2xl border border-stone-200/90 p-4 shadow-xs hover:border-amber-300 hover:shadow-sm transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between">
-                <div className={`h-8 w-8 rounded-xl ${item.color} flex items-center justify-center`}>
-                  <Icon className="h-4 w-4" />
-                </div>
-                <ChevronRight className="h-4 w-4 text-stone-300 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-[transform,color,background-color,border-color]" />
-              </div>
-              <div className="mt-3">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-stone-900 group-hover:text-amber-800 transition-colors">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-stone-500 mt-0.5">{item.desc}</p>
+                <ChevronRight className="h-4 w-4 text-stone-300 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-[transform,color,background-color,border-color] shrink-0" />
               </div>
+              <p className="text-[11px] text-stone-500 mt-1">{item.desc}</p>
             </Link>
           );
         })}

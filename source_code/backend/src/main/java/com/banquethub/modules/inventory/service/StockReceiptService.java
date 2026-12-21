@@ -52,6 +52,7 @@ public class StockReceiptService {
     private final StockMovementRepository stockMovementRepository;
     private final com.banquethub.modules.inventory.repository.SupplierPaymentRepository supplierPaymentRepository;
     private final com.banquethub.modules.inventory.repository.StockAdjustmentRepository stockAdjustmentRepository;
+    private final com.banquethub.modules.reservations.repository.StockReservationRepository stockReservationRepository;
 
     public StockReceiptService(
             StockReceiptRepository stockReceiptRepository,
@@ -59,7 +60,8 @@ public class StockReceiptService {
             IngredientRepository ingredientRepository,
             StockMovementRepository stockMovementRepository,
             com.banquethub.modules.inventory.repository.SupplierPaymentRepository supplierPaymentRepository,
-            com.banquethub.modules.inventory.repository.StockAdjustmentRepository stockAdjustmentRepository
+            com.banquethub.modules.inventory.repository.StockAdjustmentRepository stockAdjustmentRepository,
+            com.banquethub.modules.reservations.repository.StockReservationRepository stockReservationRepository
     ) {
         this.stockReceiptRepository = stockReceiptRepository;
         this.supplierRepository = supplierRepository;
@@ -67,6 +69,7 @@ public class StockReceiptService {
         this.stockMovementRepository = stockMovementRepository;
         this.supplierPaymentRepository = supplierPaymentRepository;
         this.stockAdjustmentRepository = stockAdjustmentRepository;
+        this.stockReservationRepository = stockReservationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -156,8 +159,8 @@ public class StockReceiptService {
         StockReceipt receipt = stockReceiptRepository.findWithItemsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu nhập với ID: " + id));
 
-        if (receipt.getStatus() == StockReceiptStatus.CONFIRMED) {
-            throw new BusinessValidationException("Phiếu nhập đã được xác nhận nhập kho, không được phép chỉnh sửa số lượng hoặc đơn giá trực tiếp. Vui lòng sử dụng chức năng điều chỉnh tồn kho.");
+        if (receipt.getStatus() != StockReceiptStatus.DRAFT) {
+            throw new BusinessValidationException("Chỉ được phép chỉnh sửa phiếu nhập ở trạng thái Nháp (DRAFT).");
         }
 
         Supplier supplier = supplierRepository.findById(request.getSupplierId())
@@ -203,8 +206,8 @@ public class StockReceiptService {
         StockReceipt receipt = stockReceiptRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu nhập với ID: " + id));
 
-        if (receipt.getStatus() == StockReceiptStatus.CONFIRMED) {
-            throw new BusinessValidationException("Chỉ được phép xóa phiếu nhập ở trạng thái Nháp. Phiếu đã xác nhận nhập kho không thể xóa để bảo toàn lịch sử sổ kho.");
+        if (receipt.getStatus() != StockReceiptStatus.DRAFT) {
+            throw new BusinessValidationException("Chỉ được phép xóa phiếu nhập ở trạng thái Nháp (DRAFT). Phiếu đã xác nhận hoặc đã hủy không thể xóa để bảo toàn lịch sử sổ kho.");
         }
 
         if (receipt.getAmountPaid() != null && receipt.getAmountPaid().compareTo(BigDecimal.ZERO) > 0) {
@@ -260,6 +263,12 @@ public class StockReceiptService {
                 .toList();
         Map<Long, Ingredient> lockedIngredients = ingredientRepository.findAllByIdInForUpdate(sortedIds).stream()
                 .collect(java.util.stream.Collectors.toMap(Ingredient::getId, java.util.function.Function.identity()));
+        LocalDate currentWeekStart = com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(now);
+        Map<Long, BigDecimal> protectedReservedMap = new java.util.HashMap<>();
+        if (!sortedIds.isEmpty()) {
+            stockReservationRepository.getPhysicalProtectedReservedQuantitiesByIds(sortedIds, currentWeekStart, now, -1L)
+                    .forEach(row -> protectedReservedMap.put(((Number) row[0]).longValue(), (BigDecimal) row[1]));
+        }
 
         for (StockReceiptItem item : receipt.getItems()) {
             Ingredient ingredient = lockedIngredients.get(item.getIngredient().getId());
@@ -283,11 +292,31 @@ public class StockReceiptService {
             }
 
             BigDecimal newStock = oldStock.subtract(qtyToReverse).setScale(3, RoundingMode.HALF_UP);
+            BigDecimal protectedReserved = protectedReservedMap.getOrDefault(ingredient.getId(), BigDecimal.ZERO);
+            if (newStock.compareTo(protectedReserved) < 0) {
+                throw new BusinessValidationException(String.format(
+                        "Không thể hủy phiếu '%s' vì tồn kho '%s' sau hủy (%s %s) thấp hơn lượng nguyên liệu đang được giữ cho các đơn tiệc còn hiệu lực (%s %s).",
+                        receipt.getCode(),
+                        ingredient.getName(),
+                        newStock.stripTrailingZeros().toPlainString(),
+                        ingredient.getUnit(),
+                        protectedReserved.stripTrailingZeros().toPlainString(),
+                        ingredient.getUnit()
+                ));
+            }
             BigDecimal newAvg;
             if (newStock.compareTo(BigDecimal.ZERO) > 0) {
                 BigDecimal oldTotalValue = oldStock.multiply(oldAvg);
                 BigDecimal reversedValue = qtyToReverse.multiply(item.getUnitPrice());
-                newAvg = oldTotalValue.subtract(reversedValue).max(BigDecimal.ZERO)
+                BigDecimal remainingValue = oldTotalValue.subtract(reversedValue);
+                if (remainingValue.compareTo(new BigDecimal("-0.01")) < 0) {
+                    throw new BusinessValidationException(String.format(
+                            "Không thể hủy phiếu '%s' vì nguyên liệu '%s' đã phát sinh biến động xuất/điều chỉnh làm chênh lệch giá trị tồn kho bình quân. Vui lòng thực hiện qua phiếu điều chỉnh tồn kho.",
+                            receipt.getCode(),
+                            ingredient.getName()
+                    ));
+                }
+                newAvg = remainingValue.max(BigDecimal.ZERO)
                         .divide(newStock, 4, RoundingMode.HALF_UP);
             } else {
                 newAvg = BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);

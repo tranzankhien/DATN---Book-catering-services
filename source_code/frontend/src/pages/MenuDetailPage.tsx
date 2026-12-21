@@ -162,7 +162,7 @@ export const MenuDetailPage: React.FC = () => {
               <div className="space-y-1.5 text-xs text-stone-600">
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-600" />
-                  <span>Định lượng chuẩn xác cho 10 khách ăn no</span>
+                  <span>Định lượng chuẩn xác cho {guestsPerTable} khách ăn no</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-600" />

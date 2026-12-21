@@ -91,13 +91,10 @@ class Phase2CancellationRefundIntegrationTest {
     private Long createOrder(String userToken, int dayOffset) throws Exception {
         Long dishId = jdbcTemplate.queryForObject("SELECT id FROM dishes WHERE status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
         OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
-        java.time.LocalDate weekEnd = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
         OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
         if (cand.getHour() < 8) cand = cand.withHour(10);
         else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
-        OffsetDateTime eventTime = !cand.toLocalDate().isAfter(weekEnd)
-                ? cand
-                : weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
+        OffsetDateTime eventTime = cand;
         MvcResult res = mockMvc.perform(post("/api/v1/orders")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -115,6 +112,17 @@ class Phase2CancellationRefundIntegrationTest {
                 .andReturn();
         Long orderId = objectMapper.readTree(res.getResponse().getContentAsString()).path("data").path("id").asLong();
         createdOrderIds.add(orderId);
+        var curWeekStart = com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(now);
+        var curWeekEnd = com.banquethub.modules.reservations.entity.StockReservation.computeWeekEnd(curWeekStart);
+        if (com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(eventTime).isAfter(curWeekStart)) {
+            OffsetDateTime sameWeekEvent = now.plusMinutes(30);
+            OffsetDateTime weekEndDt = curWeekEnd.atTime(23, 59, 0).atZone(VN_ZONE).toOffsetDateTime();
+            if (sameWeekEvent.isAfter(weekEndDt)) sameWeekEvent = weekEndDt;
+            jdbcTemplate.update("UPDATE orders SET event_date_time = ?, setup_date_time = ? WHERE id = ?",
+                    java.sql.Timestamp.from(sameWeekEvent.toInstant()), java.sql.Timestamp.from(sameWeekEvent.minusHours(2).toInstant()), orderId);
+            jdbcTemplate.update("UPDATE stock_reservations SET event_week_start = ?, event_week_end = ? WHERE order_id = ?",
+                    curWeekStart, curWeekEnd, orderId);
+        }
         return orderId;
     }
 

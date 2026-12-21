@@ -15,6 +15,8 @@ public class ChangePasswordRequest {
     @NotBlank(message = "Xác nhận mật khẩu mới không được để trống")
     private String confirmPassword;
 
+    private String otpCode;
+
     public ChangePasswordRequest() {
     }
 
@@ -22,6 +24,13 @@ public class ChangePasswordRequest {
         this.currentPassword = currentPassword;
         this.newPassword = newPassword;
         this.confirmPassword = confirmPassword;
+    }
+
+    public ChangePasswordRequest(String currentPassword, String newPassword, String confirmPassword, String otpCode) {
+        this.currentPassword = currentPassword;
+        this.newPassword = newPassword;
+        this.confirmPassword = confirmPassword;
+        this.otpCode = otpCode;
     }
 
     public String getCurrentPassword() {
@@ -46,5 +55,13 @@ public class ChangePasswordRequest {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    public String getOtpCode() {
+        return otpCode;
+    }
+
+    public void setOtpCode(String otpCode) {
+        this.otpCode = otpCode;
     }
 }

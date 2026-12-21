@@ -84,6 +84,9 @@ public class MenuCandidateService {
         List<DishCandidateDto> otherCandidates = new ArrayList<>();
 
         for (Dish dish : activeDishes) {
+            if (dish.getCategory() == null || !dish.getCategory().isActive()) {
+                continue;
+            }
             // Must have price and recipe items
             if (dish.getPrice() == null || dish.getPrice().signum() <= 0) {
                 continue;

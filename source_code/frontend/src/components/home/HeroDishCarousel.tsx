@@ -147,11 +147,11 @@ export const HeroDishCarousel: React.FC<HeroDishCarouselProps> = React.memo(({ i
                       <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-transparent pointer-events-none" />
 
                       <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-white space-y-1">
-                        <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-amber-300 transition-colors line-clamp-1">
+                        <p className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-amber-300 transition-colors line-clamp-1">
                           {activeDish.name}
-                        </h3>
+                        </p>
                         <p className="text-sm font-medium text-stone-200">
-                          {formatVnd(activeDish.price)} <span className="text-stone-300 text-xs font-normal">/ bàn 10 khách</span>
+                          {formatVnd(activeDish.price)} <span className="text-stone-300 text-xs font-normal">/ bàn 6 khách</span>
                         </p>
                       </div>
                     </div>

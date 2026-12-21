@@ -1,10 +1,19 @@
-import React, { Suspense, Component, type ReactNode } from 'react';
+import React, { Suspense, Component, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
+import { ALL_USER_ROLES, INTERNAL_ROLES, UserRole } from '../common/enums';
 import { HomePage } from '../pages/HomePage';
 import { LoadingState } from '../components/StatusStates';
+import { openChatbotWidget } from '../services/chatbotService';
+
+const AiMenuRedirectToChat: React.FC = () => {
+  useEffect(() => {
+    setTimeout(() => openChatbotWidget({ openAdvisorPanel: true }), 50);
+  }, []);
+  return <Navigate to="/" replace />;
+};
 
 const lazyNamed = <T extends Record<string, React.ComponentType<any>>>(
   loader: () => Promise<T>,
@@ -47,8 +56,8 @@ const LoginPage = lazyNamed(() => import('../pages/LoginPage'), 'LoginPage');
 const InternalLoginPage = lazyNamed(() => import('../pages/InternalLoginPage'), 'InternalLoginPage');
 const RegisterPage = lazyNamed(() => import('../pages/RegisterPage'), 'RegisterPage');
 const PaymentResultPage = lazyNamed(() => import('../pages/PaymentResultPage'), 'PaymentResultPage');
-const AiMenuPage = lazyNamed(() => import('../pages/AiMenuPage'), 'AiMenuPage');
 const MySavedMenusPage = lazyNamed(() => import('../pages/MySavedMenusPage'), 'MySavedMenusPage');
+const MyFavoriteDishesPage = lazyNamed(() => import('../pages/MyFavoriteDishesPage'), 'MyFavoriteDishesPage');
 const MyVouchersPage = lazyNamed(() => import('../pages/MyVouchersPage'), 'MyVouchersPage');
 const MenusPage = lazyNamed(() => import('../pages/MenusPage'), 'MenusPage');
 const MenuDetailPage = lazyNamed(() => import('../pages/MenuDetailPage'), 'MenuDetailPage');
@@ -119,11 +128,11 @@ export const AppRouter: React.FC = () => {
           <Route path="/menus" element={<MenusPage />} />
           <Route path="/menus/:id" element={<MenuDetailPage />} />
           <Route path="/menu-builder" element={<MenuBuilderPage />} />
-          <Route path="/ai-menu" element={<AiMenuPage />} />
+          <Route path="/ai-menu" element={<AiMenuRedirectToChat />} />
           <Route
             path="/checkout"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+              <ProtectedRoute allowedRoles={[UserRole.USER]}>
                 <CheckoutPage />
               </ProtectedRoute>
             }
@@ -131,7 +140,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/orders/confirmation/:id"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+              <ProtectedRoute allowedRoles={[UserRole.USER]}>
                 <BookingConfirmationPage />
               </ProtectedRoute>
             }
@@ -144,7 +153,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/my-orders"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={ALL_USER_ROLES}>
                 <MyOrdersPage />
               </ProtectedRoute>
             }
@@ -152,7 +161,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/my-orders/:id"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={ALL_USER_ROLES}>
                 <OrderDetailPage />
               </ProtectedRoute>
             }
@@ -160,15 +169,23 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/my-menus"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+              <ProtectedRoute allowedRoles={[UserRole.USER]}>
                 <MySavedMenusPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-favorites"
+            element={
+              <ProtectedRoute allowedRoles={[UserRole.USER]}>
+                <MyFavoriteDishesPage />
               </ProtectedRoute>
             }
           />
           <Route
             path="/my-vouchers"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER']}>
+              <ProtectedRoute allowedRoles={[UserRole.USER]}>
                 <MyVouchersPage />
               </ProtectedRoute>
             }
@@ -178,7 +195,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/orders"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeOrdersPage />
               </ProtectedRoute>
             }
@@ -186,7 +203,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/orders/:id"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeOrderDetailPage />
               </ProtectedRoute>
             }
@@ -194,7 +211,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/attendance"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeMyAttendancePage />
               </ProtectedRoute>
             }
@@ -202,7 +219,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/payrolls"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeMyPayrollsPage />
               </ProtectedRoute>
             }
@@ -210,7 +227,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/stock-exports"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeStockExportsPage />
               </ProtectedRoute>
             }
@@ -218,7 +235,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/employee/spoilage-reports"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                 <EmployeeSpoilageReportsPage />
               </ProtectedRoute>
             }
@@ -228,7 +245,7 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/profile"
             element={
-              <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_EMPLOYEE', 'ROLE_ADMIN']}>
+              <ProtectedRoute allowedRoles={ALL_USER_ROLES}>
                 <UserProfilePage />
               </ProtectedRoute>
             }
@@ -239,7 +256,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
               <AdminLayout />
             </ProtectedRoute>
           }

@@ -1,6 +1,7 @@
 package com.banquethub.modules.orders.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.modules.orders.dto.OrderPreviewRequest;
 import com.banquethub.modules.orders.dto.OrderPreviewResponse;
 import com.banquethub.modules.orders.dto.PublicBookingAvailabilityResponse;
@@ -48,9 +49,12 @@ public class OrderPreviewController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "1") int tableCount
     ) {
+        if (tableCount < 1 || tableCount > 500) {
+            throw new BusinessValidationException("Số lượng bàn phải từ 1 đến 500.");
+        }
         OrderPreviewRequest req = new OrderPreviewRequest();
         req.setMenuId(id);
-        req.setTableCount(Math.max(1, tableCount));
+        req.setTableCount(tableCount);
         OrderPreviewResponse response = previewService.previewOrder(req);
         return ResponseEntity.ok(ApiResponse.ok("Tính toán xem trước thực đơn thành công", response));
     }

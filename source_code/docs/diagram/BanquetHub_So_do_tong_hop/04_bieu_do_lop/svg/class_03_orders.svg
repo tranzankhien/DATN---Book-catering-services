@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp đơn đặt tiệc, giữ chỗ nguyên liệu 15 phút và yêu cầu hủy</text>
+<rect x="80" y="160" width="500" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="80" y1="218" x2="580" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="330.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">User &amp; BookingSettings</text>
+<text x="330.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">User (ROLE_USER / EMPLOYEE / ADMIN)</text>
+<text x="330.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">CateringBookingSettings (id = 1):</text>
+<text x="330.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">giờ phục vụ, báo trước &gt;= 24h, trần ca</text>
+<rect x="715" y="160" width="560" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="715" y1="218" x2="1275" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="995.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Order &amp; OrderItem</text>
+<text x="995.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">orderCode, idempotencyKey, payloadHash</text>
+<text x="995.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">orderStatus tách riêng paymentStatus</text>
+<text x="995.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">OrderItem chụp tên món &amp; đơn giá lúc đặt</text>
+<rect x="1410" y="160" width="510" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1410" y1="218" x2="1920" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1665.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Voucher &amp; VoucherUsage</text>
+<text x="1665.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Giảm cố định hoặc %, mức trần</text>
+<text x="1665.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">limitPerUser, thời hạn hiệu lực</text>
+<text x="1665.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Hoàn lượt dùng khi đơn hủy / quá hạn</text>
+<rect x="340" y="590" width="570" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="340" y1="648" x2="910" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="625.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockReservation &amp; Item</text>
+<text x="625.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">UNIQUE (order_id) gắn tối đa 1 phiếu</text>
+<text x="625.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Khóa giữ tồn khả dụng tối đa 15 phút</text>
+<text x="625.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">ACTIVE → CONSUMED / RELEASED / EXPIRED</text>
+<rect x="1090" y="590" width="580" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1090" y1="648" x2="1670" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="1380.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">OrderCancellationRequest (V26)</text>
+<text x="1380.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PENDING_REVIEW → APPROVED / REJECTED</text>
+<text x="1380.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tạm dừng chuyển bước bếp khi chờ duyệt</text>
+<text x="1380.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">RESTOCK_INGREDIENTS hoặc ABSORB_COST</text>
+<polyline points="580,275 715,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="605" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="685" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1275,275 1410,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1305" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<text x="1380" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..1</text>
+<polyline points="995,395 995,495 625,495 625,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1020" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="660" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..1</text>
+<polyline points="995,495 1380,495 1380,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1415" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Chỉ mục duy nhất có điều kiện trên order_cancellation_requests bảo đảm mỗi đơn chỉ có tối đa 01 yêu cầu hủy đang mở.</text>
+</svg>

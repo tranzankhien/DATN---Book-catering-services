@@ -235,7 +235,9 @@ public class StockReservationService {
                 StockReceiptItemRequest itemReq = new StockReceiptItemRequest();
                 itemReq.setIngredientId(ing.getId());
                 itemReq.setQuantity(pItem.getQuantity());
-                itemReq.setUnitPrice(pItem.getUnitPrice() != null ? pItem.getUnitPrice() : ing.getAvgUnitCost());
+                itemReq.setUnitPrice(pItem.getUnitPrice() != null
+                        ? pItem.getUnitPrice()
+                        : (ing.getAvgUnitCost() != null ? ing.getAvgUnitCost() : BigDecimal.ZERO));
                 receiptItems.add(itemReq);
             }
         } else {

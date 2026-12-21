@@ -1,6 +1,8 @@
 package com.banquethub.common.config;
 
 import com.banquethub.common.dto.ApiErrorResponse;
+import com.banquethub.common.enums.SecurityMessage;
+import com.banquethub.common.enums.UserRole;
 import com.banquethub.common.security.JwtAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,6 +48,7 @@ public class SecurityConfig {
         this.objectMapper = objectMapper;
         this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
                 .map(String::trim)
+                .map(s -> s.replaceAll("/+$", ""))
                 .filter(s -> !s.isEmpty())
                 .toList();
     }
@@ -64,7 +67,7 @@ public class SecurityConfig {
                             ApiErrorResponse error = new ApiErrorResponse(
                                     HttpServletResponse.SC_UNAUTHORIZED,
                                     "UNAUTHORIZED",
-                                    "Vui lòng đăng nhập để truy cập chức năng này",
+                                    SecurityMessage.UNAUTHORIZED.getText(),
                                     request.getRequestURI(),
                                     null
                             );
@@ -77,7 +80,7 @@ public class SecurityConfig {
                             ApiErrorResponse error = new ApiErrorResponse(
                                     HttpServletResponse.SC_FORBIDDEN,
                                     "FORBIDDEN",
-                                    "Bạn không có quyền thực hiện thao tác quản trị này",
+                                    SecurityMessage.FORBIDDEN.getText(),
                                     request.getRequestURI(),
                                     null
                             );
@@ -85,7 +88,7 @@ public class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/customer/login", "/api/v1/auth/internal/login", "/api/v1/auth/verify-email", "/api/v1/auth/resend-verification", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/customer/login", "/api/v1/auth/internal/login", "/api/v1/auth/verify-email", "/api/v1/auth/resend-verification", "/api/v1/auth/forgot-password", "/api/v1/auth/verify-reset-otp", "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/payments/sepay/ipn").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/reference/**").permitAll()
@@ -100,10 +103,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/v1/inventory/export-requests/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_EMPLOYEE")
-                        .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/api/v1/employee/**").hasAnyAuthority("ROLE_EMPLOYEE", "ROLE_ADMIN")
-                        .requestMatchers("/api/v1/customer/**").hasAuthority("ROLE_USER")
+                        .requestMatchers("/api/v1/inventory/export-requests/**").hasAnyAuthority(UserRole.ROLE_ADMIN.getAuthority(), UserRole.ROLE_EMPLOYEE.getAuthority())
+                        .requestMatchers("/api/v1/admin/**").hasAuthority(UserRole.ROLE_ADMIN.getAuthority())
+                        .requestMatchers("/api/v1/employee/**").hasAnyAuthority(UserRole.ROLE_EMPLOYEE.getAuthority(), UserRole.ROLE_ADMIN.getAuthority())
+                        .requestMatchers("/api/v1/customer/**").hasAuthority(UserRole.ROLE_USER.getAuthority())
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -122,6 +125,7 @@ public class SecurityConfig {
                 "http://127.0.0.1:*",
                 "https://*.trycloudflare.com",
                 "https://*.ngrok-free.app",
+                "https://*.ngrok-free.dev",
                 "https://*.ngrok.io"
         ));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));

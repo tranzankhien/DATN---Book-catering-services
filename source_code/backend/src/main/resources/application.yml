@@ -46,12 +46,12 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
 
 management:
   health:
     mail:
-      enabled: ${EMAIL_WORKER_ENABLED:false}
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -67,6 +67,8 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  payment:
+    sandbox-simulation-enabled: ${SEPAY_SANDBOX_SIMULATION_ENABLED:false}
   email:
     worker-enabled: ${EMAIL_WORKER_ENABLED:false}
     from: ${MAIL_FROM:noreply@banquethub.local}
@@ -80,6 +82,12 @@ app:
     expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
+  blob:
+    enabled: ${BLOB_ENABLED:true}
+    token: ${BLOB_READ_WRITE_TOKEN:}
+    api-url: ${BLOB_API_URL:https://blob.vercel-storage.com}
+    api-version: ${BLOB_API_VERSION:13}
+    timeout-seconds: ${BLOB_TIMEOUT_SECONDS:15}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-flash-lite-latest}

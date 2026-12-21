@@ -281,6 +281,11 @@ export const MyOrdersPage: React.FC = () => {
                     <span className="font-bold text-stone-800 truncate block mt-0.5 tabular-nums" title={formatDateTimeVn(ord.eventDateTime)}>
                       {formatDateTimeVn(ord.eventDateTime)}
                     </span>
+                    {ord.setupDateTime && (
+                      <span className="text-[10px] text-stone-500 truncate block mt-0.5 tabular-nums" title={`Giờ vào setup: ${formatDateTimeVn(ord.setupDateTime)}`}>
+                        Setup: {formatDateTimeVn(ord.setupDateTime)}
+                      </span>
+                    )}
                   </div>
 
                   <div className="rounded-xl bg-stone-50/80 p-2.5 border border-stone-100">

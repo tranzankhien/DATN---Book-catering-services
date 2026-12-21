@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp quản lý kho, phiếu nhập, báo hỏng và sổ biến động</text>
+<rect x="80" y="160" width="500" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="80" y1="218" x2="580" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="330.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Supplier &amp; SupplierPayment</text>
+<text x="330.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Hồ sơ nhà cung cấp nguyên liệu</text>
+<text x="330.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Chứng từ thanh toán đủ 100%</text>
+<text x="330.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">giá trị phiếu nhập đã xác nhận</text>
+<rect x="720" y="160" width="540" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="720" y1="218" x2="1260" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="990.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockReceipt &amp; ReceiptItem</text>
+<text x="990.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Trạng thái DRAFT / CONFIRMED / CANCELLED</text>
+<text x="990.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Xác nhận nhập cộng tồn &amp; tính MWAC</text>
+<text x="990.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Hủy phiếu nhập kèm ảnh minh chứng (V25)</text>
+<rect x="1400" y="160" width="520" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1400" y1="218" x2="1920" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1660.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Ingredient</text>
+<text x="1660.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">currentStock (tồn vật lý)</text>
+<text x="1660.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">avgUnitCost (bình quân di động)</text>
+<text x="1660.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">minStockLevel (ngưỡng cảnh báo)</text>
+<rect x="360" y="590" width="570" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="360" y1="648" x2="930" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="645.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockAdjustment (V27)</text>
+<text x="645.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Kiểm kê kho &amp; Báo hỏng (SPOILAGE)</text>
+<text x="645.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">evidenceImageUrl, approvalStatus</text>
+<text x="645.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">unitCostSnapshot chốt tại lúc duyệt</text>
+<rect x="1090" y="590" width="570" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1090" y1="648" x2="1660" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="1375.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockMovement</text>
+<text x="1375.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Nhật ký biến động kho bất biến</text>
+<text x="1375.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">stockBefore, stockAfter, unitCost</text>
+<text x="1375.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">avgCostBefore, avgCostAfter</text>
+<polyline points="580,275 720,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="605" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="690" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1260,275 1400,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1295" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<text x="1370" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1..*</text>
+<polyline points="1660,390 1660,490 645,490 645,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1685" y="420" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="680" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1375,490 1375,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1410" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">StockMovement chỉ ghi thêm không sửa xóa; StockAdjustment lưu ảnh minh chứng và neo giá vốn hao hụt khi quản trị duyệt.</text>
+</svg>

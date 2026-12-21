@@ -21,11 +21,13 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
+import { openChatbotWidget } from '../services/chatbotService';
 import { extractErrorMessage } from '../services/apiClient';
 import { bookingSettingsService } from '../services/bookingSettingsService';
 import type { CategoryDto, DishSummaryDto } from '../services/types';
 import { formatVnd } from '../hooks/useFormatters';
 import { HeroDishCarousel } from '../components/home/HeroDishCarousel';
+import { FavoriteDishButton } from '../components/dishes/FavoriteDishButton';
 
 // Data giải pháp yến tiệc & sự kiện
 const banquetSolutions = [
@@ -118,7 +120,7 @@ const partnerBrands = [
 const buildFaqs = (minLeadTimeHours: number) => [
   {
     question: 'Tiêu chuẩn 01 bàn tiệc tại BanquetHub phục vụ cho bao nhiêu khách?',
-    answer: 'Tất cả các món ăn và bảng định lượng tại BanquetHub được chuẩn hóa chính xác cho 01 bàn tiêu chuẩn 10 khách người lớn. Khẩu phần đầy đặn, đủ để mọi thực khách đều thưởng thức trọn vẹn hương vị mà không bị thiếu hụt.',
+    answer: 'BanquetHub cung cấp 2 chuẩn bàn linh hoạt: Bàn tiêu chuẩn 6 khách (nhận 4–7 khách/bàn) làm mốc định lượng 100%, và Bàn lớn 10 khách (nhận 8–12 khách/bàn) tự động quy đổi định lượng và đơn giá minh bạch.',
   },
   {
     question: 'Tôi có thể tùy chỉnh hoặc đổi món trong thực đơn không?',
@@ -196,7 +198,7 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <p className="text-base sm:text-lg text-stone-600 max-w-xl leading-relaxed mx-auto lg:mx-0 font-normal">
-                Chuẩn hóa công thức và định mức nguyên liệu cho từng bàn 10 khách. Chủ động tính đúng chi phí, kiểm soát chất lượng tươi ngon và giữ chỗ an toàn.
+                Chuẩn hóa công thức và định mức nguyên liệu cho từng bàn 6 khách và 10 khách. Chủ động tính đúng chi phí, kiểm soát chất lượng tươi ngon và giữ chỗ an toàn.
               </p>
 
               {/* Nút bấm tinh gọn, kích thước hào phóng, không màu mè */}
@@ -209,13 +211,14 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 
-                <Link
-                  to="/ai-menu"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-5 py-3.5 text-sm font-semibold transition-colors duration-200"
+                <button
+                  type="button"
+                  onClick={() => openChatbotWidget({ openAdvisorPanel: true })}
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-5 py-3.5 text-sm font-semibold transition-colors duration-200 cursor-pointer"
                 >
                   <Sparkles className="h-4 w-4 text-amber-700" />
                   <span>Gợi ý thực đơn AI</span>
-                </Link>
+                </button>
 
                 <Link
                   to="/menu-builder"
@@ -241,9 +244,9 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div>
-              <p className="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">10 khách</p>
-              <p className="text-sm font-semibold text-stone-800 mt-1">Chuẩn mực 01 bàn tiệc</p>
-              <p className="text-xs text-stone-500 mt-0.5">Định mức công thức chính xác</p>
+              <p className="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">6 &amp; 10 khách</p>
+              <p className="text-sm font-semibold text-stone-800 mt-1">Hai chuẩn mực bàn tiệc</p>
+              <p className="text-xs text-stone-600 mt-0.5">Quy đổi định mức chính xác</p>
             </div>
 
             <div>
@@ -294,7 +297,7 @@ export const HomePage: React.FC = () => {
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 rounded-md px-2.5 py-0.5">
+                  <span className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 rounded-md px-2.5 py-0.5">
                     {item.tag}
                   </span>
                 </div>
@@ -356,7 +359,7 @@ export const HomePage: React.FC = () => {
               Định lượng minh bạch
             </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Mỗi món ăn đi kèm công thức tiêu hao chuẩn xác cho 10 khách, tính đúng chi phí thực tế và chống thất thoát.
+              Mỗi món ăn đi kèm công thức tiêu hao chuẩn xác theo từng bàn 6 hoặc 10 khách, tính đúng chi phí thực tế và chống thất thoát.
             </p>
           </div>
 
@@ -422,16 +425,16 @@ export const HomePage: React.FC = () => {
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                     <Utensils className="h-5 w-5" />
                   </div>
-                  <span className="text-2xl font-black text-amber-900/20 tabular-nums">01</span>
+                  <span aria-hidden="true" className="text-2xl font-black text-amber-900/60 tabular-nums">01</span>
                 </div>
                 <h3 className="text-base font-bold text-stone-900">
-                  Khám phá & chọn món
+                  Khám phá &amp; chọn món
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Xem thực đơn phong phú kèm bảng định lượng nguyên liệu công khai cho từng bàn 10 khách.
+                  Xem thực đơn phong phú kèm bảng định lượng nguyên liệu công khai cho bàn 6 khách và bàn 10 khách.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-stone-100 text-[11px] font-semibold text-amber-800">
+              <div className="mt-6 pt-4 border-t border-stone-100 text-xs font-semibold text-amber-800">
                 100% minh bạch định mức
               </div>
             </div>
@@ -442,7 +445,7 @@ export const HomePage: React.FC = () => {
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                     <Scale className="h-5 w-5" />
                   </div>
-                  <span className="text-2xl font-black text-amber-900/20 tabular-nums">02</span>
+                  <span aria-hidden="true" className="text-2xl font-black text-amber-900/60 tabular-nums">02</span>
                 </div>
                 <h3 className="text-base font-bold text-stone-900">
                   Tự tính giá thời gian thực
@@ -451,7 +454,7 @@ export const HomePage: React.FC = () => {
                   Tùy chỉnh số lượng bàn (5 - 50 bàn), hệ thống tự động nhân cấp chi phí và xuất danh sách nguyên liệu.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-stone-100 text-[11px] font-semibold text-amber-800">
+              <div className="mt-6 pt-4 border-t border-stone-100 text-xs font-semibold text-amber-800">
                 Không phát sinh phụ phí
               </div>
             </div>
@@ -462,7 +465,7 @@ export const HomePage: React.FC = () => {
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                     <Clock className="h-5 w-5" />
                   </div>
-                  <span className="text-2xl font-black text-amber-900/20 tabular-nums">03</span>
+                  <span aria-hidden="true" className="text-2xl font-black text-amber-900/60 tabular-nums">03</span>
                 </div>
                 <h3 className="text-base font-bold text-stone-900">
                   Khóa giữ chỗ 15 phút
@@ -471,7 +474,7 @@ export const HomePage: React.FC = () => {
                   Bảo lưu tự động nguyên liệu trong kho trung tâm để đảm bảo không bị thiếu hụt khi tổ chức tiệc.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-stone-100 text-[11px] font-semibold text-amber-800">
+              <div className="mt-6 pt-4 border-t border-stone-100 text-xs font-semibold text-amber-800">
                 An toàn tuyệt đối
               </div>
             </div>
@@ -482,7 +485,7 @@ export const HomePage: React.FC = () => {
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                     <ChefHat className="h-5 w-5" />
                   </div>
-                  <span className="text-2xl font-black text-amber-900/20 tabular-nums">04</span>
+                  <span aria-hidden="true" className="text-2xl font-black text-amber-900/60 tabular-nums">04</span>
                 </div>
                 <h3 className="text-base font-bold text-stone-900">
                   Chế biến & phục vụ tiệc
@@ -491,7 +494,7 @@ export const HomePage: React.FC = () => {
                   Đội ngũ bếp trưởng chuẩn bị tươi mới, giao tiệc nóng sốt đúng giờ hoặc phục vụ trọn gói tại chỗ.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-stone-100 text-[11px] font-semibold text-amber-800">
+              <div className="mt-6 pt-4 border-t border-stone-100 text-xs font-semibold text-amber-800">
                 Tiêu chuẩn khách sạn 5 sao
               </div>
             </div>
@@ -593,8 +596,8 @@ export const HomePage: React.FC = () => {
             <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight mt-1">
               Thực đơn tiệc đặc sắc
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-stone-500">
-              Quy chuẩn phục vụ cho 01 bàn tiệc tiêu chuẩn 10 khách
+            <p className="mt-1 text-xs sm:text-sm text-stone-600">
+              Giá niêm yết theo 01 bàn tiêu chuẩn 6 khách (tự động quy đổi khi chọn bàn 10 khách)
             </p>
           </div>
           <Link
@@ -641,26 +644,29 @@ export const HomePage: React.FC = () => {
                   >
                     {dish.name}
                   </Link>
-                  <p className="mt-1.5 text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                    {dish.description || 'Món ăn tiệc truyền thống phục vụ theo quy chuẩn 10 khách.'}
+                  <p className="mt-1.5 text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                    {dish.description || 'Món ăn tiệc truyền thống với công thức định lượng chuẩn xác cho bàn 6 và 10 khách.'}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
                   <div>
-                    <span className="block text-[11px] text-stone-400">Giá / 01 bàn (10 khách)</span>
+                    <span className="block text-xs text-stone-600">Giá / 01 bàn (6 khách)</span>
                     <span className="text-lg font-bold text-stone-900">
                       {formatVnd(dish.price)}
                     </span>
                   </div>
 
-                  <Link
-                    to={`/dishes/${dish.id}`}
-                    className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-xs transition-colors"
-                  >
-                    <span>Xem chi tiết</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <FavoriteDishButton dishId={dish.id} dishName={dish.name} />
+                    <Link
+                      to={`/dishes/${dish.id}`}
+                      className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-xs transition-colors"
+                    >
+                      <span>Xem chi tiết</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </article>
@@ -706,14 +712,14 @@ export const HomePage: React.FC = () => {
 
               <div className="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-stone-900">
+                  <h3 className="text-xs sm:text-sm font-bold text-stone-900">
                     {item.author}
-                  </h4>
-                  <p className="text-[11px] text-stone-500">
+                  </h3>
+                  <p className="text-xs text-stone-600">
                     {item.role}
                   </p>
                 </div>
-                <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 rounded-md px-2 py-0.5 border border-amber-200/60">
+                <span className="text-xs font-semibold text-amber-800 bg-amber-50 rounded-md px-2 py-0.5 border border-amber-200/60">
                   {item.event}
                 </span>
               </div>
@@ -723,14 +729,14 @@ export const HomePage: React.FC = () => {
 
         {/* Partner Strip */}
         <div className="mt-14 pt-10 border-t border-stone-200/70 text-center space-y-6">
-          <p className="text-xs font-semibold text-stone-500 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-stone-600 uppercase tracking-widest">
             Đồng hành và cung cấp dịch vụ ẩm thực cho các đối tác uy tín
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 opacity-70">
+          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14">
             {partnerBrands.map((brand, bIdx) => (
               <span
                 key={bIdx}
-                className="font-bold text-sm tracking-wider text-stone-500 hover:text-stone-900 transition-colors"
+                className="font-bold text-sm tracking-wider text-stone-600 hover:text-stone-900 transition-colors"
               >
                 {brand}
               </span>

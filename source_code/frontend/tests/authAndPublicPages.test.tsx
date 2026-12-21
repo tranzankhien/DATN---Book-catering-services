@@ -213,9 +213,9 @@ describe('Auth, Public Catalog, MenuBuilder & SavedMenus UI Tests', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/không hợp lệ và đã được làm mới an toàn/i)).toBeInTheDocument();
+      const sanitizedDraft = JSON.parse(sessionStorage.getItem('banquethub_builder_draft') || '{}');
+      expect(sanitizedDraft).toEqual({ items: [], tableCount: 6, guestCount: 36, guestsPerTable: 6 });
     });
-    const sanitizedDraft = JSON.parse(sessionStorage.getItem('banquethub_builder_draft') || '{}');
-    expect(sanitizedDraft).toEqual({ items: [], tableCount: 6, guestCount: 36, guestsPerTable: 6 });
   });
 
   it('MySavedMenusPage displays HIDDEN dish warning and updates metadata successfully', async () => {

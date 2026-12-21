@@ -16,6 +16,7 @@ import type {
   SupplierPurchaseDto,
 } from '../../services/types';
 import { ReportDateFilter, type DateRange } from '../../components/ReportDateFilter';
+import { Pagination, usePagination } from '../../components/common/Pagination';
 import { extractErrorMessage } from '../../services/apiClient';
 
 export const AdminInventoryReportPage: React.FC = () => {
@@ -40,6 +41,24 @@ export const AdminInventoryReportPage: React.FC = () => {
   const [valuations, setValuations] = useState<IngredientValuationDto[]>([]);
   const [supplierPurchases, setSupplierPurchases] = useState<SupplierPurchaseDto[]>([]);
 
+  const {
+    currentPage: valuationPage,
+    setCurrentPage: setValuationPage,
+    pageSize: valuationPageSize,
+    setPageSize: setValuationPageSize,
+    paginatedItems: paginatedValuations,
+    totalItems: totalValuations,
+  } = usePagination(valuations, 10);
+
+  const {
+    currentPage: supplierPage,
+    setCurrentPage: setSupplierPage,
+    pageSize: supplierPageSize,
+    setPageSize: setSupplierPageSize,
+    paginatedItems: paginatedSuppliers,
+    totalItems: totalSuppliers,
+  } = usePagination(supplierPurchases, 10);
+
   const loadData = async (range: DateRange) => {
     setLoading(true);
     setError('');
@@ -53,6 +72,8 @@ export const AdminInventoryReportPage: React.FC = () => {
       setOverview(ovRes.data);
       setValuations(valRes.data || []);
       setSupplierPurchases(supRes.data || []);
+      setValuationPage(1);
+      setSupplierPage(1);
     } catch (err) {
       setError(extractErrorMessage(err, 'Không thể tải báo cáo kho & giá vốn'));
     } finally {
@@ -196,8 +217,8 @@ export const AdminInventoryReportPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {valuations.length > 0 ? (
-                  valuations.map((item) => (
+                {paginatedValuations.length > 0 ? (
+                  paginatedValuations.map((item) => (
                     <tr key={item.ingredientId} className="hover:bg-stone-50/50">
                       <td className="py-3 font-bold text-stone-900">{item.name}</td>
                       <td className="py-3 text-center text-stone-600">{item.unit}</td>
@@ -236,6 +257,19 @@ export const AdminInventoryReportPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {totalValuations > 0 && (
+            <div className="pt-4 mt-4 border-t border-stone-100">
+              <Pagination
+                currentPage={valuationPage}
+                totalItems={totalValuations}
+                pageSize={valuationPageSize}
+                onPageChange={setValuationPage}
+                onPageSizeChange={setValuationPageSize}
+                pageSizeOptions={[10, 20, 50]}
+                itemLabel="nguyên liệu"
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -254,8 +288,8 @@ export const AdminInventoryReportPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {supplierPurchases.length > 0 ? (
-                  supplierPurchases.map((sup) => (
+                {paginatedSuppliers.length > 0 ? (
+                  paginatedSuppliers.map((sup) => (
                     <tr key={sup.supplierId} className="hover:bg-stone-50/50">
                       <td className="py-3">
                         <p className="font-bold text-stone-900">{sup.supplierName}</p>
@@ -285,6 +319,19 @@ export const AdminInventoryReportPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {totalSuppliers > 0 && (
+            <div className="pt-4 mt-4 border-t border-stone-100">
+              <Pagination
+                currentPage={supplierPage}
+                totalItems={totalSuppliers}
+                pageSize={supplierPageSize}
+                onPageChange={setSupplierPage}
+                onPageSizeChange={setSupplierPageSize}
+                pageSizeOptions={[10, 20, 50]}
+                itemLabel="nhà cung cấp"
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

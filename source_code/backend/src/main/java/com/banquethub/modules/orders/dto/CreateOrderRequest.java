@@ -40,6 +40,8 @@ public class CreateOrderRequest {
     @Future(message = "Thời gian tổ chức tiệc phải là thời điểm trong tương lai")
     private OffsetDateTime eventDateTime;
 
+    private OffsetDateTime setupDateTime;
+
     @NotNull(message = "Số lượng bàn tiệc không được để trống")
     @Min(value = 1, message = "Số lượng bàn tiệc phải từ 1 trở lên")
     private Integer tableCount = 1;
@@ -126,6 +128,14 @@ public class CreateOrderRequest {
 
     public void setEventDateTime(OffsetDateTime eventDateTime) {
         this.eventDateTime = eventDateTime;
+    }
+
+    public OffsetDateTime getSetupDateTime() {
+        return setupDateTime;
+    }
+
+    public void setSetupDateTime(OffsetDateTime setupDateTime) {
+        this.setupDateTime = setupDateTime;
     }
 
     public Integer getTableCount() {

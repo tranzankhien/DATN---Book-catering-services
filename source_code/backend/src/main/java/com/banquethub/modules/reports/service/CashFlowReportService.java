@@ -135,6 +135,14 @@ public class CashFlowReportService {
         jdbcTemplate.query("SELECT payment_date, SUM(amount) AS amt FROM supplier_payments WHERE payment_date >= ? AND payment_date <= ? GROUP BY payment_date",
                 rs -> { outflowsByDate.merge(rs.getDate("payment_date").toLocalDate(), rs.getBigDecimal("amt"), BigDecimal::add); },
                 Date.valueOf(startDate), Date.valueOf(endDate));
+        jdbcTemplate.query(
+                "SELECT DATE(sr.last_paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh') AS d, SUM(sr.amount_paid) AS amt " +
+                "FROM stock_receipts sr " +
+                "WHERE sr.payment_status = 'PAID' AND sr.last_paid_at >= ? AND sr.last_paid_at < ? " +
+                "  AND NOT EXISTS (SELECT 1 FROM supplier_payments sp WHERE sp.stock_receipt_id = sr.id) " +
+                "GROUP BY DATE(sr.last_paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')",
+                rs -> { outflowsByDate.merge(rs.getDate("d").toLocalDate(), rs.getBigDecimal("amt"), BigDecimal::add); },
+                Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         // Lương
         jdbcTemplate.query("SELECT payment_date, SUM(amount) AS amt FROM salary_payments WHERE payment_date >= ? AND payment_date <= ? GROUP BY payment_date",
                 rs -> { outflowsByDate.merge(rs.getDate("payment_date").toLocalDate(), rs.getBigDecimal("amt"), BigDecimal::add); },

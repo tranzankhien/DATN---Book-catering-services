@@ -42,7 +42,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 
     List<Order> findByOrderStatusAndPaymentExpiresAtBefore(OrderStatus status, OffsetDateTime time);
 
-    @Query("select o.id from Order o where o.orderStatus=:status and o.paymentExpiresAt<:time order by o.id")
+    @Query("select o.id from Order o where o.orderStatus=:status and o.paymentStatus=com.banquethub.modules.orders.entity.PaymentStatus.UNPAID and o.paymentExpiresAt<:time order by o.id")
     List<Long> findExpiryCandidateIds(@Param("status") OrderStatus status, @Param("time") OffsetDateTime time);
 
     @Query("SELECT o FROM Order o WHERE " +

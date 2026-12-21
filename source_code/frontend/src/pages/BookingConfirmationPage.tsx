@@ -226,7 +226,7 @@ export const BookingConfirmationPage: React.FC = () => {
                     Thực đơn bàn tiệc ({order.items.length} món)
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Áp dụng: <strong className="text-stone-800 font-semibold">{order.menuNameSnapshot || 'Thực đơn tự chọn'}</strong> • Quy mô: <strong className="text-stone-800 font-semibold tabular-nums">{order.tableCount} bàn</strong> (~{order.tableCount * 10} khách)
+                    Áp dụng: <strong className="text-stone-800 font-semibold">{order.menuNameSnapshot || 'Thực đơn tự chọn'}</strong> • Quy mô: <strong className="text-stone-800 font-semibold tabular-nums">{order.tableCount} bàn</strong> ({order.guestCount || order.tableCount * (order.guestsPerTable === 10 ? 10 : 6)} khách)
                   </p>
                 </div>
               </div>
@@ -317,7 +317,12 @@ export const BookingConfirmationPage: React.FC = () => {
               <div className="space-y-1">
                 <span className="text-stone-400 block font-medium">Thời gian đón khách:</span>
                 <p className="font-bold text-stone-900 text-sm">{formatDateTimeVn(order.eventDateTime)}</p>
-                <p className="text-stone-500">Quy mô: {order.tableCount} bàn (~{order.tableCount * 10} khách)</p>
+                {order.setupDateTime && (
+                  <p className="text-stone-600 font-medium tabular-nums">
+                    Giờ vào setup: {formatDateTimeVn(order.setupDateTime)}
+                  </p>
+                )}
+                <p className="text-stone-500">Quy mô: {order.tableCount} bàn (~{order.guestCount || order.tableCount * (order.guestsPerTable || 6)} khách)</p>
               </div>
 
               <div className="space-y-1 sm:col-span-2 pt-2 border-t border-stone-100">

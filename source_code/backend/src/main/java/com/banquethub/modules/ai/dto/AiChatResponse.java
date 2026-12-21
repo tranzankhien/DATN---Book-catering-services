@@ -9,6 +9,7 @@ public class AiChatResponse {
     private String reply;
     private List<String> suggestedQuestions = new ArrayList<>();
     private SuggestedMenuDto suggestedMenu;
+    private List<SuggestedMenuDto> suggestedMenus = new ArrayList<>();
 
     public AiChatResponse() {}
 
@@ -16,6 +17,16 @@ public class AiChatResponse {
         this.reply = reply;
         this.suggestedQuestions = suggestedQuestions != null ? suggestedQuestions : new ArrayList<>();
         this.suggestedMenu = suggestedMenu;
+        if (suggestedMenu != null) {
+            this.suggestedMenus = new ArrayList<>(List.of(suggestedMenu));
+        }
+    }
+
+    public AiChatResponse(String reply, List<String> suggestedQuestions, SuggestedMenuDto suggestedMenu, List<SuggestedMenuDto> suggestedMenus) {
+        this.reply = reply;
+        this.suggestedQuestions = suggestedQuestions != null ? suggestedQuestions : new ArrayList<>();
+        this.suggestedMenu = suggestedMenu;
+        this.suggestedMenus = suggestedMenus != null ? suggestedMenus : new ArrayList<>();
     }
 
     public String getReply() {
@@ -42,9 +53,23 @@ public class AiChatResponse {
         this.suggestedMenu = suggestedMenu;
     }
 
+    public List<SuggestedMenuDto> getSuggestedMenus() {
+        return suggestedMenus;
+    }
+
+    public void setSuggestedMenus(List<SuggestedMenuDto> suggestedMenus) {
+        this.suggestedMenus = suggestedMenus;
+    }
+
     public static class SuggestedMenuDto {
         private String name;
+        private String reason;
         private BigDecimal pricePerTable;
+        private Integer tableCount;
+        private Integer guestsPerTable;
+        private BigDecimal totalOrderAmount;
+        private String budgetStatus;
+        private String availabilityStatus;
         private List<SuggestedDishDto> dishes = new ArrayList<>();
 
         public SuggestedMenuDto() {}
@@ -53,6 +78,54 @@ public class AiChatResponse {
             this.name = name;
             this.pricePerTable = pricePerTable;
             this.dishes = dishes != null ? dishes : new ArrayList<>();
+        }
+
+        public String getReason() {
+            return reason;
+        }
+
+        public void setReason(String reason) {
+            this.reason = reason;
+        }
+
+        public Integer getTableCount() {
+            return tableCount;
+        }
+
+        public void setTableCount(Integer tableCount) {
+            this.tableCount = tableCount;
+        }
+
+        public Integer getGuestsPerTable() {
+            return guestsPerTable;
+        }
+
+        public void setGuestsPerTable(Integer guestsPerTable) {
+            this.guestsPerTable = guestsPerTable;
+        }
+
+        public BigDecimal getTotalOrderAmount() {
+            return totalOrderAmount;
+        }
+
+        public void setTotalOrderAmount(BigDecimal totalOrderAmount) {
+            this.totalOrderAmount = totalOrderAmount;
+        }
+
+        public String getBudgetStatus() {
+            return budgetStatus;
+        }
+
+        public void setBudgetStatus(String budgetStatus) {
+            this.budgetStatus = budgetStatus;
+        }
+
+        public String getAvailabilityStatus() {
+            return availabilityStatus;
+        }
+
+        public void setAvailabilityStatus(String availabilityStatus) {
+            this.availabilityStatus = availabilityStatus;
         }
 
         public String getName() {
@@ -87,6 +160,8 @@ public class AiChatResponse {
         private String categoryName;
         private BigDecimal price;
         private String imageUrl;
+        private Integer quantityPerTable = 1;
+        private BigDecimal lineTotal;
 
         public SuggestedDishDto() {}
 
@@ -97,6 +172,24 @@ public class AiChatResponse {
             this.categoryName = categoryName;
             this.price = price;
             this.imageUrl = imageUrl;
+            this.quantityPerTable = 1;
+            this.lineTotal = price;
+        }
+
+        public Integer getQuantityPerTable() {
+            return quantityPerTable;
+        }
+
+        public void setQuantityPerTable(Integer quantityPerTable) {
+            this.quantityPerTable = quantityPerTable;
+        }
+
+        public BigDecimal getLineTotal() {
+            return lineTotal;
+        }
+
+        public void setLineTotal(BigDecimal lineTotal) {
+            this.lineTotal = lineTotal;
         }
 
         public Long getId() {

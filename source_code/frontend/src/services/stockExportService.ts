@@ -72,6 +72,28 @@ export interface StockExportRequestDto {
   batches: StockExportBatchDto[];
 }
 
+export interface EligibleExportOrderItemDto {
+  ingredientId: number;
+  ingredientCode: string;
+  ingredientName: string;
+  unit: string;
+  reservedQuantity: number;
+  consumedQuantity: number;
+  remainingQuantity: number;
+}
+
+export interface EligibleOrderForExportDto {
+  orderId: number;
+  orderCode: string;
+  customerName: string;
+  tableCount: number;
+  eventLocation: string;
+  eventDateTime: string;
+  setupDateTime?: string | null;
+  hasActiveExportRequest: boolean;
+  items: EligibleExportOrderItemDto[];
+}
+
 export interface CreateStockExportPayload {
   orderId?: number | null;
   recipientUserId?: number | null;
@@ -111,6 +133,13 @@ export interface EmployeeConfirmStockExportPayload {
 export const stockExportService = {
   async getActiveIngredients(): Promise<IngredientDto[]> {
     const res = await apiClient.get<ApiResponse<IngredientDto[]>>('/inventory/export-requests/ingredients');
+    return res.data.data;
+  },
+
+  async getEligibleOrders(): Promise<EligibleOrderForExportDto[]> {
+    const res = await apiClient.get<ApiResponse<EligibleOrderForExportDto[]>>(
+      '/inventory/export-requests/eligible-orders'
+    );
     return res.data.data;
   },
 

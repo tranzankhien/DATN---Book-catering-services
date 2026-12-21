@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp tiêu hao định mức đơn tiệc và xuất kho theo nhiều đợt</text>
+<rect x="80" y="160" width="510" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="80" y1="218" x2="590" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="335.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Order</text>
+<text x="335.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Đơn tiệc đã thanh toán (PAID)</text>
+<text x="335.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tạm khóa lập và xuất phiếu kho</text>
+<text x="335.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">nếu đang có yêu cầu hủy chờ duyệt</text>
+<rect x="735" y="160" width="540" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="735" y1="218" x2="1275" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1005.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockExportRequest &amp; Item (V25)</text>
+<text x="1005.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Mã phiếu PXK-xxxxxx (order_id tùy chọn)</text>
+<text x="1005.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PENDING → IN_PROGRESS → ISSUED_FULL</text>
+<text x="1005.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">/ ISSUED_SHORT / REJECTED / CANCELLED</text>
+<rect x="1415" y="160" width="505" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1415" y1="218" x2="1920" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1667.5" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">StockExportBatch &amp; Item (V25)</text>
+<text x="1667.5" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Từng đợt thủ kho bàn giao thực tế</text>
+<text x="1667.5" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Lưu người nhận, lượng giao &amp; giá vốn</text>
+<text x="1667.5" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Nhân viên xác nhận đủ hoặc báo thiếu</text>
+<rect x="410" y="590" width="620" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="410" y1="648" x2="1030" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="720.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">OrderIngredientConsumption</text>
+<text x="720.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tiêu hao định mức BOM trừ lúc nhận IPN</text>
+<text x="720.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Lưu quantityUsed, unitCostSnapshot, totalCost</text>
+<text x="720.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Cờ restocked = TRUE khi hoàn kho do hủy đơn</text>
+<rect x="1190" y="590" width="540" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1190" y1="648" x2="1730" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="1460.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Ingredient &amp; StockMovement</text>
+<text x="1460.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Cập nhật currentStock dưới khóa dòng</text>
+<text x="1460.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Ghi sổ biến động EXPORT / ADJUSTMENT</text>
+<text x="1460.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">phân biệt theo ReferenceType</text>
+<polyline points="590,275 735,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="615" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..1</text>
+<text x="705" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1275,275 1415,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1300" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="1385" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="335,395 335,705 410,705" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="310" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="382" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1030,705 1190,705" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1065" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<text x="1162" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<polyline points="1665,395 1665,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1700" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1..*</text>
+<text x="1700" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tiêu hao định mức đơn (OrderIngredientConsumption) tách biệt với phiếu xin xuất kho vận hành nhiều đợt (StockExportRequest).</text>
+</svg>

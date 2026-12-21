@@ -72,6 +72,9 @@ public class PayrollReportService {
     }
 
     public List<TimeSeriesPoint> getPayrollTrend(int months) {
+        if (months < 1) {
+            throw new IllegalArgumentException("Số tháng thống kê phải từ 1 trở lên.");
+        }
         String sql = "SELECT pp.year, pp.month, " +
                      "       COALESCE(SUM(p.net_salary), 0) AS total_net, " +
                      "       COUNT(p.id) AS emp_count " +

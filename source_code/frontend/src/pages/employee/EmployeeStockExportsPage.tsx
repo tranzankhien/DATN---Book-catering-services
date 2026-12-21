@@ -7,12 +7,21 @@ import {
   RefreshCw,
   CheckCircle2,
   X,
-  Trash2,
   Eye,
   Layers,
 } from 'lucide-react';
 import {
+  StockExportIngredientsField,
+  type StockExportFormItem,
+} from '../../components/common/StockExportIngredientsField';
+import {
+  StockExportOrderField,
+  toVnDateTimeLocalInput,
+  type StockExportMode,
+} from '../../components/common/StockExportOrderField';
+import {
   stockExportService,
+  type EligibleOrderForExportDto,
   type StockExportRequestDto,
   type StockExportRequestStatus,
 } from '../../services/stockExportService';
@@ -42,25 +51,24 @@ export const EmployeeStockExportsPage: React.FC = () => {
 
   const [requests, setRequests] = useState<StockExportRequestDto[]>([]);
   const [ingredients, setIngredients] = useState<IngredientDto[]>([]);
+  const [eligibleOrders, setEligibleOrders] = useState<EligibleOrderForExportDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<StockExportRequestDto | null>(null);
 
   // Create Modal
   const [showCreateModal, setShowCreateModal] = useState(Boolean(initialOrderId));
   const [creating, setCreating] = useState(false);
+  const [exportMode, setExportMode] = useState<StockExportMode>('ORDER');
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(
+    initialOrderId ? Number(initialOrderId) : null
+  );
   const [recipientName, setRecipientName] = useState(user?.fullName || '');
   const [recipientRole, setRecipientRole] = useState('Nhân viên điều phối / Bếp');
-  const [neededAtLocal, setNeededAtLocal] = useState(() => {
-    const d = new Date(Date.now() + 2 * 3600 * 1000);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  });
+  const [neededAtLocal, setNeededAtLocal] = useState(() => toVnDateTimeLocalInput());
   const [purpose, setPurpose] = useState(
     initialOrderCode ? `Xuất nguyên liệu phục vụ đơn tiệc ${initialOrderCode}` : ''
   );
-  const [createItems, setCreateItems] = useState<Array<{ ingredientId: number; requestedQuantity: string; note: string }>>([
-    { ingredientId: 0, requestedQuantity: '1', note: '' },
-  ]);
+  const [createItems, setCreateItems] = useState<StockExportFormItem[]>([]);
 
   // Confirm Receipt Modal
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -74,18 +82,49 @@ export const EmployeeStockExportsPage: React.FC = () => {
     }
   }, [user?.fullName]);
 
+  const applyOrderPrefill = (order: EligibleOrderForExportDto) => {
+    setPurpose(`Xuất nguyên liệu phục vụ đơn tiệc ${order.orderCode}`);
+    setNeededAtLocal(
+      toVnDateTimeLocalInput(order.setupDateTime || order.eventDateTime, order.setupDateTime ? 0 : 2)
+    );
+    setCreateItems(
+      (order.items || [])
+        .filter((it) => Number(it.remainingQuantity) > 0)
+        .map((it) => ({
+          ingredientId: it.ingredientId,
+          requestedQuantity: String(Number(it.remainingQuantity)),
+          note: '',
+        }))
+    );
+  };
+
+  const handleSelectOrder = (order: EligibleOrderForExportDto | null) => {
+    if (!order) {
+      setSelectedOrderId(null);
+      return;
+    }
+    setSelectedOrderId(order.orderId);
+    applyOrderPrefill(order);
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);
-      const [reqs, ings] = await Promise.all([
+      const [reqs, ings, eligOrders] = await Promise.all([
         stockExportService.listRequests(),
         ingredients.length ? Promise.resolve(ingredients) : stockExportService.getActiveIngredients(),
+        Promise.resolve(stockExportService.getEligibleOrders?.()).catch(() => []),
       ]);
       setRequests(reqs || []);
+      setEligibleOrders(eligOrders || []);
       if (!ingredients.length) {
         setIngredients(ings || []);
-        if (ings && ings.length > 0) {
-          setCreateItems([{ ingredientId: ings[0].id, requestedQuantity: '1', note: '' }]);
+      }
+      if (initialOrderId && createItems.length === 0) {
+        const matched = (eligOrders || []).find((o) => o.orderId === Number(initialOrderId));
+        if (matched) {
+          setSelectedOrderId(matched.orderId);
+          applyOrderPrefill(matched);
         }
       }
     } catch (err) {
@@ -112,10 +151,14 @@ export const EmployeeStockExportsPage: React.FC = () => {
       showToast('Vui lòng chọn ít nhất 1 nguyên liệu hợp lệ.', 'error');
       return;
     }
+    if (exportMode === 'ORDER' && !selectedOrderId) {
+      showToast('Vui lòng chọn đơn đặt tiệc cần xuất kho hoặc chuyển sang Xuất lẻ nội bộ.', 'error');
+      return;
+    }
     try {
       setCreating(true);
       const created = await stockExportService.createRequest({
-        orderId: initialOrderId ? Number(initialOrderId) : undefined,
+        orderId: exportMode === 'ORDER' && selectedOrderId ? selectedOrderId : undefined,
         recipientUserId: user?.id,
         recipientName: recipientName.trim(),
         recipientRole: recipientRole.trim() || undefined,
@@ -125,6 +168,8 @@ export const EmployeeStockExportsPage: React.FC = () => {
       });
       showToast(`Đã gửi yêu cầu xuất kho ${created.code}`, 'success');
       setShowCreateModal(false);
+      setSelectedOrderId(null);
+      setCreateItems([]);
       loadData();
       setSelected(created);
     } catch (err) {
@@ -297,6 +342,15 @@ export const EmployeeStockExportsPage: React.FC = () => {
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+              <StockExportOrderField
+                mode={exportMode}
+                onModeChange={setExportMode}
+                orders={eligibleOrders}
+                selectedOrderId={selectedOrderId}
+                onSelectOrder={handleSelectOrder}
+                onResetOrderItems={applyOrderPrefill}
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-stone-700 mb-1">Người nhận hàng *</label>
@@ -340,74 +394,12 @@ export const EmployeeStockExportsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-stone-100">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-800">Nguyên liệu cần xuất</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCreateItems((prev) => [
-                        ...prev,
-                        { ingredientId: ingredients[0]?.id || 0, requestedQuantity: '1', note: '' },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 text-amber-800 font-bold hover:underline cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Thêm dòng
-                  </button>
-                </div>
-
-                {createItems.map((row, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                    <select
-                      value={row.ingredientId}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, ingredientId: Number(e.target.value) } : it))
-                        )
-                      }
-                      className="col-span-6 rounded-xl border border-stone-200 px-2.5 py-2"
-                    >
-                      {ingredients.map((ing) => (
-                        <option key={ing.id} value={ing.id}>
-                          {ing.name} (Tồn: {formatQuantity(ing.currentStock)} {ing.unit})
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      step="0.001"
-                      min="0.001"
-                      required
-                      value={row.requestedQuantity}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, requestedQuantity: e.target.value } : it))
-                        )
-                      }
-                      className="col-span-3 rounded-xl border border-stone-200 px-2.5 py-2 tabular-nums"
-                    />
-                    <input
-                      value={row.note}
-                      onChange={(e) =>
-                        setCreateItems((prev) =>
-                          prev.map((it, i) => (i === idx ? { ...it, note: e.target.value } : it))
-                        )
-                      }
-                      placeholder="Ghi chú"
-                      className="col-span-2 rounded-xl border border-stone-200 px-2.5 py-2"
-                    />
-                    <button
-                      type="button"
-                      disabled={createItems.length === 1}
-                      onClick={() => setCreateItems((prev) => prev.filter((_, i) => i !== idx))}
-                      className="col-span-1 p-1.5 text-stone-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <StockExportIngredientsField
+                ingredients={ingredients}
+                items={createItems}
+                onChange={setCreateItems}
+                label="Nguyên liệu cần xuất *"
+              />
             </div>
 
             <div className="px-5 py-3.5 border-t border-stone-200 flex justify-end gap-2 bg-stone-50">

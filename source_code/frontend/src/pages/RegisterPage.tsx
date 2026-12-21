@@ -5,22 +5,28 @@ import {
   User,
   Mail,
   Phone,
-  KeyRound,
   AlertCircle,
   Loader2,
   Sparkles,
   CheckCircle2,
-  Eye,
-  EyeOff,
   ShieldCheck,
   RefreshCw,
-  Check,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { authService } from '../services/authService';
 import { extractErrorMessage } from '../services/apiClient';
 import { Logo } from '../components/ui/Logo';
+import { ConfirmPasswordField } from '../components/common/ConfirmPasswordField';
+import { OtpExpiryNotice } from '../components/common/OtpExpiryNotice';
+import { OtpTiming } from '../common/enums';
+import {
+  PasswordStrength,
+  vietnamesePasswordStrengthMessages,
+  createVietnamesePasswordRules,
+} from '../components/arc/password-strength/password-strength';
+
+const registerPasswordRules = createVietnamesePasswordRules(8);
 
 const STORAGE_KEY_STEP = 'banquethub_reg_step';
 const STORAGE_KEY_EMAIL = 'banquethub_reg_email';
@@ -58,8 +64,6 @@ export const RegisterPage: React.FC = () => {
   const [phone, setPhone] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState<string>('');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
@@ -69,16 +73,13 @@ export const RegisterPage: React.FC = () => {
   const [verifyLoading, setVerifyLoading] = useState<boolean>(false);
   const [resendCooldown, setResendCooldown] = useState<number>(() => getStoredCooldown(initialEmail));
   const [resending, setResending] = useState<boolean>(false);
+  const [otpIssuedSeq, setOtpIssuedSeq] = useState<number>(0);
 
   // Password rules validation
   const hasMinLength = password.length >= 8;
   const hasUppercase = /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
   const isPasswordValid = hasMinLength && hasUppercase && hasNumber;
-  const isPasswordMatch = password.length > 0 && confirmPassword.length > 0 && password === confirmPassword;
-
-  // Strength score: 0 to 3
-  const strengthScore = (hasMinLength ? 1 : 0) + (hasUppercase ? 1 : 0) + (hasNumber ? 1 : 0);
 
   // Timer countdown for resending verification code - driven by real wall-clock time
   useEffect(() => {
@@ -103,8 +104,8 @@ export const RegisterPage: React.FC = () => {
       setErrorMsg('Vui lòng nhập địa chỉ email hợp lệ.');
       return;
     }
-    if (phone.trim() && !/^(0|\+84)[0-9]{8,10}$/.test(phone.trim())) {
-      setErrorMsg('Số điện thoại không đúng định dạng Việt Nam (VD: 0912345678 hoặc +84912345678).');
+    if (phone.trim() && !/^(0|\+84)[0-9]{9,10}$/.test(phone.trim())) {
+      setErrorMsg('Số điện thoại không đúng định dạng Việt Nam, gồm 10-11 số.');
       return;
     }
     if (!password) {
@@ -112,7 +113,7 @@ export const RegisterPage: React.FC = () => {
       return;
     }
     if (!isPasswordValid) {
-      setErrorMsg('Mật khẩu chưa đáp ứng tiêu chuẩn an toàn (tối thiểu 8 ký tự, 1 chữ in hoa, 1 chữ số).');
+      setErrorMsg('Mật khẩu cần tối thiểu 8 ký tự, gồm 1 chữ in hoa và 1 chữ số.');
       return;
     }
     if (!confirmPassword) {
@@ -136,10 +137,11 @@ export const RegisterPage: React.FC = () => {
       if (authRes.emailVerificationRequired) {
         sessionStorage.setItem(STORAGE_KEY_STEP, 'VERIFY_OTP');
         sessionStorage.setItem(STORAGE_KEY_EMAIL, email.trim());
-        setStoredCooldown(email.trim(), 60);
+        setStoredCooldown(email.trim(), OtpTiming.RESEND_COOLDOWN_SECONDS);
         setStep('VERIFY_OTP');
-        setResendCooldown(60);
-        showToast('Mã xác thực đã được gửi tới email! Vui lòng kiểm tra hộp thư đến (Inbox) hoặc Spam.', 'success');
+        setResendCooldown(OtpTiming.RESEND_COOLDOWN_SECONDS);
+        setOtpIssuedSeq((seq) => seq + 1);
+        showToast('Mã OTP đã được gửi tới email của bạn.', 'success');
       } else {
         showToast(`Chúc mừng ${authRes.user.fullName}! Đăng ký tài khoản thành công.`, 'success');
         navigate('/dishes', { replace: true });
@@ -186,9 +188,10 @@ export const RegisterPage: React.FC = () => {
     setErrorMsg(null);
     try {
       const res = await authService.resendVerification({ email: email.trim() });
-      setStoredCooldown(email.trim(), 60);
-      setResendCooldown(60);
-      showToast(res.message || `Đã gửi lại mã xác thực mới vào email ${email.trim()}. Vui lòng kiểm tra hộp thư đến (hoặc Spam).`, 'success');
+      setStoredCooldown(email.trim(), OtpTiming.RESEND_COOLDOWN_SECONDS);
+      setResendCooldown(OtpTiming.RESEND_COOLDOWN_SECONDS);
+      setOtpIssuedSeq((seq) => seq + 1);
+      showToast(res.message || `Đã gửi lại mã OTP tới email ${email.trim()}.`, 'success');
     } catch (err) {
       const msg = extractErrorMessage(err, 'Không thể gửi lại mã xác thực. Vui lòng thử lại sau.');
       setErrorMsg(msg);
@@ -314,168 +317,30 @@ export const RegisterPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Password field with Eye toggle */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="regPassword" className="block text-xs font-semibold text-stone-700 mb-1">
-                      Mật khẩu <span className="text-amber-700">*</span>
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                      <input
-                        id="regPassword"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Tối thiểu 8 ký tự"
-                        className="w-full rounded-xl border border-stone-300 bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer p-1"
-                        tabIndex={-1}
-                        title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
+                {/* Password Strength (@uiarc/password-strength) */}
+                <PasswordStrength
+                  id="regPassword"
+                  label="Mật khẩu *"
+                  value={password}
+                  onValueChange={(next) => setPassword(next)}
+                  required
+                  placeholder="Tối thiểu 8 ký tự"
+                  shortLength={8}
+                  rules={registerPasswordRules}
+                  messages={vietnamesePasswordStrengthMessages}
+                />
 
-                  {/* Confirm Password field with Eye toggle */}
-                  <div>
-                    <label htmlFor="regConfirmPassword" className="block text-xs font-semibold text-stone-700 mb-1">
-                      Xác nhận mật khẩu <span className="text-amber-700">*</span>
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                      <input
-                        id="regConfirmPassword"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        required
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Nhập lại mật khẩu"
-                        className="w-full rounded-xl border border-stone-300 bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-1 focus:ring-amber-600 focus:outline-none transition-colors shadow-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer p-1"
-                        tabIndex={-1}
-                        title={showConfirmPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Password strength and requirements checklist */}
-                <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-stone-600">
-                    <span>Độ mạnh mật khẩu:</span>
-                    <span
-                      className={
-                        strengthScore === 3
-                          ? 'text-emerald-700 font-bold'
-                          : strengthScore === 2
-                          ? 'text-amber-700 font-bold'
-                          : strengthScore === 1
-                          ? 'text-rose-600 font-bold'
-                          : 'text-stone-400'
-                      }
-                    >
-                      {strengthScore === 3 ? 'Rất an toàn' : strengthScore === 2 ? 'Khá' : strengthScore === 1 ? 'Yếu' : 'Chưa nhập'}
-                    </span>
-                  </div>
-
-                  {/* Strength Bar: Fixed Coloring Logic */}
-                  <div className="grid grid-cols-3 gap-1.5 h-1.5 rounded-full overflow-hidden bg-stone-200">
-                    <div
-                      className={`h-full rounded-full transition-colors ${
-                        strengthScore >= 1
-                          ? strengthScore === 3
-                            ? 'bg-emerald-500'
-                            : strengthScore === 2
-                            ? 'bg-amber-500'
-                            : 'bg-rose-500'
-                          : 'bg-stone-200'
-                      }`}
-                    />
-                    <div
-                      className={`h-full rounded-full transition-colors ${
-                        strengthScore >= 2
-                          ? strengthScore === 3
-                            ? 'bg-emerald-500'
-                            : 'bg-amber-500'
-                          : 'bg-stone-200'
-                      }`}
-                    />
-                    <div
-                      className={`h-full rounded-full transition-colors ${
-                        strengthScore === 3 ? 'bg-emerald-500' : 'bg-stone-200'
-                      }`}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1 text-[11px]">
-                    <div
-                      className={`flex items-center gap-1.5 ${
-                        hasMinLength ? 'text-emerald-700 font-medium' : 'text-stone-500'
-                      }`}
-                    >
-                      {hasMinLength ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-stone-400 shrink-0 ml-1 mr-0.5" />
-                      )}
-                      <span>Tối thiểu 8 ký tự</span>
-                    </div>
-
-                    <div
-                      className={`flex items-center gap-1.5 ${
-                        hasUppercase ? 'text-emerald-700 font-medium' : 'text-stone-500'
-                      }`}
-                    >
-                      {hasUppercase ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-stone-400 shrink-0 ml-1 mr-0.5" />
-                      )}
-                      <span>Ít nhất 1 chữ in hoa (A-Z)</span>
-                    </div>
-
-                    <div
-                      className={`flex items-center gap-1.5 ${
-                        hasNumber ? 'text-emerald-700 font-medium' : 'text-stone-500'
-                      }`}
-                    >
-                      {hasNumber ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-stone-400 shrink-0 ml-1 mr-0.5" />
-                      )}
-                      <span>Ít nhất 1 chữ số (0-9)</span>
-                    </div>
-                  </div>
-
-                  {confirmPassword.length > 0 && (
-                    <div
-                      className={`text-[11px] pt-1 flex items-center gap-1.5 ${
-                        isPasswordMatch ? 'text-emerald-700 font-medium' : 'text-rose-600 font-medium'
-                      }`}
-                    >
-                      {isPasswordMatch ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                      ) : (
-                        <AlertCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />
-                      )}
-                      <span>{isPasswordMatch ? 'Mật khẩu xác nhận khớp hoàn toàn' : 'Mật khẩu xác nhận chưa khớp'}</span>
-                    </div>
-                  )}
-                </div>
+                {/* Confirm Password reusable field */}
+                <ConfirmPasswordField
+                  id="regConfirmPassword"
+                  label="Xác nhận mật khẩu"
+                  value={confirmPassword}
+                  onChange={setConfirmPassword}
+                  passwordToMatch={password}
+                  placeholder="Nhập lại mật khẩu"
+                  showLeadingIcon
+                  requiredMarkClassName="text-amber-700"
+                />
 
                 <button
                   type="submit"
@@ -515,8 +380,8 @@ export const RegisterPage: React.FC = () => {
                   Nhập mã xác nhận email
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Hệ thống đã gửi mã xác thực 6 chữ số đến hòm thư{' '}
-                  <span className="font-bold text-stone-900">{email}</span>. Quý khách vui lòng kiểm tra hộp thư đến (Inbox) hoặc hòm thư Spam / Thư rác để hoàn tất.
+                  Mã OTP đã được gửi đến{' '}
+                  <span className="font-bold text-stone-900">{email}</span>.
                 </p>
               </div>
 
@@ -529,9 +394,12 @@ export const RegisterPage: React.FC = () => {
 
               <form onSubmit={handleVerifyOtp} className="space-y-4">
                 <div>
-                  <label htmlFor="otpCode" className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Mã xác nhận 6 số <span className="text-rose-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="otpCode" className="text-xs font-bold text-stone-700">
+                      Mã xác thực OTP <span className="text-rose-500">*</span>
+                    </label>
+                    <OtpExpiryNotice resetTrigger={otpIssuedSeq} />
+                  </div>
                   <input
                     id="otpCode"
                     type="text"
@@ -540,12 +408,9 @@ export const RegisterPage: React.FC = () => {
                     required
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Nhập 6 chữ số"
+                    placeholder="123456"
                     className="w-full text-center tracking-[0.4em] font-mono text-xl font-bold py-3 px-4 rounded-xl border-2 border-stone-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 focus:outline-none bg-white text-stone-900 shadow-xs"
                   />
-                  <p className="text-[11px] text-stone-500 mt-1 text-center">
-                    Mã có hiệu lực trong vòng 15 phút
-                  </p>
                 </div>
 
                 <button
@@ -581,8 +446,8 @@ export const RegisterPage: React.FC = () => {
                   )}
                   <span>
                     {resendCooldown > 0
-                      ? `Gửi lại mã sau (${resendCooldown}s)`
-                      : 'Chưa nhận được mã? Gửi lại mã'}
+                      ? `Gửi lại sau ${resendCooldown}s`
+                      : 'Gửi lại mã OTP'}
                   </span>
                 </button>
 

@@ -21,6 +21,11 @@ import { supplierService } from '../../services/supplierService';
 import type { StockReceiptDto, SupplierDto } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
 import { Pagination, usePagination } from '../../components/common/Pagination';
+import {
+  DateRangePicker,
+  parseIsoDateRange,
+  toIsoDateString,
+} from '@/components/arc/date-range-picker/date-range-picker';
 
 export const AdminStockReceiptsPage: React.FC = () => {
   const [receipts, setReceipts] = useState<StockReceiptDto[]>([]);
@@ -162,7 +167,7 @@ export const AdminStockReceiptsPage: React.FC = () => {
 
       {/* 4 Executive KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-stone-600">
               Tổng số phiếu nhập
@@ -170,12 +175,9 @@ export const AdminStockReceiptsPage: React.FC = () => {
             <p className="text-2xl font-bold text-stone-900">{receipts.length}</p>
             <span className="text-[11px] text-stone-400">Chứng từ đã lập</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center border border-stone-200">
-            <Receipt className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-emerald-700">
               Đã nhập kho
@@ -183,12 +185,9 @@ export const AdminStockReceiptsPage: React.FC = () => {
             <p className="text-2xl font-bold text-emerald-700">{confirmedCount}</p>
             <span className="text-[11px] text-stone-400">Đã cộng tồn & tính giá vốn</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-amber-800">
               Bản nháp chờ duyệt
@@ -196,21 +195,15 @@ export const AdminStockReceiptsPage: React.FC = () => {
             <p className="text-2xl font-bold text-amber-700">{draftCount}</p>
             <span className="text-[11px] text-stone-400">Chưa làm thay đổi tồn kho</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200">
-            <Clock className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-amber-900">
               Tổng giá trị phiếu
             </span>
             <p className="text-xl font-bold tabular-nums text-amber-800">{formatVnd(totalReceiptsAmount)}</p>
             <span className="text-[11px] text-stone-400">Theo bộ lọc hiển thị</span>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200">
-            <Warehouse className="h-5 w-5" />
           </div>
         </div>
       </div>
@@ -291,21 +284,15 @@ export const AdminStockReceiptsPage: React.FC = () => {
         {/* Date Filters */}
         <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-stone-100 text-xs text-stone-600">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-stone-500">Từ ngày:</span>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-amber-600 tabular-nums shadow-xs"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-stone-500">Đến ngày:</span>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-amber-600 tabular-nums shadow-xs"
+            <span className="font-semibold text-stone-500">Khoảng ngày nhập:</span>
+            <DateRangePicker
+              label="Khoảng ngày nhập kho"
+              placeholder="Chọn khoảng ngày nhập"
+              value={parseIsoDateRange(fromDate, toDate)}
+              onChange={(range) => {
+                setFromDate(toIsoDateString(range.start));
+                setToDate(toIsoDateString(range.end));
+              }}
             />
           </div>
           {(fromDate || toDate || keyword || statusFilter !== 'ALL' || paymentFilter !== 'ALL' || selectedSupplierId !== 'ALL') && (
@@ -389,13 +376,12 @@ export const AdminStockReceiptsPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                            isConfirmed
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : isCancelled
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${isConfirmed
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : isCancelled
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
                               : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}
+                            }`}
                         >
                           {isConfirmed ? (
                             <>
@@ -417,18 +403,20 @@ export const AdminStockReceiptsPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                            r.paymentStatus === 'PAID'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-stone-100 text-stone-600 border border-stone-200'
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${r.paymentStatus === 'PAID'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-stone-100 text-stone-600 border border-stone-200'
+                            }`}
                         >
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              r.paymentStatus === 'PAID' ? 'bg-emerald-500' : 'bg-stone-400'
-                            }`}
+                            className={`h-1.5 w-1.5 rounded-full ${r.paymentStatus === 'PAID' ? 'bg-emerald-500' : 'bg-stone-400'
+                              }`}
                           />
-                          {r.paymentStatus === 'PAID' ? 'Đã trả đủ' : 'Chưa thanh toán'}
+                          {r.paymentStatus === 'PAID'
+                            ? 'Đã trả đủ'
+                            : r.paymentStatus === 'PARTIALLY_PAID'
+                              ? 'Thanh toán một phần'
+                              : 'Chưa thanh toán'}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>

@@ -1,6 +1,7 @@
 package com.banquethub.modules.users.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.enums.SecurityMessage;
 import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.users.dto.*;
 import com.banquethub.modules.users.entity.Role;
@@ -104,10 +105,11 @@ public class AdminUserController {
     @Operation(summary = "Đặt lại mật khẩu cho tài khoản người dùng")
     public ResponseEntity<ApiResponse<AdminResetPasswordResponse>> resetPassword(
             @PathVariable Long id,
-            @Valid @RequestBody(required = false) AdminResetPasswordRequest request
+            @Valid @RequestBody(required = false) AdminResetPasswordRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
-        AdminResetPasswordResponse response = userService.resetPasswordByAdmin(id, request);
-        return ResponseEntity.ok(ApiResponse.ok("Đặt lại mật khẩu thành công", response));
+        AdminResetPasswordResponse response = userService.resetPasswordByAdmin(id, request, currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.ok(SecurityMessage.ADMIN_RESET_PASSWORD_SUCCESS.getText(), response));
     }
 
     @DeleteMapping("/{id}")

@@ -377,6 +377,11 @@ export const AdminOrderDetailPage: React.FC = () => {
             <span className="font-bold text-stone-900 text-sm mt-0.5 block tabular-nums">
               {formatDateTimeVn(order.eventDateTime)}
             </span>
+            {order.setupDateTime && (
+              <span className="block text-[11px] text-amber-800 font-medium mt-0.5 tabular-nums">
+                Giờ vào setup: {formatDateTimeVn(order.setupDateTime)}
+              </span>
+            )}
             <span className="text-stone-500 tabular-nums">
               {order.tableCount} bàn (Bàn {order.guestsPerTable === 10 ? 10 : 6} khách) • {order.guestCount || order.tableCount * (order.guestsPerTable || 6)} khách
             </span>
@@ -493,32 +498,49 @@ export const AdminOrderDetailPage: React.FC = () => {
           {/* Reservation Card */}
           {order.reservation && (
             <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-emerald-600" />
                   <h3 className="font-bold text-sm text-stone-900 tracking-tight">
                     Giữ chỗ kho nguyên liệu
                   </h3>
                 </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                    order.reservation.status === 'ACTIVE'
-                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                      order.reservation.status === 'ACTIVE'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : order.reservation.status === 'WEEKLY_COMMITTED'
+                        ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                        : order.reservation.status === 'FULFILLED' || order.reservation.status === 'CONSUMED'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : order.reservation.status === 'EXPIRED'
+                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                        : 'bg-stone-100 text-stone-600 border-stone-200'
+                    }`}
+                  >
+                    {order.reservation.status === 'ACTIVE'
+                      ? 'Đang giữ chỗ'
+                      : order.reservation.status === 'WEEKLY_COMMITTED'
+                      ? 'Đã cam kết theo tuần'
+                      : order.reservation.status === 'CONSUMED'
+                      ? 'Đã trừ kho trong tuần'
                       : order.reservation.status === 'FULFILLED'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      ? 'Đã xuất dùng'
                       : order.reservation.status === 'EXPIRED'
-                      ? 'bg-rose-50 text-rose-800 border-rose-200'
-                      : 'bg-stone-100 text-stone-600 border-stone-200'
-                  }`}
-                >
-                  {order.reservation.status === 'ACTIVE'
-                    ? 'Đang giữ chỗ'
-                    : order.reservation.status === 'FULFILLED'
-                    ? 'Đã xuất dùng'
-                    : order.reservation.status === 'EXPIRED'
-                    ? 'Đã hết hạn'
-                    : 'Đã giải phóng'}
-                </span>
+                      ? 'Đã hết hạn'
+                      : 'Đã giải phóng'}
+                  </span>
+                  {order.reservation.status === 'WEEKLY_COMMITTED' &&
+                    (order.orderStatus === 'PAID' || order.orderStatus === 'PREPARING') && (
+                      <Link
+                        to={`/admin/inventory/exports?orderId=${order.id}&orderCode=${encodeURIComponent(order.orderCode)}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+                      >
+                        Lập phiếu xuất kho
+                      </Link>
+                    )}
+                </div>
               </div>
 
               <div className="text-xs text-stone-600 space-y-1">

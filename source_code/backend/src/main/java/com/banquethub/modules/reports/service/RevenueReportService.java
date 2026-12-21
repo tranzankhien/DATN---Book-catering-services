@@ -39,7 +39,7 @@ public class RevenueReportService {
                      "       COUNT(id) AS order_cnt, " +
                      "       COALESCE(SUM(table_count), 0) AS table_cnt " +
                      "FROM orders " +
-                     "WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?";
+                     "WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?";
 
         RevenueSummaryResponse resp = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
             BigDecimal totalRev = rs.getBigDecimal("total_rev");
@@ -58,7 +58,7 @@ public class RevenueReportService {
             OffsetDateTime prevStart = prevStartDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
             OffsetDateTime prevEnd = prevEndDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
             BigDecimal prevRev = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?",
+                    "SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?",
                     BigDecimal.class,
                     Timestamp.from(prevStart.toInstant()),
                     Timestamp.from(prevEnd.toInstant())
@@ -90,7 +90,7 @@ public class RevenueReportService {
                      "       COALESCE(SUM(total_amount), 0) AS rev, " +
                      "       COUNT(id) AS cnt " +
                      "FROM orders " +
-                     "WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? " +
+                     "WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ? " +
                      "GROUP BY DATE(paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh') " +
                      "ORDER BY d ASC";
 
@@ -164,12 +164,15 @@ public class RevenueReportService {
     }
 
     public List<TopDishReportDto> getTopDishes(LocalDate startDate, LocalDate endDate, int limit) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("Số lượng món thống kê phải từ 1 trở lên.");
+        }
         OffsetDateTime start = startDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
         OffsetDateTime end = endDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
 
         String totalSql = "SELECT COALESCE(SUM(oi.quantity_per_table * o.table_count * oi.unit_price_snapshot), 0) " +
                           "FROM order_items oi JOIN orders o ON o.id = oi.order_id " +
-                          "WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ?";
+                          "WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND o.paid_at >= ? AND o.paid_at < ?";
         BigDecimal grandTotalDishRevenue = jdbcTemplate.queryForObject(totalSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (grandTotalDishRevenue == null) grandTotalDishRevenue = BigDecimal.ZERO;
@@ -183,7 +186,7 @@ public class RevenueReportService {
                      "JOIN orders o ON o.id = oi.order_id " +
                      "LEFT JOIN dishes d ON d.id = oi.dish_id " +
                      "LEFT JOIN dish_categories dc ON dc.id = d.category_id " +
-                     "WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ? " +
+                     "WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND o.paid_at >= ? AND o.paid_at < ? " +
                      "GROUP BY oi.dish_id, oi.dish_name_snapshot, dc.name " +
                      "ORDER BY total_revenue DESC " +
                      "LIMIT ?";
@@ -206,7 +209,7 @@ public class RevenueReportService {
         OffsetDateTime start = startDate.atStartOfDay(VN_ZONE).toOffsetDateTime();
         OffsetDateTime end = endDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
 
-        String countSql = "SELECT COUNT(*) FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?";
+        String countSql = "SELECT COUNT(*) FROM orders WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?";
         Long totalElements = jdbcTemplate.queryForObject(countSql, Long.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         if (totalElements == null || totalElements == 0) {
@@ -223,7 +226,7 @@ public class RevenueReportService {
                          "    WHERE restocked = FALSE " +
                          "    GROUP BY order_id" +
                          ") cogs ON cogs.order_id = o.id " +
-                         "WHERE o.payment_status = 'PAID' AND o.paid_at >= ? AND o.paid_at < ? " +
+                         "WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND o.paid_at >= ? AND o.paid_at < ? " +
                          "ORDER BY o.paid_at DESC " +
                          "LIMIT ? OFFSET ?";
 

@@ -373,4 +373,138 @@ public class UserManagementIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("BUSINESS_RULE_VIOLATION"));
     }
+
+    @Test
+    @Order(13)
+    @DisplayName("TC-UM-13: Admin đổi mật khẩu bắt buộc gửi và xác thực OTP 6 số qua email")
+    void adminChangePasswordRequiresEmailOtpVerification() throws Exception {
+        String superAdminToken = adminToken();
+        String adminEmail = "admin-otp-" + java.util.UUID.randomUUID().toString().substring(0, 8) + "@banquethub.vn";
+
+        MvcResult createRes = mockMvc.perform(post("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + superAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Admin OTP Test",
+                                "email", adminEmail,
+                                "password", "AdminInit@123",
+                                "phone", "0912345699",
+                                "role", "ROLE_ADMIN"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long createdAdminId = objectMapper.readTree(createRes.getResponse().getContentAsString())
+                .path("data").path("id").asLong();
+
+        try {
+            String targetAdminToken = obtainToken(adminEmail, "AdminInit@123");
+            String customerToken = userToken();
+
+            // 0a. Non-Admin (ROLE_USER) gọi endpoint gửi OTP của Admin -> bị chặn 403 FORBIDDEN
+            mockMvc.perform(post("/api/v1/users/change-password/request-otp")
+                            .header("Authorization", "Bearer " + customerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(new RequestChangePasswordOtpRequest("User@123"))))
+                    .andExpect(status().isForbidden());
+
+            // 0b. Admin không được tự reset mật khẩu của chính mình để né xác thực OTP -> bị chặn 400
+            mockMvc.perform(post("/api/v1/admin/users/" + createdAdminId + "/reset-password")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("newPassword", "BypassAttempt@123"))))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("BUSINESS_RULE_VIOLATION"));
+
+            // 1. Đổi mật khẩu không có OTP -> bị chặn 400
+            ChangePasswordRequest missingOtpReq = new ChangePasswordRequest("AdminInit@123", "AdminNew@456", "AdminNew@456");
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(missingOtpReq)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("BUSINESS_RULE_VIOLATION"));
+
+            // 2. Yêu cầu gửi OTP sai mật khẩu hiện tại -> 401 và không sinh OTP
+            mockMvc.perform(post("/api/v1/users/change-password/request-otp")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(new RequestChangePasswordOtpRequest("WrongPass@123"))))
+                    .andExpect(status().isUnauthorized());
+
+            // 3. Yêu cầu gửi OTP hợp lệ -> 200 và lưu mã CHG:XXXXXX
+            mockMvc.perform(post("/api/v1/users/change-password/request-otp")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(new RequestChangePasswordOtpRequest("AdminInit@123"))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.email").value(adminEmail))
+                    .andExpect(jsonPath("$.data.expiresInMinutes").value(15));
+
+            User adminEntity = userRepository.findById(createdAdminId).orElseThrow();
+            assertThat(adminEntity.getVerificationCode()).startsWith("CHG:");
+            String otp = adminEntity.getVerificationCode().substring(4);
+            assertThat(otp).matches("\\d{6}");
+
+            // 4. OTP sai định dạng -> 400; OTP sai -> 401
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ChangePasswordRequest("AdminInit@123", "AdminNew@456", "AdminNew@456", "12"))))
+                    .andExpect(status().isBadRequest());
+
+            String wrongOtp = otp.equals("000000") ? "111111" : "000000";
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ChangePasswordRequest("AdminInit@123", "AdminNew@456", "AdminNew@456", wrongOtp))))
+                    .andExpect(status().isUnauthorized());
+
+            // 5. OTP hợp lệ -> 200, xóa OTP cũ và đăng nhập được với mật khẩu mới
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + targetAdminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ChangePasswordRequest("AdminInit@123", "AdminNew@456", "AdminNew@456", otp))))
+                    .andExpect(status().isOk());
+
+            User updatedAdmin = userRepository.findById(createdAdminId).orElseThrow();
+            assertThat(updatedAdmin.getVerificationCode()).isNull();
+            assertThat(updatedAdmin.getVerificationExpiresAt()).isNull();
+
+            // Đăng nhập với mật khẩu mới thành công
+            String newToken = obtainToken(adminEmail, "AdminNew@456");
+            assertThat(newToken).isNotBlank();
+
+            // Không thể dùng lại OTP cũ
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + newToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ChangePasswordRequest("AdminNew@456", "AdminNew@789", "AdminNew@789", otp))))
+                    .andExpect(status().isUnauthorized());
+
+            // 6. OTP hết hạn -> bị từ chối 401
+            mockMvc.perform(post("/api/v1/users/change-password/request-otp")
+                            .header("Authorization", "Bearer " + newToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(new RequestChangePasswordOtpRequest("AdminNew@456"))))
+                    .andExpect(status().isOk());
+
+            User expiredOtpAdmin = userRepository.findById(createdAdminId).orElseThrow();
+            String freshOtp = expiredOtpAdmin.getVerificationCode().substring(4);
+            expiredOtpAdmin.setVerificationExpiresAt(java.time.OffsetDateTime.now().minusMinutes(1));
+            userRepository.save(expiredOtpAdmin);
+
+            mockMvc.perform(post("/api/v1/users/change-password")
+                            .header("Authorization", "Bearer " + newToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ChangePasswordRequest("AdminNew@456", "AdminNew@789", "AdminNew@789", freshOtp))))
+                    .andExpect(status().isUnauthorized());
+        } finally {
+            userRepository.deleteById(createdAdminId);
+        }
+    }
 }

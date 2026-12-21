@@ -34,10 +34,10 @@ public class DashboardService {
 
         DashboardOverviewResponse resp = new DashboardOverviewResponse();
 
-        // 1. Doanh thu & Đơn hàng đã thanh toán
+        // 1. Doanh thu & Đơn hàng đã thanh toán (loại trừ đơn đã hủy)
         String orderSummarySql = "SELECT " +
-                "  COUNT(CASE WHEN payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? THEN 1 END) AS paid_cnt, " +
-                "  COALESCE(SUM(CASE WHEN payment_status = 'PAID' AND paid_at >= ? AND paid_at < ? THEN total_amount ELSE 0 END), 0) AS paid_rev, " +
+                "  COUNT(CASE WHEN payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ? THEN 1 END) AS paid_cnt, " +
+                "  COALESCE(SUM(CASE WHEN payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ? THEN total_amount ELSE 0 END), 0) AS paid_rev, " +
                 "  COUNT(CASE WHEN order_status = 'PREPARING' THEN 1 END) AS prep_cnt, " +
                 "  COUNT(CASE WHEN order_status = 'COMPLETED' THEN 1 END) AS comp_cnt " +
                 "FROM orders";
@@ -102,7 +102,7 @@ public class DashboardService {
         OffsetDateTime prevEnd = prevEndDate.plusDays(1).atStartOfDay(VN_ZONE).toOffsetDateTime();
 
         String prevOrderSql = "SELECT COUNT(*) AS prev_cnt, COALESCE(SUM(total_amount), 0) AS prev_rev " +
-                              "FROM orders WHERE payment_status = 'PAID' AND paid_at >= ? AND paid_at < ?";
+                              "FROM orders WHERE payment_status = 'PAID' AND order_status <> 'CANCELLED' AND paid_at >= ? AND paid_at < ?";
         jdbcTemplate.query(prevOrderSql, rs -> {
             long prevOrders = rs.getLong("prev_cnt");
             BigDecimal prevRev = rs.getBigDecimal("prev_rev");
@@ -149,15 +149,13 @@ public class DashboardService {
         }
 
         List<OrderStatusStatDto> result = new ArrayList<>();
-        Map<String, String[]> statusMeta = Map.of(
-                "PENDING_PAYMENT", new String[]{"Chờ thanh toán", "#f59e0b"},
-                "PAID", new String[]{"Đã thanh toán", "#10b981"},
-                "CONFIRMED", new String[]{"Đã xác nhận", "#3b82f6"},
-                "PROCESSING", new String[]{"Đang chuẩn bị", "#8b5cf6"},
-                "COMPLETED", new String[]{"Hoàn thành", "#059669"},
-                "CANCELLED", new String[]{"Đã hủy", "#ef4444"},
-                "EXPIRED", new String[]{"Hết hạn", "#6b7280"}
-        );
+        Map<String, String[]> statusMeta = new LinkedHashMap<>();
+        statusMeta.put("PENDING_PAYMENT", new String[]{"Chờ thanh toán", "#f59e0b"});
+        statusMeta.put("PAID", new String[]{"Đã thanh toán", "#10b981"});
+        statusMeta.put("PREPARING", new String[]{"Đang chuẩn bị", "#8b5cf6"});
+        statusMeta.put("COMPLETED", new String[]{"Hoàn thành", "#059669"});
+        statusMeta.put("CANCELLED", new String[]{"Đã hủy", "#ef4444"});
+        statusMeta.put("EXPIRED", new String[]{"Hết hạn", "#6b7280"});
 
         for (Map.Entry<String, String[]> entry : statusMeta.entrySet()) {
             String code = entry.getKey();
@@ -214,9 +212,9 @@ public class DashboardService {
                     "/admin/inventory"));
         });
 
-        // 2. Cảnh báo đơn đặt tiệc cần chuẩn bị (CONFIRMED / PROCESSING)
+        // 2. Cảnh báo đơn đặt tiệc cần chuẩn bị (PAID / PREPARING)
         Long prepCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM orders WHERE order_status IN ('CONFIRMED', 'PROCESSING')", Long.class);
+                "SELECT COUNT(*) FROM orders WHERE order_status IN ('PAID', 'PREPARING')", Long.class);
         if (prepCount != null && prepCount > 0) {
             alerts.add(new DashboardAlertDto("INFO", "ORDER",
                     "Đơn tiệc đang cần vận hành",

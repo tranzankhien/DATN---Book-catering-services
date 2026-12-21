@@ -5,6 +5,7 @@ import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.catalog.dto.IngredientResponse;
 import com.banquethub.modules.inventory.dto.CompleteStockExportDto;
 import com.banquethub.modules.inventory.dto.CreateStockExportRequestDto;
+import com.banquethub.modules.inventory.dto.EligibleOrderForExportDto;
 import com.banquethub.modules.inventory.dto.EmployeeConfirmStockExportDto;
 import com.banquethub.modules.inventory.dto.IssueStockExportBatchDto;
 import com.banquethub.modules.inventory.dto.StockExportRequestResponse;
@@ -42,6 +43,13 @@ public class StockExportRequestController {
     @Operation(summary = "Danh sách nguyên liệu đang hoạt động để chọn khi lập phiếu xuất kho")
     public ResponseEntity<ApiResponse<List<IngredientResponse>>> getActiveIngredients() {
         return ResponseEntity.ok(ApiResponse.ok(inventoryService.searchIngredients(null, true, false)));
+    }
+
+    @GetMapping("/api/v1/inventory/export-requests/eligible-orders")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_EMPLOYEE')")
+    @Operation(summary = "Danh sách đơn đặt tiệc đủ điều kiện lập phiếu xuất kho kèm định lượng còn lại")
+    public ResponseEntity<ApiResponse<List<EligibleOrderForExportDto>>> getEligibleOrders() {
+        return ResponseEntity.ok(ApiResponse.ok(exportRequestService.listEligibleOrdersForExport()));
     }
 
     @GetMapping("/api/v1/inventory/export-requests")

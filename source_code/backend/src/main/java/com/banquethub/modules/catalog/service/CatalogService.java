@@ -129,6 +129,9 @@ public class CatalogService {
     public DishDetailResponse getPublicDishDetail(Long id) {
         Dish dish = dishRepository.findWithDetailsByIdAndStatus(id, DishStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn hoặc món ăn đã ngừng phục vụ"));
+        if (dish.getCategory() == null || !dish.getCategory().isActive()) {
+            throw new ResourceNotFoundException("Không tìm thấy món ăn hoặc danh mục món ăn đã ngừng phục vụ");
+        }
         return DishDetailResponse.fromEntity(dish, portionPct(), pricePct());
     }
 
@@ -424,7 +427,7 @@ public class CatalogService {
             }
         }
 
-        return DishDetailResponse.fromEntity(saved);
+        return DishDetailResponse.fromEntity(saved, portionPct(), pricePct());
     }
 
     @Transactional
@@ -439,7 +442,7 @@ public class CatalogService {
         syncRecipeItems(dish, request.getRecipeItems());
         ensureDishHasValidRecipe(dish);
         Dish saved = dishRepository.save(dish);
-        return DishDetailResponse.fromEntity(saved);
+        return DishDetailResponse.fromEntity(saved, portionPct(), pricePct());
     }
 
     // =====================================================================

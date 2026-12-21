@@ -18,14 +18,17 @@ import {
   Ticket,
   PackageCheck,
   AlertTriangle,
+  Heart,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
 import { Logo } from '../components/ui/Logo';
 import { ChatbotWidget } from '../components/chatbot/ChatbotWidget';
 
 export const PublicLayout: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { favoritesCount } = useFavorites();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -204,19 +207,6 @@ export const PublicLayout: React.FC = () => {
                   Tự phối thực đơn
                 </NavLink>
                 <NavLink
-                  to="/ai-menu"
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'bg-amber-100/80 text-amber-900 font-bold border border-amber-200'
-                        : 'text-amber-800 hover:text-amber-950 hover:bg-amber-50/80 font-semibold'
-                    }`
-                  }
-                >
-                  <Sparkles className="h-4 w-4 text-amber-700" />
-                  <span>Gợi ý AI</span>
-                </NavLink>
-                <NavLink
                   to="/dishes"
                   className={({ isActive }) =>
                     `rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -270,6 +260,21 @@ export const PublicLayout: React.FC = () => {
 
                     {user.role === 'ROLE_USER' && (
                       <>
+                        <Link
+                          to="/my-favorites"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center justify-between gap-2.5 px-4 py-2.5 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Heart className="h-4 w-4 text-rose-600" />
+                            <span>Món ăn yêu thích</span>
+                          </span>
+                          {favoritesCount > 0 && (
+                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums">
+                              {favoritesCount}
+                            </span>
+                          )}
+                        </Link>
                         <Link
                           to="/my-menus"
                           onClick={() => setUserDropdownOpen(false)}
@@ -421,14 +426,6 @@ export const PublicLayout: React.FC = () => {
               Tự phối thực đơn
             </NavLink>
             <NavLink
-              to="/ai-menu"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-amber-800 bg-amber-50/80 hover:bg-amber-100"
-            >
-              <Sparkles className="h-4 w-4 text-amber-700" />
-              <span>Gợi ý thực đơn AI</span>
-            </NavLink>
-            <NavLink
               to="/dishes"
               onClick={() => setMobileMenuOpen(false)}
               className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
@@ -439,6 +436,33 @@ export const PublicLayout: React.FC = () => {
             <div className="border-t border-stone-100 pt-2 flex flex-col gap-2">
               {isAuthenticated && user ? (
                 <>
+                  {user.role === 'ROLE_USER' && (
+                    <div className="space-y-1.5 pt-1 border-t border-stone-100">
+                      <Link
+                        to="/my-favorites"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-between rounded-lg bg-rose-50/70 px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-rose-100/70"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Heart className="h-4 w-4 text-rose-600" />
+                          <span>Món ăn yêu thích</span>
+                        </span>
+                        {favoritesCount > 0 && (
+                          <span className="rounded-full bg-rose-200/80 px-2 py-0.5 text-[11px] font-bold text-rose-800 tabular-nums">
+                            {favoritesCount}
+                          </span>
+                        )}
+                      </Link>
+                      <Link
+                        to="/my-menus"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-amber-50"
+                      >
+                        <BookmarkCheck className="h-4 w-4 text-amber-800" />
+                        <span>Thực đơn đã lưu</span>
+                      </Link>
+                    </div>
+                  )}
                   {user.role === 'ROLE_EMPLOYEE' && (
                     <div className="space-y-1.5 pt-1 border-t border-stone-100">
                       <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-800">
@@ -629,13 +653,13 @@ export const PublicLayout: React.FC = () => {
               <div className="space-y-2.5 text-xs text-stone-600 leading-relaxed">
                 <div>
                   <p className="font-semibold text-stone-800">Trụ sở chính (TP.HCM):</p>
-                  <p className="text-[11px] text-stone-500">Tòa nhà BanquetHub, 120 Nguyễn Thị Minh Khai, Phường Võ Thị Sáu, Quận 3, TP.HCM</p>
+                  <p className="text-xs text-stone-600">Tòa nhà BanquetHub, 120 Nguyễn Thị Minh Khai, Phường Võ Thị Sáu, Quận 3, TP.HCM</p>
                 </div>
                 <div>
                   <p className="font-semibold text-stone-800">Chi nhánh Hà Nội:</p>
-                  <p className="text-[11px] text-stone-500">Tầng 6, Tháp Doanh Nhân, Số 1 Thái Hà, Quận Đống Đa, Hà Nội</p>
+                  <p className="text-xs text-stone-600">Tầng 6, Tháp Doanh Nhân, Số 1 Thái Hà, Quận Đống Đa, Hà Nội</p>
                 </div>
-                <div className="pt-1 space-y-1 text-[11px]">
+                <div className="pt-1 space-y-1 text-xs">
                   <p className="flex items-center gap-1.5">
                     <Phone className="h-3 w-3 text-amber-800" />
                     <span>Hotline: <strong className="text-stone-800 font-semibold">1900 8899</strong> (08:00 – 21:00)</span>
@@ -650,9 +674,9 @@ export const PublicLayout: React.FC = () => {
           </div>
 
           {/* Bottom Copyright Bar */}
-          <div className="mt-12 pt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-400">
-            <p>© 2026 BanquetHub Corporation. All rights reserved. Tiên phong giải pháp công nghệ yến tiệc & catering minh bạch tại Việt Nam.</p>
-            <div className="flex items-center gap-4 text-stone-500">
+          <div className="mt-12 pt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
+            <p>© 2026 BanquetHub Corporation. All rights reserved. Giải pháp yến tiệc &amp; catering minh bạch tại Việt Nam.</p>
+            <div className="flex items-center gap-4 text-stone-600">
               <span className="hover:text-stone-800 cursor-pointer transition-colors">Điều khoản dịch vụ</span>
               <span>•</span>
               <span className="hover:text-stone-800 cursor-pointer transition-colors">Chính sách bảo mật</span>

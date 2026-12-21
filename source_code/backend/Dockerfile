@@ -8,6 +8,7 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/banquet-hub-api-*.jar app.jar
+COPY uploads ./seed-uploads
 ENV TZ=Asia/Ho_Chi_Minh
 EXPOSE 8080
 ENTRYPOINT ["java", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "app.jar"]

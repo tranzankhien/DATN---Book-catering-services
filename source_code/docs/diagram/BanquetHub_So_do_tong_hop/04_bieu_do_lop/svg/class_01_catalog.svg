@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp quản lý danh mục, món ăn, định mức và thực đơn</text>
+<rect x="90" y="160" width="520" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="90" y1="218" x2="610" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="350.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">DishCategory</text>
+<text x="350.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">id, name, slug, displayOrder</text>
+<text x="350.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Phân nhóm khai vị, món chính,</text>
+<text x="350.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">tráng miệng và đồ uống</text>
+<rect x="740" y="160" width="520" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="740" y1="218" x2="1260" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1000.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Dish</text>
+<text x="1000.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">id, code, name, unitPrice, status</text>
+<text x="1000.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Món ăn mở bán (ACTIVE) hoặc</text>
+<text x="1000.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">tạm ẩn (HIDDEN), giá &gt;= 1.000đ</text>
+<rect x="1390" y="160" width="520" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1390" y1="218" x2="1910" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1650.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Ingredient</text>
+<text x="1650.0" y="268.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">id, code, name, unit</text>
+<text x="1650.0" y="304.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">currentStock, minStockLevel</text>
+<text x="1650.0" y="340.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">avgUnitCost (NUMERIC 18,4)</text>
+<rect x="1065" y="580" width="560" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1065" y1="638" x2="1625" y2="638" stroke="#000" stroke-width="2.3"/>
+<text x="1345.0" y="609.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">RecipeItem</text>
+<text x="1345.0" y="688.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">UNIQUE (dish_id, ingredient_id)</text>
+<text x="1345.0" y="724.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">quantityPerServing &gt; 0</text>
+<text x="1345.0" y="760.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Định lượng chuẩn cho 01 phần ăn</text>
+<rect x="340" y="580" width="580" height="230" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="340" y1="638" x2="920" y2="638" stroke="#000" stroke-width="2.3"/>
+<text x="630.0" y="609.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Menu / CustomerSavedMenu</text>
+<text x="630.0" y="688.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Menu &amp; MenuItem (thực đơn mẫu)</text>
+<text x="630.0" y="724.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">CustomerSavedMenu &amp; Item (cá nhân)</text>
+<text x="630.0" y="760.0" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tự ẩn gói mẫu khi ẩn món thành phần</text>
+<polyline points="610,275 740,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="635" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="710" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1000,390 1000,485 630,485 630,580" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1025" y="420" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="665" y="552" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1000,485 1345,485 1345,580" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1380" y="552" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1..*</text>
+<polyline points="1650,390 1650,695 1625,695" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1675" y="420" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="1645" y="670" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Mỗi món đang bán có ít nhất một dòng RecipeItem; tổng nhu cầu nguyên liệu tính bằng số bàn nhân số phần mỗi bàn.</text>
+</svg>

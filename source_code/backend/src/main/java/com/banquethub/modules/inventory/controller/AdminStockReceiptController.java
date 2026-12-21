@@ -75,13 +75,20 @@ public class AdminStockReceiptController {
         return ResponseEntity.ok(ApiResponse.ok(stockReceiptService.getReceiptById(id)));
     }
 
+    private User resolveUser(CustomUserDetails userDetails) {
+        if (userDetails == null || userDetails.getId() == null) {
+            return null;
+        }
+        return userRepository.findById(userDetails.getId()).orElse(null);
+    }
+
     @PostMapping
     @Operation(summary = "Tạo phiếu nhập nguyên liệu mới (lưu Nháp hoặc Xác nhận nhập ngay)")
     public ResponseEntity<ApiResponse<StockReceiptResponse>> createReceipt(
             @Valid @RequestBody StockReceiptCreateRequest request,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        StockReceiptResponse created = stockReceiptService.createReceipt(request, currentUser);
+        StockReceiptResponse created = stockReceiptService.createReceipt(request, resolveUser(userDetails));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Tạo phiếu nhập nguyên liệu thành công", created));
     }
@@ -91,9 +98,9 @@ public class AdminStockReceiptController {
     public ResponseEntity<ApiResponse<StockReceiptResponse>> updateReceipt(
             @PathVariable Long id,
             @Valid @RequestBody StockReceiptCreateRequest request,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        StockReceiptResponse updated = stockReceiptService.updateDraftReceipt(id, request, currentUser);
+        StockReceiptResponse updated = stockReceiptService.updateDraftReceipt(id, request, resolveUser(userDetails));
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật phiếu nhập thành công", updated));
     }
 
@@ -108,9 +115,9 @@ public class AdminStockReceiptController {
     @Operation(summary = "Xác nhận phiếu nhập: tăng tồn kho nguyên liệu, tính lại giá vốn bình quân di động và ghi sổ biến động")
     public ResponseEntity<ApiResponse<StockReceiptResponse>> confirmReceipt(
             @PathVariable Long id,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        StockReceiptResponse confirmed = stockReceiptService.confirmReceipt(id, currentUser);
+        StockReceiptResponse confirmed = stockReceiptService.confirmReceipt(id, resolveUser(userDetails));
         return ResponseEntity.ok(ApiResponse.ok("Xác nhận nhập kho thành công! Đã cập nhật tồn kho và giá vốn.", confirmed));
     }
 
@@ -121,10 +128,7 @@ public class AdminStockReceiptController {
             @Valid @RequestBody CancelStockReceiptRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        User currentUser = userDetails != null && userDetails.getId() != null
-                ? userRepository.findById(userDetails.getId()).orElse(null)
-                : null;
-        StockReceiptResponse cancelled = stockReceiptService.cancelConfirmedReceipt(id, request, currentUser);
+        StockReceiptResponse cancelled = stockReceiptService.cancelConfirmedReceipt(id, request, resolveUser(userDetails));
         return ResponseEntity.ok(ApiResponse.ok("Đã hủy phiếu nhập và hoàn trừ tồn kho kèm minh chứng.", cancelled));
     }
 

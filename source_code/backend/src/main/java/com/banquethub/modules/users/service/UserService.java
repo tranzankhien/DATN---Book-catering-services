@@ -1,5 +1,8 @@
 package com.banquethub.modules.users.service;
 
+import com.banquethub.common.enums.OtpPurpose;
+import com.banquethub.common.enums.SecurityMessage;
+import com.banquethub.common.enums.UserRole;
 import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.DuplicateResourceException;
 import com.banquethub.common.exception.ResourceNotFoundException;
@@ -17,28 +20,42 @@ import com.banquethub.modules.users.entity.UserLockScheduleStatus;
 import com.banquethub.modules.users.repository.UserLockScheduleRepository;
 import com.banquethub.modules.users.repository.UserRepository;
 import jakarta.persistence.criteria.Predicate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.util.HtmlUtils;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
 public class UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final List<UserLockScheduleStatus> OPEN_SCHEDULE_STATUSES = List.of(
             UserLockScheduleStatus.PENDING,
@@ -50,6 +67,8 @@ public class UserService {
     private final OrderRepository orderRepository;
     private final UserLockScheduleRepository userLockScheduleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JavaMailSender mailSender;
+    private final String mailFrom;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public UserService(
@@ -57,13 +76,17 @@ public class UserService {
             EmployeeRepository employeeRepository,
             OrderRepository orderRepository,
             UserLockScheduleRepository userLockScheduleRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            @Autowired(required = false) JavaMailSender mailSender,
+            @Value("${spring.mail.username:${app.email.from:noreply@banquethub.vn}}") String mailFrom
     ) {
         this.userRepository = userRepository;
         this.employeeRepository = employeeRepository;
         this.orderRepository = orderRepository;
         this.userLockScheduleRepository = userLockScheduleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.mailSender = mailSender;
+        this.mailFrom = mailFrom;
     }
 
     @Transactional(readOnly = true)
@@ -190,6 +213,7 @@ public class UserService {
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
+        validateStrictPassword(request.getPassword());
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new DuplicateResourceException("Email '" + normalizedEmail + "' đã tồn tại trong hệ thống");
@@ -465,13 +489,18 @@ public class UserService {
     }
 
     @Transactional
-    public AdminResetPasswordResponse resetPasswordByAdmin(Long id, AdminResetPasswordRequest request) {
+    public AdminResetPasswordResponse resetPasswordByAdmin(Long id, AdminResetPasswordRequest request, Long currentUserId) {
+        if (currentUserId != null && id.equals(currentUserId)) {
+            throw new BusinessValidationException(SecurityMessage.ADMIN_SELF_RESET_FORBIDDEN.getText());
+        }
+
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.USER_NOT_FOUND.getText()));
 
         String newPassword;
-        if (request != null && StringUtils.hasText(request.getNewPassword())) {
-            newPassword = request.getNewPassword().trim();
+        if (request != null && request.getNewPassword() != null && !request.getNewPassword().isEmpty()) {
+            validateStrictPassword(request.getNewPassword());
+            newPassword = request.getNewPassword();
         } else {
             newPassword = "Bqh@" + (100000 + secureRandom.nextInt(900000)) + "!";
         }
@@ -483,7 +512,7 @@ public class UserService {
                 user.getId(),
                 user.getEmail(),
                 newPassword,
-                "Đặt lại mật khẩu tài khoản thành công"
+                SecurityMessage.ADMIN_RESET_PASSWORD_SUCCESS.getText()
         );
     }
 
@@ -517,14 +546,14 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse getProfile(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin tài khoản người dùng"));
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.USER_NOT_FOUND.getText()));
         return UserResponse.fromEntity(user);
     }
 
     @Transactional
     public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin tài khoản người dùng"));
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.USER_NOT_FOUND.getText()));
 
         user.setFullName(request.getFullName().trim());
         user.setPhone(request.getPhone() != null ? request.getPhone().trim() : null);
@@ -534,24 +563,146 @@ public class UserService {
     }
 
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public ChangePasswordOtpResponse requestChangePasswordOtp(Long userId, RequestChangePasswordOtpRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin tài khoản người dùng"));
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.USER_NOT_FOUND.getText()));
 
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
-            throw new BadCredentialsException("Mật khẩu hiện tại không chính xác.");
+        UserRole userRole = UserRole.fromEntityRole(user.getRole());
+        if (!userRole.requiresPasswordChangeOtp()) {
+            throw new AccessDeniedException(SecurityMessage.OTP_ADMIN_ONLY.getText());
         }
 
+        if (!user.isActive()) {
+            throw new BadCredentialsException(SecurityMessage.ACCOUNT_LOCKED.getText());
+        }
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadCredentialsException(SecurityMessage.CURRENT_PASSWORD_INCORRECT.getText());
+        }
+
+        OtpPurpose purpose = OtpPurpose.CHANGE_PASSWORD;
+        String code = String.format("%0" + purpose.getCodeLength() + "d", secureRandom.nextInt(1_000_000));
+        user.setVerificationCode(purpose.formatStoredCode(code));
+        user.setVerificationExpiresAt(OffsetDateTime.now(VN_ZONE).plusMinutes(purpose.getExpiryMinutes()));
+        userRepository.save(user);
+
+        sendChangePasswordOtpEmail(user.getEmail(), user.getFullName(), code, purpose);
+        return new ChangePasswordOtpResponse(user.getEmail(), purpose.getExpiryMinutes());
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.USER_NOT_FOUND.getText()));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadCredentialsException(SecurityMessage.CURRENT_PASSWORD_INCORRECT.getText());
+        }
+
+        validateStrictPassword(request.getNewPassword());
+
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
-            throw new BusinessValidationException("Xác nhận mật khẩu mới không khớp với mật khẩu mới.");
+            throw new BusinessValidationException(SecurityMessage.CONFIRM_PASSWORD_MISMATCH.getText());
         }
 
         if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
-            throw new BusinessValidationException("Mật khẩu mới không được trùng với mật khẩu hiện tại.");
+            throw new BusinessValidationException(SecurityMessage.NEW_PASSWORD_SAME_AS_CURRENT.getText());
+        }
+
+        if (UserRole.fromEntityRole(user.getRole()).requiresPasswordChangeOtp()) {
+            verifyAdminChangePasswordOtp(user, request.getOtpCode());
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+    }
+
+    private void verifyAdminChangePasswordOtp(User user, String rawOtpCode) {
+        OtpPurpose purpose = OtpPurpose.CHANGE_PASSWORD;
+        if (!StringUtils.hasText(rawOtpCode)) {
+            throw new BusinessValidationException(SecurityMessage.ADMIN_OTP_REQUIRED.getText());
+        }
+
+        String trimmedOtp = rawOtpCode.trim();
+        if (!trimmedOtp.matches("\\d{" + purpose.getCodeLength() + "}")) {
+            throw new BusinessValidationException(SecurityMessage.OTP_INVALID_FORMAT.getText());
+        }
+
+        String storedCode = user.getVerificationCode();
+        if (!purpose.matchesPrefix(storedCode)) {
+            throw new BadCredentialsException(SecurityMessage.OTP_NOT_REQUESTED_OR_USED.getText());
+        }
+
+        String expectedStoredCode = purpose.formatStoredCode(trimmedOtp);
+        if (!MessageDigest.isEqual(
+                storedCode.getBytes(StandardCharsets.UTF_8),
+                expectedStoredCode.getBytes(StandardCharsets.UTF_8)
+        )) {
+            throw new BadCredentialsException(SecurityMessage.OTP_INCORRECT.getText());
+        }
+
+        if (user.getVerificationExpiresAt() != null
+                && OffsetDateTime.now(VN_ZONE).isAfter(user.getVerificationExpiresAt())) {
+            throw new BadCredentialsException(SecurityMessage.OTP_EXPIRED.getText());
+        }
+
+        user.setVerificationCode(null);
+        user.setVerificationExpiresAt(null);
+    }
+
+    private void sendChangePasswordOtpEmail(String toEmail, String fullName, String code, OtpPurpose purpose) {
+        log.info("Khởi tạo gửi email OTP đổi mật khẩu tới: [{}]", toEmail);
+        if (mailSender == null) {
+            log.warn("JavaMailSender chưa được cấu hình. Bỏ qua gửi SMTP thực tế cho email đổi mật khẩu tới [{}].", toEmail);
+            return;
+        }
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                jakarta.mail.internet.MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+                String from = (mailFrom != null && !mailFrom.isBlank()) ? mailFrom : "noreply@banquethub.vn";
+                helper.setFrom(from, "BanquetHub - Quản trị hệ thống");
+                helper.setTo(toEmail);
+
+                String timeStr = LocalTime.now(VN_ZONE).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+                helper.setSubject(purpose.formatEmailSubject(code, timeStr));
+
+                helper.setPriority(1);
+                message.addHeader("X-Priority", "1");
+                message.addHeader("X-MSMail-Priority", "High");
+                message.addHeader("Importance", "High");
+
+                String safeName = StringUtils.hasText(fullName)
+                        ? HtmlUtils.htmlEscape(fullName.trim())
+                        : UserRole.ROLE_ADMIN.getDisplayName();
+                String html = String.format("""
+                    <!doctype html>
+                    <html lang="vi">
+                    <head><meta charset="utf-8" /></head>
+                    <body style="margin: 0; padding: 20px; font-family: sans-serif; background-color: #fafaf9; color: #1c1917;">
+                        <div style="max-width: 560px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 12px; border: 1px solid #e7e5e4;">
+                            <h2 style="color: #b45309; margin-top: 0;">%s</h2>
+                            <p>Kính chào <strong>%s</strong>,</p>
+                            <p>Hệ thống nhận được yêu cầu đổi mật khẩu cho tài khoản Quản trị viên của bạn. Vui lòng nhập mã xác thực OTP 6 chữ số dưới đây để hoàn tất thay đổi:</p>
+                            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 16px; text-align: center; margin: 24px 0;">
+                                <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #b45309;">%s</span>
+                                <div style="font-size: 12px; color: #78716c; margin-top: 8px;">Hiệu lực trong vòng %d phút</div>
+                            </div>
+                            <p style="font-size: 13px; color: #78716c;">Nếu bạn không thực hiện thao tác này, vui lòng đổi mật khẩu ngay và kiểm tra lại bảo mật tài khoản.</p>
+                        </div>
+                    </body>
+                    </html>
+                    """, purpose.getEmailTitle(), safeName, code, purpose.getExpiryMinutes());
+
+                helper.setText(html, true);
+                mailSender.send(message);
+                log.info("Đã gửi email OTP đổi mật khẩu thành công tới: [{}]", toEmail);
+            } catch (Exception e) {
+                log.error("Lỗi khi gửi email OTP đổi mật khẩu tới [{}]: {}", toEmail, e.getMessage(), e);
+            }
+        });
     }
 
     @Transactional(readOnly = true)
@@ -585,6 +736,15 @@ public class UserService {
         }
 
         return dtos;
+    }
+
+    private void validateStrictPassword(String rawPassword) {
+        if (rawPassword == null
+                || rawPassword.trim().length() < 6
+                || rawPassword.length() > 50
+                || !rawPassword.equals(rawPassword.trim())) {
+            throw new BusinessValidationException(SecurityMessage.INVALID_PASSWORD_FORMAT.getText());
+        }
     }
 
     private boolean isOrderPaid(Order order) {

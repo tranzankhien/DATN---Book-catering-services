@@ -80,6 +80,13 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok(msg, null));
     }
 
+    @PostMapping("/verify-reset-otp")
+    @Operation(summary = "Kiểm tra và xác thực mã OTP đặt lại mật khẩu trước khi nhập mật khẩu mới")
+    public ResponseEntity<ApiResponse<Void>> verifyResetOtp(@Valid @RequestBody com.banquethub.modules.auth.dto.VerifyResetOtpRequest request) {
+        String msg = authService.verifyResetOtp(request);
+        return ResponseEntity.ok(ApiResponse.ok(msg, null));
+    }
+
     @PostMapping("/reset-password")
     @Operation(summary = "Đặt lại mật khẩu mới qua mã OTP")
     public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody com.banquethub.modules.auth.dto.ResetPasswordRequest request) {

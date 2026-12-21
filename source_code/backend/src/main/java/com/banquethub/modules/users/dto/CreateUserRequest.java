@@ -4,6 +4,7 @@ import com.banquethub.modules.users.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CreateUserRequest {
@@ -21,6 +22,7 @@ public class CreateUserRequest {
     @Size(min = 6, max = 50, message = "Mật khẩu phải từ 6 đến 50 ký tự")
     private String password;
 
+    @Pattern(regexp = "^$|^(0|\\+84)[0-9]{9,10}$", message = "Số điện thoại không đúng định dạng Việt Nam (10-11 số)")
     @Size(max = 25, message = "Số điện thoại không được vượt quá 25 ký tự")
     private String phone;
 

@@ -18,12 +18,34 @@ import {
   Users,
   Receipt,
   ChevronRight,
+  ShieldCheck,
+  RefreshCw,
+  Loader2,
+  ArrowLeft,
 } from 'lucide-react';
 import { userService, type ChangePasswordPayload, type UpdateProfilePayload } from '../services/userService';
-import type { Role, UserDto } from '../services/types';
+import type { Role } from '../services/types';
+import {
+  UserRole,
+  SecurityOtpStep,
+  SecurityMessage,
+  OtpTiming,
+  requiresChangePasswordOtp,
+  getRoleMeta,
+  formatOtpSentToast,
+} from '../common/enums';
+import { OtpExpiryNotice } from '../components/common/OtpExpiryNotice';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { extractErrorMessage } from '../services/apiClient';
+import {
+  PasswordStrength,
+  vietnamesePasswordStrengthMessages,
+  createVietnamesePasswordRules,
+} from '../components/arc/password-strength/password-strength';
+import { ConfirmPasswordField } from '../components/common/ConfirmPasswordField';
+
+const changePasswordRules = createVietnamesePasswordRules(6);
 
 export const UserProfilePage: React.FC = () => {
   const { user, refreshProfile } = useAuth();
@@ -45,8 +67,25 @@ export const UserProfilePage: React.FC = () => {
     confirmPassword: '',
   });
   const [showCurrentPass, setShowCurrentPass] = useState<boolean>(false);
-  const [showNewPass, setShowNewPass] = useState<boolean>(false);
   const [passwordLoading, setPasswordLoading] = useState<boolean>(false);
+
+  // Admin Email OTP state for change-password
+  const needsEmailOtp = requiresChangePasswordOtp(user?.role);
+  const [otpStep, setOtpStep] = useState<SecurityOtpStep>(SecurityOtpStep.FORM);
+  const [otpCode, setOtpCode] = useState<string>('');
+  const [otpTargetEmail, setOtpTargetEmail] = useState<string>('');
+  const [otpRequesting, setOtpRequesting] = useState<boolean>(false);
+  const [otpCooldown, setOtpCooldown] = useState<number>(0);
+  const [otpIssuedSeq, setOtpIssuedSeq] = useState<number>(0);
+  const [otpValidityMinutes, setOtpValidityMinutes] = useState<number>(OtpTiming.VALIDITY_MINUTES);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setOtpCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [otpCooldown]);
 
   useEffect(() => {
     if (user) {
@@ -60,12 +99,12 @@ export const UserProfilePage: React.FC = () => {
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileForm.fullName.trim()) {
-      showToast('Họ và tên không được để trống.', 'error');
+      showToast(SecurityMessage.FULL_NAME_REQUIRED, 'error');
       return;
     }
     const cleanPhone = profileForm.phone?.trim() || '';
-    if (cleanPhone && !/^(0|\+84)[0-9]{8,10}$/.test(cleanPhone)) {
-      showToast('Số điện thoại không đúng định dạng Việt Nam (VD: 0912345678 hoặc +84912345678).', 'error');
+    if (cleanPhone && !/^(0|\+84)[0-9]{9,10}$/.test(cleanPhone)) {
+      showToast(SecurityMessage.INVALID_PHONE, 'error');
       return;
     }
     try {
@@ -75,87 +114,134 @@ export const UserProfilePage: React.FC = () => {
         phone: cleanPhone || undefined,
       });
       await refreshProfile();
-      showToast('Đã cập nhật thông tin cá nhân thành công!', 'success');
+      showToast(SecurityMessage.PROFILE_UPDATE_SUCCESS, 'success');
     } catch (err) {
-      showToast(extractErrorMessage(err, 'Không thể cập nhật thông tin cá nhân.'), 'error');
+      showToast(extractErrorMessage(err, SecurityMessage.PROFILE_UPDATE_ERROR), 'error');
     } finally {
       setProfileLoading(false);
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validatePasswordForm = (): boolean => {
     if (!passwordForm.currentPassword) {
-      showToast('Vui lòng nhập mật khẩu hiện tại.', 'error');
-      return;
+      showToast(SecurityMessage.CURRENT_PASSWORD_REQUIRED, 'error');
+      return false;
     }
-    if (passwordForm.newPassword.length < 6) {
-      showToast('Mật khẩu mới phải có ít nhất 6 ký tự.', 'error');
-      return;
+    if (
+      passwordForm.newPassword.trim().length < 6 ||
+      passwordForm.newPassword !== passwordForm.newPassword.trim()
+    ) {
+      showToast(SecurityMessage.INVALID_PASSWORD_FORMAT, 'error');
+      return false;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      showToast('Xác nhận mật khẩu mới không khớp.', 'error');
-      return;
+      showToast(SecurityMessage.CONFIRM_PASSWORD_MISMATCH, 'error');
+      return false;
     }
     if (passwordForm.currentPassword === passwordForm.newPassword) {
-      showToast('Mật khẩu mới không được trùng với mật khẩu hiện tại.', 'error');
+      showToast(SecurityMessage.NEW_PASSWORD_SAME_AS_CURRENT, 'error');
+      return false;
+    }
+    return true;
+  };
+
+  const handleRequestAdminOtp = async (isResend = false) => {
+    if (!validatePasswordForm()) return;
+    try {
+      setOtpRequesting(true);
+      const res = await userService.requestChangePasswordOtp(passwordForm.currentPassword);
+      setOtpTargetEmail(res?.email || user?.email || '');
+      setOtpStep(SecurityOtpStep.VERIFY_OTP);
+      if (!isResend) {
+        setOtpCode('');
+      }
+      setOtpCooldown(OtpTiming.RESEND_COOLDOWN_SECONDS);
+      setOtpValidityMinutes(res?.expiresInMinutes || OtpTiming.VALIDITY_MINUTES);
+      setOtpIssuedSeq((seq) => seq + 1);
+      showToast(formatOtpSentToast(res?.email || user?.email), 'success');
+    } catch (err) {
+      showToast(extractErrorMessage(err, SecurityMessage.OTP_REQUEST_ERROR), 'error');
+    } finally {
+      setOtpRequesting(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validatePasswordForm()) return;
+
+    if (needsEmailOtp && otpStep === SecurityOtpStep.FORM) {
+      await handleRequestAdminOtp(false);
       return;
+    }
+
+    if (needsEmailOtp) {
+      const cleanOtp = otpCode.trim();
+      if (!/^\d{6}$/.test(cleanOtp)) {
+        showToast(SecurityMessage.OTP_INVALID_FORMAT, 'error');
+        return;
+      }
     }
 
     try {
       setPasswordLoading(true);
-      await userService.changePassword(passwordForm);
-      showToast('Đổi mật khẩu thành công! Vui lòng ghi nhớ mật khẩu mới.', 'success');
+      const payload: ChangePasswordPayload = needsEmailOtp
+        ? { ...passwordForm, otpCode: otpCode.trim() }
+        : passwordForm;
+      await userService.changePassword(payload);
+      showToast(SecurityMessage.CHANGE_PASSWORD_SUCCESS, 'success');
       setPasswordForm({
         currentPassword: '',
         newPassword: '',
         confirmPassword: '',
       });
+      setOtpCode('');
+      setOtpStep(SecurityOtpStep.FORM);
+      setOtpCooldown(0);
     } catch (err) {
-      showToast(extractErrorMessage(err, 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.'), 'error');
+      showToast(
+        extractErrorMessage(
+          err,
+          needsEmailOtp
+            ? SecurityMessage.ADMIN_CHANGE_PASSWORD_ERROR
+            : SecurityMessage.CHANGE_PASSWORD_ERROR
+        ),
+        'error'
+      );
     } finally {
       setPasswordLoading(false);
     }
   };
 
   const getRoleBadge = (role?: Role) => {
+    const meta = getRoleMeta(role);
     switch (role) {
-      case 'ROLE_ADMIN':
+      case UserRole.ADMIN:
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200 px-3 py-1 text-xs font-bold">
             <Shield className="h-3.5 w-3.5 text-purple-700" />
-            <span>Quản trị viên (ADMIN)</span>
+            <span>{meta.badgeLabel}</span>
           </span>
         );
-      case 'ROLE_EMPLOYEE':
+      case UserRole.EMPLOYEE:
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1 text-xs font-bold">
             <Briefcase className="h-3.5 w-3.5 text-blue-700" />
-            <span>Nhân sự điều phối / Bếp</span>
+            <span>{meta.badgeLabel}</span>
           </span>
         );
-      case 'ROLE_USER':
+      case UserRole.USER:
       default:
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-bold">
             <Users className="h-3.5 w-3.5 text-emerald-700" />
-            <span>Khách hàng thành viên</span>
+            <span>{meta.badgeLabel}</span>
           </span>
         );
     }
   };
 
-  const getRoleLabel = (role?: Role) => {
-    switch (role) {
-      case 'ROLE_ADMIN':
-        return 'Quản trị viên';
-      case 'ROLE_EMPLOYEE':
-        return 'Nhân viên điều phối';
-      case 'ROLE_USER':
-      default:
-        return 'Khách hàng thành viên';
-    }
-  };
+  const getRoleLabel = (role?: Role) => getRoleMeta(role).label;
 
   const formatDate = (isoStr?: string | null) => {
     if (!isoStr) return '—';
@@ -332,89 +418,178 @@ export const UserProfilePage: React.FC = () => {
             <div>
               <h2 className="text-base font-bold text-stone-900 mb-1">Đổi mật khẩu tài khoản</h2>
               <p className="text-xs text-stone-500">
-                Vui lòng cung cấp mật khẩu hiện tại và tạo mật khẩu mới an toàn có ít nhất 6 ký tự.
+                {needsEmailOtp
+                  ? 'Quản trị viên cần xác thực mã OTP qua email khi đổi mật khẩu.'
+                  : 'Nhập mật khẩu hiện tại và tạo mật khẩu mới tối thiểu 6 ký tự.'}
               </p>
             </div>
 
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Mật khẩu hiện tại <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showCurrentPass ? 'text' : 'password'}
-                    required
-                    value={passwordForm.currentPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                    placeholder="Nhập mật khẩu hiện đang dùng"
-                    className="w-full text-xs rounded-xl border border-stone-200 px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 bg-stone-50/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPass(!showCurrentPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                  >
-                    {showCurrentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+            {needsEmailOtp && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
+                <ShieldCheck className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Bảo mật 2 lớp qua Email OTP</p>
+                  <p className="text-[11px] text-amber-900/90 mt-0.5">
+                    Mã OTP sẽ gửi tới email{' '}
+                    <span className="font-mono font-semibold">{user?.email}</span>.
+                  </p>
                 </div>
               </div>
+            )}
 
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Mật khẩu mới <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
+            {needsEmailOtp && otpStep === SecurityOtpStep.VERIFY_OTP ? (
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-emerald-700 shrink-0" />
+                  <span>
+                    Đã gửi mã OTP đến <strong className="font-mono">{otpTargetEmail || user?.email}</strong>
+                  </span>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="adminChangePasswordOtp" className="text-xs font-bold text-stone-700">
+                      Mã xác thực OTP <span className="text-rose-500">*</span>
+                    </label>
+                    <OtpExpiryNotice
+                      resetTrigger={otpIssuedSeq}
+                      validityMinutes={otpValidityMinutes}
+                    />
+                  </div>
                   <input
-                    type={showNewPass ? 'text' : 'password'}
+                    id="adminChangePasswordOtp"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    autoFocus
                     required
-                    minLength={6}
-                    value={passwordForm.newPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    placeholder="Tối thiểu 6 ký tự"
-                    className="w-full text-xs rounded-xl border border-stone-200 px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 bg-stone-50/50"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Nhập 6 chữ số OTP"
+                    className="w-full text-center tracking-[0.4em] font-mono text-lg font-bold py-3 px-4 rounded-xl border border-stone-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 focus:outline-none bg-stone-50/40 text-stone-900"
                   />
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <button
+                      type="button"
+                      disabled={otpCooldown > 0 || otpRequesting}
+                      onClick={() => handleRequestAdminOtp(true)}
+                      className="inline-flex items-center gap-1.5 font-semibold text-amber-700 hover:text-amber-800 disabled:text-stone-400 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {otpRequesting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {otpCooldown > 0 ? `Gửi lại sau ${otpCooldown}s` : 'Gửi lại mã OTP'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOtpStep(SecurityOtpStep.FORM);
+                        setOtpCode('');
+                      }}
+                      className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-800 font-medium cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Quay lại sửa mật khẩu</span>
+                    </button>
+                  </div>
+
                   <button
-                    type="button"
-                    onClick={() => setShowNewPass(!showNewPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                    type="submit"
+                    disabled={passwordLoading || otpCode.length !== 6}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
                   >
-                    {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {passwordLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                    <span>{passwordLoading ? 'Đang cập nhật...' : 'Xác nhận OTP & Cập nhật'}</span>
                   </button>
                 </div>
-              </div>
+              </form>
+            ) : (
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
+                    Mật khẩu hiện tại <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showCurrentPass ? 'text' : 'password'}
+                      required
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                      placeholder="Nhập mật khẩu hiện đang dùng"
+                      className="w-full text-xs rounded-xl border border-stone-200 px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 bg-stone-50/50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPass(!showCurrentPass)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                    >
+                      {showCurrentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Xác nhận mật khẩu mới <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="password"
+                <PasswordStrength
+                  id="profileNewPassword"
+                  label="Mật khẩu mới *"
+                  value={passwordForm.newPassword}
+                  onValueChange={(next) => setPasswordForm({ ...passwordForm, newPassword: next })}
                   required
-                  value={passwordForm.confirmPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  placeholder="Nhập lại mật khẩu mới vừa gõ"
-                  className="w-full text-xs rounded-xl border border-stone-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 bg-stone-50/50"
+                  minLength={6}
+                  placeholder="Tối thiểu 6 ký tự"
+                  shortLength={6}
+                  rules={changePasswordRules}
+                  messages={vietnamesePasswordStrengthMessages}
                 />
-              </div>
 
-              <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl text-[11px] text-stone-600 space-y-1">
-                <p className="font-bold text-stone-800">Quy tắc mật khẩu an toàn:</p>
-                <p>• Độ dài tối thiểu 6 ký tự, khuyến khích kết hợp chữ hoa, chữ thường và chữ số.</p>
-                <p>• Mật khẩu mới không được trùng với mật khẩu đang sử dụng hiện tại.</p>
-              </div>
+                <ConfirmPasswordField
+                  id="profileConfirmPassword"
+                  label="Xác nhận mật khẩu mới"
+                  value={passwordForm.confirmPassword}
+                  onChange={(val) => setPasswordForm({ ...passwordForm, confirmPassword: val })}
+                  passwordToMatch={passwordForm.newPassword}
+                  placeholder="Nhập lại mật khẩu mới vừa gõ"
+                  labelClassName="block text-xs font-bold text-stone-700 mb-1.5"
+                  inputClassName="w-full text-xs rounded-xl border border-stone-200 px-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 bg-stone-50/50"
+                />
 
-              <div className="pt-2 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
-                >
-                  <Lock className="h-4 w-4" />
-                  <span>{passwordLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>
-                </button>
-              </div>
-            </form>
+                <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl text-[11px] text-stone-600 space-y-1">
+                  <p className="font-bold text-stone-800">Quy tắc mật khẩu an toàn:</p>
+                  <p>• Độ dài tối thiểu 6 ký tự, khuyến khích kết hợp chữ hoa, chữ thường và chữ số.</p>
+                  <p>• Mật khẩu mới không được trùng với mật khẩu đang sử dụng hiện tại.</p>
+                  {needsEmailOtp && (
+                    <p>• Quản trị viên cần nhập mã OTP 6 số gửi qua email ở bước tiếp theo.</p>
+                  )}
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={needsEmailOtp ? otpRequesting : passwordLoading}
+                    className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-5 py-2.5 text-xs font-bold shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
+                  >
+                    {needsEmailOtp ? (
+                      <>
+                        {otpRequesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                        <span>{otpRequesting ? 'Đang gửi mã OTP...' : 'Gửi mã OTP qua email'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="h-4 w-4" />
+                        <span>{passwordLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         )}
       </div>

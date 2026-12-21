@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { savedMenuService } from '../services/savedMenuService';
+import { openChatbotWidget } from '../services/chatbotService';
 import type { SavedMenuResponse } from '../services/types';
 import { useToast } from '../hooks/useToast';
 import { extractErrorMessage } from '../services/apiClient';
@@ -121,13 +122,14 @@ export const MySavedMenusPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/ai-menu"
-            className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2.5 text-xs font-semibold text-stone-800 transition-colors"
+          <button
+            type="button"
+            onClick={() => openChatbotWidget({ openAdvisorPanel: true })}
+            className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2.5 text-xs font-semibold text-stone-800 transition-colors cursor-pointer"
           >
             <Sparkles className="h-4 w-4 text-amber-700" />
             <span>Gợi ý thực đơn AI</span>
-          </Link>
+          </button>
           <Link
             to="/menu-builder"
             className="inline-flex items-center gap-2 rounded-xl bg-amber-700 hover:bg-amber-800 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
@@ -161,13 +163,14 @@ export const MySavedMenusPage: React.FC = () => {
               <Plus className="h-4 w-4" />
               <span>Tự chọn món ngay</span>
             </Link>
-            <Link
-              to="/ai-menu"
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-semibold text-stone-800"
+            <button
+              type="button"
+              onClick={() => openChatbotWidget({ openAdvisorPanel: true })}
+              className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-5 py-2.5 text-xs font-semibold text-stone-800 cursor-pointer"
             >
               <Sparkles className="h-4 w-4 text-amber-700" />
               <span>Thử gợi ý AI</span>
-            </Link>
+            </button>
           </div>
         </div>
       ) : (
@@ -203,7 +206,7 @@ export const MySavedMenusPage: React.FC = () => {
                       </span>
                       {menu.defaultTableCount && (
                         <span className="text-[11px] font-medium text-stone-500">
-                          • Dự kiến {menu.defaultTableCount} bàn ({menu.defaultGuestCount || menu.defaultTableCount * 10} khách)
+                          • Dự kiến {menu.defaultTableCount} bàn ({menu.defaultGuestCount || menu.defaultTableCount * (menu.defaultGuestsPerTable === 10 ? 10 : 6)} khách)
                         </span>
                       )}
                     </div>

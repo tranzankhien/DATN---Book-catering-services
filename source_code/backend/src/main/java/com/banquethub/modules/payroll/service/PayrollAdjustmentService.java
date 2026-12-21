@@ -3,6 +3,7 @@ package com.banquethub.modules.payroll.service;
 import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.employees.entity.Employee;
+import com.banquethub.modules.employees.entity.EmployeeStatus;
 import com.banquethub.modules.employees.repository.EmployeeRepository;
 import com.banquethub.modules.payroll.dto.CreatePayrollAdjustmentRequest;
 import com.banquethub.modules.payroll.dto.PayrollAdjustmentDto;
@@ -69,6 +70,10 @@ public class PayrollAdjustmentService {
 
         Employee employee = employeeRepository.findById(request.employeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân viên với ID: " + request.employeeId()));
+
+        if (employee.getStatus() != EmployeeStatus.ACTIVE) {
+            throw new BusinessValidationException("Không thể thêm khoản điều chỉnh lương cho nhân viên đang ngừng hoạt động.");
+        }
 
         if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessValidationException("Số tiền điều chỉnh phải lớn hơn 0.");

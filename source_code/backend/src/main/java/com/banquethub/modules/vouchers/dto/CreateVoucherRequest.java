@@ -2,6 +2,7 @@ package com.banquethub.modules.vouchers.dto;
 
 import com.banquethub.modules.vouchers.entity.DiscountType;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -28,6 +29,7 @@ public class CreateVoucherRequest {
     @DecimalMin(value = "0.01", message = "Giá trị giảm phải lớn hơn 0")
     private BigDecimal discountValue;
 
+    @DecimalMin(value = "0.00", message = "Số tiền giảm tối đa không được âm")
     private BigDecimal maxDiscountAmount;
 
     @DecimalMin(value = "0.00", message = "Giá trị đơn tối thiểu không được âm")
@@ -35,7 +37,9 @@ public class CreateVoucherRequest {
 
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
+    @Min(value = 1, message = "Tổng lượt sử dụng tối đa phải từ 1 trở lên")
     private Integer usageLimit;
+    @Min(value = 1, message = "Giới hạn lượt dùng mỗi khách phải từ 1 trở lên")
     private Integer limitPerUser = 1;
     private Boolean isActive = true;
 

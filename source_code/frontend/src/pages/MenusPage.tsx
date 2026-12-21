@@ -66,14 +66,19 @@ export const MenusPage: React.FC = () => {
       );
     });
 
+    const getMenuPrice = (m: MenuDto) =>
+      guestsPerTableView === 10
+        ? (m.pricePerTable10 ?? m.pricePerTable)
+        : (m.pricePerTable6 ?? m.pricePerTable);
+
     if (sortBy === 'price-asc') {
-      list = [...list].sort((a, b) => a.pricePerTable - b.pricePerTable);
+      list = [...list].sort((a, b) => getMenuPrice(a) - getMenuPrice(b));
     } else if (sortBy === 'price-desc') {
-      list = [...list].sort((a, b) => b.pricePerTable - a.pricePerTable);
+      list = [...list].sort((a, b) => getMenuPrice(b) - getMenuPrice(a));
     }
 
     return list;
-  }, [menus, keyword, sortBy]);
+  }, [menus, keyword, sortBy, guestsPerTableView]);
 
   const {
     currentPage,

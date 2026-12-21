@@ -24,12 +24,22 @@ public class ResetPasswordRequest {
     @Schema(description = "Mật khẩu mới", example = "NewPassword123@")
     private String newPassword;
 
+    @Schema(description = "Nhập lại mật khẩu mới", example = "NewPassword123@")
+    private String confirmPassword;
+
     public ResetPasswordRequest() {}
 
     public ResetPasswordRequest(String email, String code, String newPassword) {
         this.email = email;
         this.code = code;
         this.newPassword = newPassword;
+    }
+
+    public ResetPasswordRequest(String email, String code, String newPassword, String confirmPassword) {
+        this.email = email;
+        this.code = code;
+        this.newPassword = newPassword;
+        this.confirmPassword = confirmPassword;
     }
 
     public String getEmail() {
@@ -54,5 +64,13 @@ public class ResetPasswordRequest {
 
     public void setNewPassword(String newPassword) {
         this.newPassword = newPassword;
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
     }
 }

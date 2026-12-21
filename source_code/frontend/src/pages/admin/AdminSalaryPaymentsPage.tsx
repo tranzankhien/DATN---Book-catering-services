@@ -91,10 +91,7 @@ export const AdminSalaryPaymentsPage: React.FC = () => {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl">
-            <DollarSign className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Tổng giải ngân lương</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">
@@ -103,10 +100,7 @@ export const AdminSalaryPaymentsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xl">
-            <Building2 className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Chuyển khoản ngân hàng</p>
             <p className="text-2xl font-extrabold text-blue-700 mt-0.5 tabular-nums">
@@ -115,10 +109,7 @@ export const AdminSalaryPaymentsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl">
-            <Wallet className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Tiền mặt tại quỹ</p>
             <p className="text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">

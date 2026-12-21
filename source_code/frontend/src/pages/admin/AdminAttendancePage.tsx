@@ -351,10 +351,7 @@ export const AdminAttendancePage: React.FC = () => {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl shrink-0">
-            <Building2 className="h-5 w-5" />
-          </div>
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Nhân sự chấm công</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">
@@ -363,10 +360,7 @@ export const AdminAttendancePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl shrink-0">
-            <Clock className="h-5 w-5" />
-          </div>
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Tổng công thực tế</p>
             <p className="text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
@@ -375,10 +369,7 @@ export const AdminAttendancePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-xl shrink-0">
-            <Percent className="h-5 w-5" />
-          </div>
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Tỷ lệ chuyên cần</p>
             <p className="text-2xl font-extrabold text-sky-700 mt-0.5 tabular-nums">
@@ -387,10 +378,7 @@ export const AdminAttendancePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-xl shrink-0">
-            <FileSpreadsheet className="h-5 w-5" />
-          </div>
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Quy ước ký hiệu</p>
             <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-semibold">

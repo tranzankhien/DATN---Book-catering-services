@@ -23,6 +23,11 @@ import { LoadingState, ErrorState } from '../../components/StatusStates';
 import { extractErrorMessage } from '../../services/apiClient';
 import { Pagination } from '../../components/common/Pagination';
 import { subscribeOrderUpdated } from '../../lib/orderEvents';
+import {
+  DateRangePicker,
+  parseIsoDateRange,
+  toIsoDateString,
+} from '@/components/arc/date-range-picker/date-range-picker';
 
 export const AdminOrdersPage: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +78,7 @@ export const AdminOrdersPage: React.FC = () => {
         awaitingPayment: awaitingPayment || undefined,
         hasCancellationRequest: hasCancellationRequest || undefined,
         fromDate: fromDate ? `${fromDate}T00:00:00+07:00` : undefined,
-        toDate: toDate ? `${toDate}T23:59:59+07:00` : undefined,
+        toDate: toDate ? `${toDate}T23:59:59.999999+07:00` : undefined,
         page,
         size: pageSize,
       });
@@ -229,11 +234,10 @@ export const AdminOrdersPage: React.FC = () => {
                 setSearch(next);
                 setPage(0);
               }}
-              className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-center ${
-                hasCancellationRequest
-                  ? 'border border-rose-300 bg-white text-rose-800 hover:bg-rose-100'
-                  : 'bg-rose-700 text-white hover:bg-rose-800'
-              }`}
+              className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-center ${hasCancellationRequest
+                ? 'border border-rose-300 bg-white text-rose-800 hover:bg-rose-100'
+                : 'bg-rose-700 text-white hover:bg-rose-800'
+                }`}
             >
               {hasCancellationRequest ? 'Hiển thị tất cả đơn' : `Lọc ${openCancelRequests.length} đơn yêu cầu hủy`}
             </button>
@@ -259,8 +263,8 @@ export const AdminOrdersPage: React.FC = () => {
 
       {/* Filter Toolbar */}
       <div className="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[220px]">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
             <input
               type="text"
@@ -300,26 +304,15 @@ export const AdminOrdersPage: React.FC = () => {
             <option value="EXPIRED">Hết hạn (EXPIRED)</option>
           </select>
 
-          <input
-            type="date"
-            placeholder="Từ ngày"
-            value={fromDate}
-            onChange={(e) => {
-              setFromDate(e.target.value);
+          <DateRangePicker
+            label="Khoảng ngày tổ chức"
+            placeholder="Chọn khoảng ngày tiệc"
+            value={parseIsoDateRange(fromDate, toDate)}
+            onChange={(range) => {
+              setFromDate(toIsoDateString(range.start));
+              setToDate(toIsoDateString(range.end));
               setPage(0);
             }}
-            className="px-3.5 py-2.5 text-xs rounded-xl border border-stone-200 bg-white text-stone-700 focus:outline-none focus:border-amber-600 shadow-xs tabular-nums"
-          />
-
-          <input
-            type="date"
-            placeholder="Đến ngày"
-            value={toDate}
-            onChange={(e) => {
-              setToDate(e.target.value);
-              setPage(0);
-            }}
-            className="px-3.5 py-2.5 text-xs rounded-xl border border-stone-200 bg-white text-stone-700 focus:outline-none focus:border-amber-600 shadow-xs tabular-nums"
           />
 
           <button
@@ -334,15 +327,30 @@ export const AdminOrdersPage: React.FC = () => {
               setSearch(next);
               setPage(0);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
-              hasCancellationRequest
-                ? 'border-rose-400 bg-rose-600 text-white shadow-xs'
-                : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-800'
-            }`}
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${hasCancellationRequest
+              ? 'border-rose-400 bg-rose-600 text-white shadow-xs'
+              : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-800'
+              }`}
           >
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             <span>Yêu cầu hủy ({openCancelRequests.length})</span>
           </button>
+
+          {(keyword || orderStatus || fromDate || toDate || hasCancellationRequest) && (
+            <button
+              type="button"
+              onClick={() => {
+                setKeyword('');
+                setFromDate('');
+                setToDate('');
+                setSearch({});
+                setPage(0);
+              }}
+              className="text-[11px] font-bold text-amber-700 hover:underline cursor-pointer ml-auto"
+            >
+              Xóa bộ lọc
+            </button>
+          )}
         </div>
       </div>
 
@@ -388,11 +396,10 @@ export const AdminOrdersPage: React.FC = () => {
                   return (
                     <tr
                       key={ord.id}
-                      className={`transition-colors group cursor-pointer ${
-                        hasOpenCancel
-                          ? 'bg-rose-50/45 hover:bg-rose-50/80 border-l-4 border-l-rose-600'
-                          : 'hover:bg-amber-50/30'
-                      }`}
+                      className={`transition-colors group cursor-pointer ${hasOpenCancel
+                        ? 'bg-rose-50/45 hover:bg-rose-50/80 border-l-4 border-l-rose-600'
+                        : 'hover:bg-amber-50/30'
+                        }`}
                       onClick={() => navigate(`/admin/orders/${ord.id}`)}
                     >
                       <td className="py-3.5 px-4 font-bold text-stone-900 bg-stone-50/40 whitespace-nowrap tabular-nums">
@@ -454,11 +461,10 @@ export const AdminOrdersPage: React.FC = () => {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <Link
                           to={`/admin/orders/${ord.id}`}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                            hasOpenCancel
-                              ? 'border-rose-300 bg-rose-600 text-white hover:bg-rose-700'
-                              : 'border-stone-200 hover:bg-amber-50 hover:text-amber-900 text-stone-600'
-                          }`}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${hasOpenCancel
+                            ? 'border-rose-300 bg-rose-600 text-white hover:bg-rose-700'
+                            : 'border-stone-200 hover:bg-amber-50 hover:text-amber-900 text-stone-600'
+                            }`}
                         >
                           <Eye className="h-3 w-3" />
                           <span>{hasOpenCancel ? 'Xử lý hủy' : 'Chi tiết'}</span>

@@ -1,0 +1,44 @@
+[
+  {
+    "route": "/dishes",
+    "ttfbMs": 4,
+    "domContentLoadedMs": 2905.5,
+    "loadEventMs": 2907.8,
+    "readyVisibleMs": 3825
+  },
+  {
+    "route": "/menus",
+    "ttfbMs": 1.4,
+    "domContentLoadedMs": 23.3,
+    "loadEventMs": 23.3,
+    "readyVisibleMs": 893
+  },
+  {
+    "route": "/admin/dashboard",
+    "ttfbMs": 5.1,
+    "domContentLoadedMs": 28,
+    "loadEventMs": 29.3,
+    "readyVisibleMs": 920
+  },
+  {
+    "route": "/admin/inventory/ingredients",
+    "ttfbMs": 1.4,
+    "domContentLoadedMs": 25.7,
+    "loadEventMs": 25.7,
+    "readyVisibleMs": 906
+  },
+  {
+    "route": "/admin/inventory/exports",
+    "ttfbMs": 0.9,
+    "domContentLoadedMs": 15.2,
+    "loadEventMs": 16.3,
+    "readyVisibleMs": 859
+  },
+  {
+    "route": "/admin/orders",
+    "ttfbMs": 4.9,
+    "domContentLoadedMs": 32.6,
+    "loadEventMs": 32.6,
+    "readyVisibleMs": 890
+  }
+]

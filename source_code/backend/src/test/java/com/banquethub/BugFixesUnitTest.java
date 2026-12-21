@@ -1,8 +1,10 @@
 package com.banquethub;
 
 import com.banquethub.common.exception.BusinessValidationException;
+import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.modules.auth.dto.ForgotPasswordRequest;
 import com.banquethub.modules.auth.dto.ResetPasswordRequest;
+import com.banquethub.modules.auth.dto.VerifyResetOtpRequest;
 import com.banquethub.modules.auth.service.AuthService;
 import com.banquethub.modules.catalog.repository.DishRepository;
 import com.banquethub.modules.menus.repository.MenuRepository;
@@ -186,26 +188,41 @@ class BugFixesUnitTest {
 
         AuthService authService = new AuthService(userRepo, encoder, jwtProvider, null, null);
 
-        // Quên mật khẩu: email không tồn tại vẫn trả thông báo an toàn, không rò rỉ dữ liệu
+        // Quên mật khẩu: email không tồn tại phải báo lỗi riêng (404 ResourceNotFoundException)
         when(userRepo.findByEmailIgnoreCase("nonexistent@banquethub.vn")).thenReturn(Optional.empty());
-        String forgotMsg = authService.forgotPassword(new ForgotPasswordRequest("nonexistent@banquethub.vn"));
-        assertThat(forgotMsg).contains("Nếu địa chỉ email tồn tại");
+        assertThatThrownBy(() -> authService.forgotPassword(new ForgotPasswordRequest("nonexistent@banquethub.vn")))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Email chưa được đăng ký trong hệ thống");
 
-        // Đặt lại mật khẩu: kiểm tra mã OTP sai
+        // Email tồn tại -> gửi OTP và trả thông báo xác nhận trực tiếp
         User user = new User();
         user.setEmail("user@banquethub.vn");
         user.setActive(true);
+        when(userRepo.findByEmailIgnoreCase("user@banquethub.vn")).thenReturn(Optional.of(user));
+        String forgotMsg = authService.forgotPassword(new ForgotPasswordRequest("user@banquethub.vn"));
+        assertThat(forgotMsg).contains("user@banquethub.vn").doesNotContain("Nếu địa chỉ email tồn tại");
+
         user.setVerificationCode("999999");
         user.setVerificationExpiresAt(OffsetDateTime.now(VN_ZONE).plusMinutes(15));
-        when(userRepo.findByEmailIgnoreCase("user@banquethub.vn")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.resetPassword(new ResetPasswordRequest("user@banquethub.vn", "000000", "NewPass@123")))
+        // Xác thực OTP bước 2 trước khi sang bước đặt lại mật khẩu
+        assertThatThrownBy(() -> authService.verifyResetOtp(new VerifyResetOtpRequest("user@banquethub.vn", "000000")))
                 .isInstanceOf(BadCredentialsException.class)
                 .hasMessageContaining("Mã xác thực OTP không chính xác");
 
-        // Đặt lại mật khẩu: mã OTP đúng -> cập nhật thành công
+        String verifyMsg = authService.verifyResetOtp(new VerifyResetOtpRequest("user@banquethub.vn", "999999"));
+        assertThat(verifyMsg).contains("Xác thực mã OTP thành công");
+        assertThat(user.getVerificationCode()).isEqualTo("999999");
+
+        // Đặt lại mật khẩu bước 3: kiểm tra xác nhận mật khẩu không khớp & thành công
+        assertThatThrownBy(() -> authService.resetPassword(
+                new ResetPasswordRequest("user@banquethub.vn", "999999", "NewPass@123", "Mismatch@123")))
+                .isInstanceOf(BusinessValidationException.class)
+                .hasMessageContaining("Xác nhận mật khẩu mới không khớp");
+
         when(encoder.encode("NewPass@123")).thenReturn("hashedPassword123");
-        String resetSuccessMsg = authService.resetPassword(new ResetPasswordRequest("user@banquethub.vn", "999999", "NewPass@123"));
+        String resetSuccessMsg = authService.resetPassword(
+                new ResetPasswordRequest("user@banquethub.vn", "999999", "NewPass@123", "NewPass@123"));
         assertThat(resetSuccessMsg).contains("Đặt lại mật khẩu thành công");
         assertThat(user.getPasswordHash()).isEqualTo("hashedPassword123");
         assertThat(user.getVerificationCode()).isNull();

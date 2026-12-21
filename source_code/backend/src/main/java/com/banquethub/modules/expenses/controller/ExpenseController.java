@@ -1,6 +1,7 @@
 package com.banquethub.modules.expenses.controller;
 
 import com.banquethub.common.dto.ApiResponse;
+import com.banquethub.common.security.CustomUserDetails;
 import com.banquethub.modules.expenses.dto.ExpenseRequest;
 import com.banquethub.modules.expenses.dto.ExpenseResponse;
 import com.banquethub.modules.expenses.dto.ExpenseSummaryResponse;
@@ -8,6 +9,7 @@ import com.banquethub.modules.expenses.entity.ExpenseCategory;
 import com.banquethub.modules.expenses.entity.ExpensePaymentStatus;
 import com.banquethub.modules.expenses.service.ExpenseService;
 import com.banquethub.modules.users.entity.User;
+import com.banquethub.modules.users.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,9 +32,18 @@ import java.util.Map;
 public class ExpenseController {
 
     private final ExpenseService expenseService;
+    private final UserRepository userRepository;
 
-    public ExpenseController(ExpenseService expenseService) {
+    public ExpenseController(ExpenseService expenseService, UserRepository userRepository) {
         this.expenseService = expenseService;
+        this.userRepository = userRepository;
+    }
+
+    private User resolveUser(CustomUserDetails userDetails) {
+        if (userDetails == null || userDetails.getId() == null) {
+            return null;
+        }
+        return userRepository.findById(userDetails.getId()).orElse(null);
     }
 
     @GetMapping
@@ -81,9 +92,9 @@ public class ExpenseController {
     @PostMapping
     public ResponseEntity<ApiResponse<ExpenseResponse>> createExpense(
             @Valid @RequestBody ExpenseRequest request,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ExpenseResponse created = expenseService.createExpense(request, currentUser);
+        ExpenseResponse created = expenseService.createExpense(request, resolveUser(userDetails));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(created, "Thêm khoản chi phí vận hành mới thành công"));
     }
@@ -92,18 +103,18 @@ public class ExpenseController {
     public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpense(
             @PathVariable Long id,
             @Valid @RequestBody ExpenseRequest request,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ExpenseResponse updated = expenseService.updateExpense(id, request, currentUser);
+        ExpenseResponse updated = expenseService.updateExpense(id, request, resolveUser(userDetails));
         return ResponseEntity.ok(ApiResponse.success(updated, "Cập nhật khoản chi phí thành công"));
     }
 
     @PatchMapping("/{id}/pay")
     public ResponseEntity<ApiResponse<ExpenseResponse>> markAsPaid(
             @PathVariable Long id,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ExpenseResponse paid = expenseService.markAsPaid(id, currentUser);
+        ExpenseResponse paid = expenseService.markAsPaid(id, resolveUser(userDetails));
         return ResponseEntity.ok(ApiResponse.success(paid, "Ghi nhận thanh toán chi phí thành công"));
     }
 

@@ -102,17 +102,33 @@ public class CustomerSavedMenuService {
     @Transactional
     public SavedMenuResponse updateSavedMenu(Long id, UpsertSavedMenuRequest request, Long userId) {
         CustomerSavedMenu menu = findOwnedMenu(id, userId);
+        int prevTables = menu.getDefaultTableCount() != null ? menu.getDefaultTableCount() : 5;
+        int prevGuestsPerTable = menu.getDefaultGuestsPerTable() != null ? menu.getDefaultGuestsPerTable() : 6;
         int resolvedTables = request.getDefaultTableCount() != null
                 ? request.getDefaultTableCount()
-                : (menu.getDefaultTableCount() != null ? menu.getDefaultTableCount() : 5);
+                : prevTables;
         Integer rawGuestsPerTable = request.getDefaultGuestsPerTable();
-        int resolvedGuestsPerTable = rawGuestsPerTable != null
-                ? TableScalingUtils.normalizeGuestsPerTable(rawGuestsPerTable)
-                : (menu.getDefaultGuestsPerTable() != null ? menu.getDefaultGuestsPerTable() : 6);
-        int resolvedGuests = request.getDefaultGuestCount() != null
-                ? request.getDefaultGuestCount()
-                : (menu.getDefaultGuestCount() != null ? menu.getDefaultGuestCount() : resolvedTables * resolvedGuestsPerTable);
-        TableScalingUtils.validateGuestCount(resolvedTables, rawGuestsPerTable, resolvedGuests);
+        int resolvedGuestsPerTable;
+        if (rawGuestsPerTable != null) {
+            resolvedGuestsPerTable = TableScalingUtils.normalizeGuestsPerTable(rawGuestsPerTable);
+        } else if (prevGuestsPerTable != 10
+                && request.getDefaultGuestCount() != null
+                && request.getDefaultGuestCount() >= resolvedTables * 8
+                && request.getDefaultGuestCount() <= resolvedTables * 12) {
+            resolvedGuestsPerTable = 10;
+        } else {
+            resolvedGuestsPerTable = prevGuestsPerTable;
+        }
+        boolean tableConfigChanged = resolvedTables != prevTables || resolvedGuestsPerTable != prevGuestsPerTable;
+        int resolvedGuests;
+        if (request.getDefaultGuestCount() != null) {
+            resolvedGuests = request.getDefaultGuestCount();
+        } else if (tableConfigChanged || menu.getDefaultGuestCount() == null) {
+            resolvedGuests = resolvedTables * resolvedGuestsPerTable;
+        } else {
+            resolvedGuests = menu.getDefaultGuestCount();
+        }
+        TableScalingUtils.validateGuestCount(resolvedTables, resolvedGuestsPerTable, resolvedGuests);
         validateItems(request.getItems());
 
         Set<Long> existingDishIds = menu.getItems().stream()
@@ -191,8 +207,11 @@ public class CustomerSavedMenuService {
             if (dish == null) {
                 throw new ResourceNotFoundException("Không tìm thấy món ăn với ID: " + req.getDishId());
             }
-            if (dish.getStatus() != DishStatus.ACTIVE && !existingDishIds.contains(dish.getId())) {
-                throw new BusinessValidationException("Món '" + dish.getName() + "' hiện đang ngừng phục vụ, không thể lưu mới vào thực đơn.");
+            boolean dishAvailable = dish.getStatus() == DishStatus.ACTIVE
+                    && dish.getCategory() != null
+                    && dish.getCategory().isActive();
+            if (!dishAvailable && !existingDishIds.contains(dish.getId())) {
+                throw new BusinessValidationException("Món '" + dish.getName() + "' hiện đang ngừng phục vụ hoặc thuộc danh mục đã ẩn, không thể lưu mới vào thực đơn.");
             }
 
             CustomerSavedMenuItem item = new CustomerSavedMenuItem();
@@ -228,7 +247,10 @@ public class CustomerSavedMenuService {
 
         for (CustomerSavedMenuItem item : menu.getItems()) {
             Dish dish = item.getDish();
-            boolean isActive = dish != null && dish.getStatus() == DishStatus.ACTIVE;
+            boolean isActive = dish != null
+                    && dish.getStatus() == DishStatus.ACTIVE
+                    && dish.getCategory() != null
+                    && dish.getCategory().isActive();
 
             SavedMenuItemResponse ir = new SavedMenuItemResponse();
             ir.setId(item.getId());

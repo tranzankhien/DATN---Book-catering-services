@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -92,6 +93,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         String paramName = ex.getName();
         String msg = String.format("Tham số '%s' không đúng định dạng yêu cầu.", paramName);
+        return buildError(HttpStatus.BAD_REQUEST, "INVALID_PARAMETER_FORMAT", msg, request.getRequestURI(), null);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiErrorResponse> handlePropertyReference(PropertyReferenceException ex, HttpServletRequest request) {
+        String msg = String.format("Trường sắp xếp '%s' không hợp lệ.", ex.getPropertyName());
         return buildError(HttpStatus.BAD_REQUEST, "INVALID_PARAMETER_FORMAT", msg, request.getRequestURI(), null);
     }
 

@@ -60,6 +60,9 @@ public class Order {
     @Column(name = "event_date_time", nullable = false)
     private OffsetDateTime eventDateTime;
 
+    @Column(name = "setup_date_time")
+    private OffsetDateTime setupDateTime;
+
     @Column(name = "table_count", nullable = false)
     private Integer tableCount;
 
@@ -159,6 +162,9 @@ public class Order {
         OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
         this.createdAt = now;
         this.updatedAt = now;
+        if (this.setupDateTime == null && this.eventDateTime != null) {
+            this.setupDateTime = this.eventDateTime.minusHours(2);
+        }
         if (this.orderStatus == null) {
             this.orderStatus = OrderStatus.PENDING_PAYMENT;
         }
@@ -270,6 +276,14 @@ public class Order {
 
     public void setEventDateTime(OffsetDateTime eventDateTime) {
         this.eventDateTime = eventDateTime;
+    }
+
+    public OffsetDateTime getSetupDateTime() {
+        return setupDateTime;
+    }
+
+    public void setSetupDateTime(OffsetDateTime setupDateTime) {
+        this.setupDateTime = setupDateTime;
     }
 
     public Integer getTableCount() {

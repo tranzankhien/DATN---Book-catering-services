@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1140" viewBox="0 0 2000 1140">
+<rect width="2000" height="1140" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu đồ lớp giao dịch thanh toán SePay, hoàn tiền và hàng đợi email</text>
+<rect x="80" y="160" width="510" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="80" y1="218" x2="590" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="335.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Order &amp; OrderStatusHistory</text>
+<text x="335.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">totalAmount, paymentExpiresAt</text>
+<text x="335.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">paymentStatus: UNPAID / PAID /</text>
+<text x="335.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PAYMENT_REVIEW / REFUNDED</text>
+<rect x="735" y="160" width="540" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="735" y1="218" x2="1275" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1005.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">PaymentTransaction</text>
+<text x="1005.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">transactionReference (UNIQUE)</text>
+<text x="1005.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">providerTransactionNo (chống lặp IPN)</text>
+<text x="1005.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">PENDING / SUCCESS / REVIEW_REQUIRED</text>
+<rect x="1410" y="160" width="510" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1410" y1="218" x2="1920" y2="218" stroke="#000" stroke-width="2.3"/>
+<text x="1665.0" y="189.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">PaymentNotificationLog</text>
+<text x="1665.0" y="270.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Lưu vết mọi bản tin IPN từ SePay</text>
+<text x="1665.0" y="306.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Truy vấn đối soát (giới hạn 30 giây)</text>
+<text x="1665.0" y="342.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">và thao tác đóng đối soát thủ công</text>
+<rect x="350" y="590" width="560" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="350" y1="648" x2="910" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="630.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">EmailOutbox</text>
+<text x="630.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Hàng đợi thư lưu cùng giao dịch</text>
+<text x="630.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Thử lại tối đa 5 lần khi lỗi SMTP</text>
+<text x="630.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Gắn order_id &amp; cancellation_request_id</text>
+<rect x="1090" y="590" width="570" height="235" fill="#fff" stroke="#000" stroke-width="2.3"/>
+<line x1="1090" y1="648" x2="1660" y2="648" stroke="#000" stroke-width="2.3"/>
+<text x="1375.0" y="619.0" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">OrderCancellationRequest (V26)</text>
+<text x="1375.0" y="700.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">refundAmount, refundMethod</text>
+<text x="1375.0" y="736.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">refundReference (mã chứng từ hoàn)</text>
+<text x="1375.0" y="772.5" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Đồng bộ chi hoàn tiền sang Dòng tiền</text>
+<polyline points="590,275 735,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="615" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="705" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1275,275 1410,275" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1300" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="1380" y="252" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="335,395 335,705 350,705" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="310" y="425" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">1</text>
+<text x="332" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="1005,395 1005,495 1375,495 1375,590" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="1410" y="562" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<polyline points="910,705 1090,705" fill="none" stroke="#000" stroke-width="2.2"/>
+<text x="945" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..*</text>
+<text x="1055" y="680" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">0..1</text>
+<rect x="140" y="1015" width="1720" height="75" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1000.0" y="1052" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">EmailOutbox liên kết riêng từng yêu cầu hủy để hỗ trợ gửi thông báo nhiều lần nếu một đơn phát sinh từ chối hủy rồi gửi lại.</text>
+</svg>

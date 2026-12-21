@@ -131,11 +131,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Inflow */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-xs">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tổng dòng tiền thu (Inflows)</span>
-            <div className="h-8 w-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <ArrowDownLeft className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3 text-3xl font-bold text-emerald-700 tabular-nums">
             {formatVnd(cashFlow?.simulatedInflow)}
@@ -147,11 +144,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
 
         {/* Outflow */}
         <div className="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-xs">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tổng dòng tiền chi (Outflows)</span>
-            <div className="h-8 w-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-              <ArrowUpRight className="h-4 w-4" />
-            </div>
           </div>
           <div className="mt-3 text-3xl font-bold text-rose-700 tabular-nums">
             {formatVnd(cashFlow?.recordedOutflow)}
@@ -163,11 +157,8 @@ export const AdminCashFlowReportPage: React.FC = () => {
 
         {/* Net Cash Flow */}
         <div className="bg-white rounded-2xl border-2 border-stone-300 p-5 shadow-xs">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-xs font-bold text-stone-900 uppercase tracking-wider">Dòng tiền thuần (Net Cash Flow)</span>
-            <div className="h-8 w-8 rounded-xl bg-stone-900 text-white flex items-center justify-center">
-              <DollarSign className="h-4 w-4" />
-            </div>
           </div>
           <div
             className={`mt-3 text-3xl font-bold tabular-nums ${

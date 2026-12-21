@@ -26,6 +26,12 @@ import type {
 } from '../../services/types';
 import { extractErrorMessage } from '../../services/apiClient';
 import { Pagination } from '../../components/common/Pagination';
+import { getTodayVnDate } from '../../hooks/useFormatters';
+import {
+  DateRangePicker,
+  parseIsoDateRange,
+  toIsoDateString,
+} from '@/components/arc/date-range-picker/date-range-picker';
 
 const CATEGORY_NAMES: Record<ExpenseCategory, string> = {
   RENT: 'Thuê mặt bằng / Cơ sở',
@@ -65,9 +71,7 @@ export const AdminExpensesPage: React.FC = () => {
   const [formName, setFormName] = useState<string>('');
   const [formCategory, setFormCategory] = useState<ExpenseCategory>('UTILITIES');
   const [formAmount, setFormAmount] = useState<string>('');
-  const [formIncurredDate, setFormIncurredDate] = useState<string>(
-    new Date().toISOString().substring(0, 10)
-  );
+  const [formIncurredDate, setFormIncurredDate] = useState<string>(() => getTodayVnDate());
   const [formStatus, setFormStatus] = useState<ExpensePaymentStatus>('UNPAID');
   const [formPaidAt, setFormPaidAt] = useState<string>('');
   const [formNote, setFormNote] = useState<string>('');
@@ -106,7 +110,7 @@ export const AdminExpensesPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [startDate, endDate, category, status, page]);
+  }, [startDate, endDate, category, status, page, pageSize]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +123,7 @@ export const AdminExpensesPage: React.FC = () => {
     setFormName('');
     setFormCategory('UTILITIES');
     setFormAmount('');
-    setFormIncurredDate(new Date().toISOString().substring(0, 10));
+    setFormIncurredDate(getTodayVnDate());
     setFormStatus('UNPAID');
     setFormPaidAt('');
     setFormNote('');
@@ -351,19 +355,16 @@ export const AdminExpensesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-stone-600">Từ:</span>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs text-stone-900 tabular-nums focus:outline-amber-600"
-            />
-            <span className="font-semibold text-stone-600">Đến:</span>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs text-stone-900 tabular-nums focus:outline-amber-600"
+            <span className="font-semibold text-stone-600">Kỳ phát sinh:</span>
+            <DateRangePicker
+              label="Khoảng ngày chi phí"
+              placeholder="Chọn khoảng ngày chi"
+              value={parseIsoDateRange(startDate, endDate)}
+              onChange={(range) => {
+                setStartDate(toIsoDateString(range.start));
+                setEndDate(toIsoDateString(range.end));
+                setPage(0);
+              }}
             />
           </div>
 
@@ -373,6 +374,23 @@ export const AdminExpensesPage: React.FC = () => {
           >
             Lọc
           </button>
+
+          {(search || category || status || startDate || endDate) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCategory('');
+                setStatus('');
+                setStartDate('');
+                setEndDate('');
+                setPage(0);
+              }}
+              className="text-[11px] font-bold text-amber-700 hover:underline cursor-pointer ml-auto"
+            >
+              Xóa bộ lọc
+            </button>
+          )}
         </form>
       </div>
 

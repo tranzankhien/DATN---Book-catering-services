@@ -72,8 +72,8 @@ export const Logo: React.FC<LogoProps> = ({
         </div>
         {showSubtitle && (
           <span
-            className={`text-[9.5px] font-medium tracking-wider mt-1 ${
-              isDarkBg ? 'text-stone-400' : 'text-stone-500'
+            className={`text-[11px] font-medium tracking-wider mt-1 ${
+              isDarkBg ? 'text-stone-300' : 'text-stone-600'
             }`}
           >
             Ẩm thực yến tiệc

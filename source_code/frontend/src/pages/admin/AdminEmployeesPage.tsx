@@ -22,6 +22,7 @@ import {
 import { employeeService } from '../../services/employeeService';
 import type { EmployeeDto, CreateEmployeePayload, UpdateEmployeePayload, EmployeeStatus } from '../../services/types';
 import { useToast } from '../../hooks/useToast';
+import { getTodayVnDate } from '../../hooks/useFormatters';
 import { extractErrorMessage } from '../../services/apiClient';
 import { Pagination, usePagination } from '../../components/common/Pagination';
 
@@ -67,7 +68,7 @@ export const AdminEmployeesPage: React.FC = () => {
     position: '',
     phone: '',
     email: '',
-    hireDate: new Date().toISOString().split('T')[0],
+    hireDate: getTodayVnDate(),
     baseSalary: '9000000',
     userId: '',
     note: '',
@@ -106,7 +107,7 @@ export const AdminEmployeesPage: React.FC = () => {
       position: 'Nhân viên phục vụ',
       phone: '',
       email: '',
-      hireDate: new Date().toISOString().split('T')[0],
+      hireDate: getTodayVnDate(),
       baseSalary: '9000000',
       userId: '',
       note: '',
@@ -152,7 +153,7 @@ export const AdminEmployeesPage: React.FC = () => {
       showToast('Vui lòng điền đầy đủ họ tên, chức vụ và ngày vào làm', 'error');
       return;
     }
-    if (formData.phone.trim() && !/^(0|\+84)[0-9]{8,10}$/.test(formData.phone.trim())) {
+    if (formData.phone.trim() && !/^(0|\+84)[0-9]{9,10}$/.test(formData.phone.trim())) {
       showToast('Số điện thoại nhân viên không đúng định dạng Việt Nam (VD: 0912345678).', 'error');
       return;
     }
@@ -176,6 +177,7 @@ export const AdminEmployeesPage: React.FC = () => {
           hireDate: formData.hireDate,
           baseSalary: salaryNum,
           userId: parsedUserId,
+          unlinkUser: editingEmployee.userId != null && parsedUserId === null,
           note: formData.note.trim() || null,
         };
         await employeeService.updateEmployee(editingEmployee.id, payload);
@@ -236,20 +238,14 @@ export const AdminEmployeesPage: React.FC = () => {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl">
-            <Users className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Tổng nhân sự</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">{employees.length}</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl">
-            <UserCheck className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Đang hoạt động</p>
             <p className="text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
@@ -258,10 +254,7 @@ export const AdminEmployeesPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-xl">
-            <DollarSign className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Quỹ lương cơ bản</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">

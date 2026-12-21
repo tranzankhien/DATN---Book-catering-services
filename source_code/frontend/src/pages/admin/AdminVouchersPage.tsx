@@ -318,7 +318,7 @@ export const AdminVouchersPage: React.FC = () => {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block">
               Tổng số voucher
@@ -327,12 +327,9 @@ export const AdminVouchersPage: React.FC = () => {
               {metrics.total}
             </span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-stone-100 flex items-center justify-center text-stone-600">
-            <Ticket className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/40 p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/40 p-5 shadow-xs">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 block">
               Đang hoạt động
@@ -341,12 +338,9 @@ export const AdminVouchersPage: React.FC = () => {
               {metrics.active}
             </span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="rounded-2xl border border-amber-200/60 bg-amber-50/40 p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-amber-200/60 bg-amber-50/40 p-5 shadow-xs">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 block">
               Tổng lượt đã sử dụng
@@ -354,9 +348,6 @@ export const AdminVouchersPage: React.FC = () => {
             <span className="text-2xl font-bold text-amber-900 mt-1 block tabular-nums">
               {metrics.totalUsed} lượt
             </span>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800">
-            <Tag className="h-5 w-5" />
           </div>
         </div>
       </div>

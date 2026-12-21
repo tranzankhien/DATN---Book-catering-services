@@ -1,62 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1080" viewBox="0 0 2000 1080">
-<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto"><path d="M2,3 L19,10 L2,17" fill="none" stroke="#000" stroke-width="2.5"/></marker></defs>
-<rect width="2000" height="1080" fill="#fff"/>
-<text x="1000.0" y="70" font-family="Arial" font-size="40" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Kiến trúc tổng quan BanquetHub</text>
-<rect x="680" y="130" width="620" height="120" fill="#fff" stroke="#000" stroke-width="2"/>
-<text x="990.0" y="172" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">TRÌNH DUYỆT WEB</text>
-<text x="990.0" y="216" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">React SPA · Khách và nội bộ</text>
-<rect x="60" y="570" width="410" height="220" fill="#fff" stroke="#000" stroke-width="2"/>
-<line x1="60" y1="640" x2="470" y2="640" stroke="#000" stroke-width="2"/>
-<text x="265.0" y="605.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">POSTGRESQL 17</text>
-<text x="265.0" y="695.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Dữ liệu nghiệp vụ</text>
-<text x="265.0" y="735.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Flyway V1–V25</text>
-<rect x="1510" y="360" width="420" height="210" fill="#fff" stroke="#000" stroke-width="2"/>
-<line x1="1510" y1="430" x2="1930" y2="430" stroke="#000" stroke-width="2"/>
-<text x="1720.0" y="395.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SEPAY SANDBOX</text>
-<text x="1720.0" y="480.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Checkout qua form</text>
-<text x="1720.0" y="520.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">IPN · Truy vấn đối soát</text>
-<rect x="1510" y="620" width="420" height="190" fill="#fff" stroke="#000" stroke-width="2"/>
-<line x1="1510" y1="690" x2="1930" y2="690" stroke="#000" stroke-width="2"/>
-<text x="1720.0" y="655.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">GEMINI</text>
-<text x="1720.0" y="730.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Gợi ý thực đơn</text>
-<text x="1720.0" y="770.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Chatbot</text>
-<rect x="1510" y="860" width="420" height="170" fill="#fff" stroke="#000" stroke-width="2"/>
-<line x1="1510" y1="930" x2="1930" y2="930" stroke="#000" stroke-width="2"/>
-<text x="1720.0" y="895.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SMTP</text>
-<text x="1720.0" y="980.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">OTP · Email đơn tiệc</text>
-<rect x="60" y="340" width="410" height="170" fill="#fff" stroke="#000" stroke-width="2"/>
-<line x1="60" y1="410" x2="470" y2="410" stroke="#000" stroke-width="2"/>
-<text x="265.0" y="375.0" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">DỊCH VỤ BẢN ĐỒ</text>
-<text x="265.0" y="440.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">Mapbox · Photon</text>
-<text x="265.0" y="480.0" font-family="Arial" font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#000">OpenFreeMap</text>
-<rect x="680" y="360" width="620" height="560" fill="#fff" stroke="#000" stroke-width="3"/>
-<line x1="680" y1="430" x2="1300" y2="430" stroke="#000" stroke-width="3"/>
-<text x="990.0" y="395" font-family="Arial" font-size="32" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SPRING BOOT API</text>
-<text x="990.0" y="480" font-family="Arial" font-size="32" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Modular Monolith</text>
-<rect x="720" y="520" width="260" height="86" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="850.0" y="563.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Danh mục · Thực đơn</text>
-<rect x="1000" y="520" width="260" height="86" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="1130.0" y="563.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Đơn tiệc · Voucher</text>
-<rect x="720" y="630" width="260" height="86" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="850.0" y="673.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Kho · Nhà cung cấp</text>
-<rect x="1000" y="630" width="260" height="86" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="1130.0" y="673.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Nhân sự · Tiền lương</text>
-<text x="990.0" y="790" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">JWT · Phân quyền · Nghiệp vụ</text>
-<text x="990.0" y="835" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Báo cáo · Tác vụ nền</text>
-<polyline points="990,250 990,360" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="1010" y="312" font-family="Arial" font-size="24" text-anchor="start" dominant-baseline="middle" fill="#000">REST JSON / JWT</text>
-<polyline points="680,680 470,680" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="575" y="660" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">JPA / SQL</text>
-<polyline points="1300,440 1510,440" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="1405" y="422" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Truy vấn</text>
-<polyline points="1510,510 1300,510" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="1405" y="540" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">IPN</text>
-<polyline points="1300,715 1510,715" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="1405" y="697" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">HTTPS</text>
-<polyline points="1300,880 1380,880 1380,960 1510,960" fill="none" stroke="#000" stroke-width="2" marker-end="url(#a)"/>
-<text x="1445" y="942" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">SMTP</text>
-<polyline points="1300,190 1720,190 1720,360" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="10,8" marker-end="url(#a)"/>
-<text x="1510" y="170" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Form thanh toán</text>
-<polyline points="680,190 265,190 265,340" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="10,8" marker-end="url(#a)"/>
-<text x="470" y="170" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Bản đồ</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1120" viewBox="0 0 2000 1120">
+<defs><marker id="a" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M2,3 L19,10 L2,17" fill="none" stroke="#000" stroke-width="2.3"/></marker></defs>
+<rect width="2000" height="1120" fill="#fff"/>
+<text x="1000.0" y="58" font-family="Arial" font-size="38" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Kiến trúc tổng quan hệ thống BanquetHub</text>
+<rect x="660" y="115" width="680" height="145" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<line x1="660" y1="171" x2="1340" y2="171" stroke="#000" stroke-width="2.5"/>
+<text x="1000.0" y="143.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">TRÌNH DUYỆT WEB (VERCEL · REACT SPA)</text>
+<text x="1000.0" y="197.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Khu vực khách hàng · Cổng nhân viên · Cổng quản trị</text>
+<text x="1000.0" y="233.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">React 19 · TypeScript · OpenLayers · Recharts</text>
+<rect x="60" y="340" width="430" height="175" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="60" y1="402" x2="490" y2="402" stroke="#000" stroke-width="2"/>
+<text x="275.0" y="371.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">DỊCH VỤ BẢN ĐỒ</text>
+<text x="275.0" y="440.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Mapbox (ưu tiên khi có khóa)</text>
+<text x="275.0" y="476.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Dự phòng Photon · OpenFreeMap</text>
+<rect x="60" y="565" width="430" height="200" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="60" y1="627" x2="490" y2="627" stroke="#000" stroke-width="2"/>
+<text x="275.0" y="596.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">POSTGRESQL 17 (RAILWAY)</text>
+<text x="275.0" y="660.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">41 bảng dữ liệu nghiệp vụ</text>
+<text x="275.0" y="696.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Flyway V1–V27 · Khóa dòng</text>
+<text x="275.0" y="732.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Bản chụp giá bán và giá vốn</text>
+<rect x="60" y="815" width="430" height="185" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="60" y1="877" x2="490" y2="877" stroke="#000" stroke-width="2"/>
+<text x="275.0" y="846.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">LƯU TRỮ TỆP MINH CHỨNG</text>
+<text x="275.0" y="920.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Ảnh món · Hủy nhập · Báo hỏng</text>
+<text x="275.0" y="956.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Phục vụ qua GET /uploads/**</text>
+<rect x="650" y="355" width="700" height="655" fill="#fff" stroke="#000" stroke-width="3"/>
+<line x1="650" y1="421" x2="1350" y2="421" stroke="#000" stroke-width="3"/>
+<text x="1000.0" y="388" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">SPRING BOOT API (RAILWAY)</text>
+<text x="1000.0" y="453" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Kiến trúc đơn khối mô-đun (18 mô-đun · 40 Controller)</text>
+<rect x="685" y="482" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="837.5" y="524.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Danh mục · Thực đơn · BOM</text>
+<rect x="1010" y="482" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1162.5" y="524.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Đặt tiệc · Lịch ca · Voucher</text>
+<rect x="685" y="586" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="837.5" y="628.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Giữ kho · Xuất đợt · Báo hỏng</text>
+<rect x="1010" y="586" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1162.5" y="628.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">SePay IPN · Hủy hoàn tiền</text>
+<rect x="685" y="690" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="837.5" y="732.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Gợi ý AI · Hàng đợi Email</text>
+<rect x="1010" y="690" width="305" height="84" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1162.5" y="732.0" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Nhân sự · Lương · Báo cáo</text>
+<text x="1000.0" y="835" font-family="Arial" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Spring Security · Xác thực JWT · Kiểm soát CORS</text>
+<text x="1000.0" y="880" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">JPA / Hibernate · Truy vấn tổng hợp JdbcTemplate</text>
+<text x="1000.0" y="925" font-family="Arial" font-size="23" text-anchor="middle" dominant-baseline="middle" fill="#000">Tác vụ nền: Thu hồi giữ chỗ 60s · Gửi email_outbox</text>
+<rect x="1520" y="350" width="420" height="200" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1520" y1="412" x2="1940" y2="412" stroke="#000" stroke-width="2"/>
+<text x="1730.0" y="381.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">CỔNG SEPAY SANDBOX</text>
+<text x="1730.0" y="445.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Biểu mẫu ký HMAC-SHA256</text>
+<text x="1730.0" y="481.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Webhook IPN (X-Secret-Key)</text>
+<text x="1730.0" y="517.0" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">API truy vấn đối soát giao dịch</text>
+<rect x="1520" y="600" width="420" height="185" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1520" y1="662" x2="1940" y2="662" stroke="#000" stroke-width="2"/>
+<text x="1730.0" y="631.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">GOOGLE GEMINI API</text>
+<text x="1730.0" y="705.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Đầu ra JSON có cấu trúc</text>
+<text x="1730.0" y="741.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Gợi ý thực đơn &amp; Hộp thoại</text>
+<rect x="1520" y="835" width="420" height="165" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1520" y1="897" x2="1940" y2="897" stroke="#000" stroke-width="2"/>
+<text x="1730.0" y="866.0" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">MÁY CHỦ SMTP</text>
+<text x="1730.0" y="930.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Gửi mã xác thực OTP</text>
+<text x="1730.0" y="966.5" font-family="Arial" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="#000">Thông báo đơn, hủy &amp; hoàn tiền</text>
+<polyline points="1000,260 1000,355" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1018" y="308" font-family="Arial" font-size="22" text-anchor="start" dominant-baseline="middle" fill="#000">HTTPS REST JSON / JWT</text>
+<polyline points="650,665 490,665" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="570" y="642" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">JPA / JDBC</text>
+<polyline points="650,905 490,905" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="570" y="882" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Đọc / ghi tệp</text>
+<polyline points="1350,420 1520,420" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1435" y="398" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Truy vấn</text>
+<polyline points="1520,490 1350,490" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1435" y="518" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Webhook IPN</text>
+<polyline points="1350,692 1520,692" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1435" y="668" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">HTTPS (che PII)</text>
+<polyline points="1350,918 1520,918" fill="none" stroke="#000" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1435" y="895" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">SMTP</text>
+<polyline points="1340,185 1730,185 1730,350" fill="none" stroke="#000" stroke-width="2.2" stroke-dasharray="10,8" marker-end="url(#a)"/>
+<text x="1535" y="162" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Chuyển hướng form thanh toán</text>
+<polyline points="660,185 275,185 275,340" fill="none" stroke="#000" stroke-width="2.2" stroke-dasharray="10,8" marker-end="url(#a)"/>
+<text x="465" y="162" font-family="Arial" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#000">Tải bản đồ &amp; tìm địa chỉ</text>
 </svg>

@@ -1,5 +1,6 @@
 package com.banquethub.modules.ai.service;
 
+import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.modules.ai.config.GeminiProperties;
 import com.banquethub.modules.ai.dto.*;
 import com.banquethub.modules.ai.entity.AiRecommendationUsage;
@@ -62,6 +63,20 @@ public class AiRecommendationService {
     ) {
         long startTime = System.currentTimeMillis();
         UUID requestId = UUID.randomUUID();
+
+        // 0. Guardrail: Block order lookup, internal system probes, prompt injection, and off-topic/competitor queries
+        for (String fieldText : List.of(
+                request.getRequestText() != null ? request.getRequestText() : "",
+                request.getPreferences() != null ? request.getPreferences() : "",
+                request.getExcludedIngredients() != null ? request.getExcludedIngredients() : ""
+        )) {
+            AiPromptGuard.Decision guardDecision = AiPromptGuard.evaluate(fieldText);
+            if (guardDecision.isBlocked()) {
+                throw new BusinessValidationException(
+                        AiPromptGuard.toMenuRecommendationErrorMessage(guardDecision.category())
+                );
+            }
+        }
 
         // 1. Atomic Rate Limiting Check & Reservation (per user per hour via PostgreSQL lock)
         AiRecommendationUsage usageRecord = null;

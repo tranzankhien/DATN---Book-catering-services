@@ -125,17 +125,6 @@ export function PaymentResultPage() {
     }
   };
 
-  const handleSimulatePay = async () => {
-    if (!state?.orderId) return;
-    try {
-      await paymentService.simulateSandboxPay(state.orderId);
-      notifyOrderUpdated(state.orderId, 'ORDER_PAID');
-      setRetry((r) => r + 1);
-    } catch (e) {
-      setError(extractErrorMessage(e));
-    }
-  };
-
   const handlePrint = () => {
     window.print();
   };
@@ -273,6 +262,11 @@ export function PaymentResultPage() {
                 <div className="p-3.5 rounded-xl border border-stone-200/80 bg-stone-50/60 space-y-1">
                   <span className="text-stone-400 block font-medium">Thời gian đón khách:</span>
                   <p className="font-bold text-stone-900 text-sm">{formatDateTimeVn(order.eventDateTime)}</p>
+                  {order.setupDateTime && (
+                    <p className="text-[11px] text-stone-600 font-medium tabular-nums">
+                      Giờ vào setup: {formatDateTimeVn(order.setupDateTime)}
+                    </p>
+                  )}
                   <p className="text-stone-500">Giữ sảnh phục vụ chu đáo</p>
                 </div>
 
@@ -473,17 +467,6 @@ export function PaymentResultPage() {
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Kiểm tra lại kết quả</span>
                 </button>
-                {state?.orderId && (
-                  <button
-                    type="button"
-                    onClick={handleSimulatePay}
-                    className="w-full inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
-                    title="Mô phỏng xác nhận thanh toán thành công (Môi trường Sandbox / Test)"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Xác nhận thanh toán Sandbox</span>
-                  </button>
-                )}
               </div>
             ) : null}
 

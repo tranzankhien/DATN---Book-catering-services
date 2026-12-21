@@ -109,17 +109,22 @@ class Phase4WeeklyVirtualStockIntegrationTest {
         LocalDate targetMonday = LocalDate.now(VN_ZONE)
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                 .plusWeeks(weeksAhead);
+        OffsetDateTime minAllowed = OffsetDateTime.now(VN_ZONE).plusHours(26);
         for (int d = 0; d <= 6; d++) {
             LocalDate candDate = targetMonday.plusDays(d);
+            OffsetDateTime cand = candDate.atTime(11, 0).atZone(VN_ZONE).toOffsetDateTime();
+            if (!cand.isAfter(minAllowed)) {
+                continue;
+            }
             Long cnt = db.queryForObject(
                     "SELECT count(*) FROM orders WHERE DATE(event_date_time AT TIME ZONE 'Asia/Ho_Chi_Minh') = ? AND order_status IN ('PENDING_PAYMENT','PAID','PREPARING','COMPLETED')",
                     Long.class, candDate
             );
             if (cnt == null || cnt == 0) {
-                return candDate.atTime(11, 0).atZone(VN_ZONE).toOffsetDateTime();
+                return cand;
             }
         }
-        return targetMonday.plusDays(1).atTime(15, 0).atZone(VN_ZONE).toOffsetDateTime();
+        return targetMonday.plusDays(2).atTime(15, 0).atZone(VN_ZONE).toOffsetDateTime();
     }
 
     private void settleViaIpn(long orderId, String token, BigDecimal amount) throws Exception {
@@ -248,6 +253,7 @@ class Phase4WeeklyVirtualStockIntegrationTest {
         String userToken = login("user@banquethub.vn", "User@123");
         String adminToken = login("admin@banquethub.vn", "Admin@123");
 
+        OffsetDateTime exportOrderEvent = futureWeekDate(1);
         JsonNode orderRes = body(mvc.perform(post("/api/v1/orders")
                 .header("Authorization", "Bearer " + userToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -255,7 +261,7 @@ class Phase4WeeklyVirtualStockIntegrationTest {
                         "customerName", "P4W Export Flow",
                         "customerPhone", "0912345678",
                         "customerEmail", "p4w-export@example.test",
-                        "eventDateTime", futureWeekDate(1).toString(),
+                        "eventDateTime", exportOrderEvent.toString(),
                         "tableCount", 10,
                         "guestCount", 100,
                         "eventLocation", "Grand Hall",
@@ -282,7 +288,7 @@ class Phase4WeeklyVirtualStockIntegrationTest {
                         "recipientName", "P4W-Bếp trưởng",
                         "recipientRole", "Bếp",
                         "purpose", "Xuất nguyên liệu cho đơn P4W",
-                        "neededAt", futureWeekDate(1).minusHours(4).toString(),
+                        "neededAt", exportOrderEvent.minusHours(4).toString(),
                         "items", List.of(Map.of("ingredientId", ingId, "requestedQuantity", 10))
                 ))))).path("data");
         long exportId = exportReq.path("id").asLong();

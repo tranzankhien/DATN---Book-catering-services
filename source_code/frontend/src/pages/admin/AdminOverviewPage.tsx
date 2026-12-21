@@ -205,20 +205,14 @@ export function AdminOverviewPage() {
               to={card.to}
               className="group bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:border-amber-400 hover:shadow-md transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between space-y-4"
             >
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <span className="text-xs font-semibold text-stone-500">{card.label}</span>
-                  <div className="text-3xl font-extrabold text-stone-900 tracking-tight">
-                    {loading && !counts ? (
-                      <span className="inline-block h-8 w-12 bg-stone-100 rounded-lg animate-pulse" />
-                    ) : (
-                      count.toLocaleString('vi-VN')
-                    )}
-                  </div>
-                </div>
-
-                <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${card.iconBg}`}>
-                  <Icon className="h-5 w-5" />
+              <div className="space-y-1">
+                <span className="text-xs font-semibold text-stone-500">{card.label}</span>
+                <div className="text-3xl font-extrabold text-stone-900 tracking-tight">
+                  {loading && !counts ? (
+                    <span className="inline-block h-8 w-12 bg-stone-100 rounded-lg animate-pulse" />
+                  ) : (
+                    count.toLocaleString('vi-VN')
+                  )}
                 </div>
               </div>
 

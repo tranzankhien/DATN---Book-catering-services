@@ -54,7 +54,7 @@ public class InventoryReportService {
         String cogsSql = "SELECT COALESCE(SUM(oic.total_cost), 0) " +
                          "FROM order_ingredient_consumptions oic " +
                          "JOIN orders o ON o.id = oic.order_id " +
-                         "WHERE o.payment_status = 'PAID' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?";
+                         "WHERE o.payment_status = 'PAID' AND o.order_status <> 'CANCELLED' AND oic.restocked = FALSE AND o.paid_at >= ? AND o.paid_at < ?";
         BigDecimal cogs = jdbcTemplate.queryForObject(cogsSql, BigDecimal.class,
                 Timestamp.from(start.toInstant()), Timestamp.from(end.toInstant()));
         resp.setTotalConsumedCost(cogs != null ? cogs : BigDecimal.ZERO);

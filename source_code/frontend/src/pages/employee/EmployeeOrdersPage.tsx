@@ -178,6 +178,11 @@ export const EmployeeOrdersPage: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-4 tabular-nums font-bold text-stone-900 whitespace-nowrap">
                       {formatDateTimeVn(ord.eventDateTime)}
+                      {ord.setupDateTime && (
+                        <span className="block text-[10px] text-stone-500 font-normal mt-0.5 tabular-nums">
+                          Setup: {formatDateTimeVn(ord.setupDateTime)}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-stone-900 group-hover:text-amber-800 transition-colors">

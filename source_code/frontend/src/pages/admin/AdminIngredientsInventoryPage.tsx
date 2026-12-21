@@ -376,7 +376,7 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
 
       {/* 4 Executive KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-stone-500">
               Tổng mặt hàng kho
@@ -384,12 +384,9 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
             <p className="text-2xl font-bold text-stone-900">{ingredients.length}</p>
             <span className="text-[11px] text-stone-400">Nguyên liệu trong danh mục</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center border border-stone-200">
-            <Boxes className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-emerald-700">
               Tồn kho an toàn
@@ -397,12 +394,9 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
             <p className="text-2xl font-bold text-emerald-700">{safeStockCount}</p>
             <span className="text-[11px] text-stone-400">Trên ngưỡng cảnh báo</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className={`rounded-2xl p-4.5 border shadow-xs flex items-center justify-between ${
+        <div className={`rounded-2xl p-4.5 border shadow-xs ${
           lowStockCount > 0 ? 'bg-rose-50/40 border-rose-200' : 'bg-white border-stone-200/80'
         }`}>
           <div className="space-y-1">
@@ -416,23 +410,15 @@ export const AdminIngredientsInventoryPage: React.FC = () => {
             </p>
             <span className="text-[11px] text-stone-400">Cần lập phiếu nhập bổ sung</span>
           </div>
-          <div className={`h-10 w-10 rounded-xl flex items-center justify-center border ${
-            lowStockCount > 0 ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-stone-100 text-stone-500 border-stone-200'
-          }`}>
-            <AlertTriangle className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-amber-800">
               Tổng giá trị kho
             </span>
             <p className="text-xl font-bold tabular-nums text-amber-800">{formatVnd(totalStockValue)}</p>
             <span className="text-[11px] text-stone-400">Theo giá vốn bình quân di động</span>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200">
-            <TrendingUp className="h-5 w-5" />
           </div>
         </div>
       </div>

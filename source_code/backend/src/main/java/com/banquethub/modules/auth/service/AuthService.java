@@ -1,5 +1,7 @@
 package com.banquethub.modules.auth.service;
 
+import com.banquethub.common.enums.SecurityMessage;
+import com.banquethub.common.exception.BusinessValidationException;
 import com.banquethub.common.exception.DuplicateResourceException;
 import com.banquethub.common.exception.ResourceNotFoundException;
 import com.banquethub.common.security.CustomUserDetails;
@@ -179,6 +181,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        validateStrictRegistrationPassword(request.getPassword());
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         java.util.Optional<User> existingUserOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
         if (existingUserOpt.isPresent()) {
@@ -236,9 +239,7 @@ public class AuthService {
         }
 
         if (user.isEmailVerified()) {
-            CustomUserDetails userDetails = new CustomUserDetails(user);
-            String token = jwtTokenProvider.generateToken(userDetails);
-            return new AuthResponse(token, jwtTokenProvider.getExpirationMs(), UserResponse.fromEntity(user), false, null);
+            throw new BusinessValidationException("Tài khoản này đã được xác thực email trước đó. Vui lòng đăng nhập.");
         }
 
         if (user.getVerificationCode() == null || !user.getVerificationCode().equals(request.getCode().trim())) {
@@ -403,44 +404,80 @@ public class AuthService {
     @Transactional
     public String forgotPassword(com.banquethub.modules.auth.dto.ForgotPasswordRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
-        java.util.Optional<User> userOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            if (user.isActive()) {
-                String code = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
-                user.setVerificationCode(code);
-                user.setVerificationExpiresAt(java.time.OffsetDateTime.now(VN_ZONE).plusMinutes(15));
-                userRepository.save(user);
-                sendPasswordResetEmail(user.getEmail(), user.getFullName(), code);
-            }
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.EMAIL_NOT_REGISTERED.getText()));
+
+        if (!user.isActive()) {
+            throw new BadCredentialsException(SecurityMessage.ACCOUNT_LOCKED_RESET.getText());
         }
-        return "Nếu địa chỉ email tồn tại trên hệ thống, mã xác thực OTP 6 số đã được gửi. Vui lòng kiểm tra hộp thư đến (Inbox) hoặc Spam.";
+
+        String code = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
+        user.setVerificationCode(code);
+        user.setVerificationExpiresAt(java.time.OffsetDateTime.now(VN_ZONE).plusMinutes(15));
+        userRepository.save(user);
+        sendPasswordResetEmail(user.getEmail(), user.getFullName(), code);
+
+        return SecurityMessage.FORGOT_PASSWORD_OTP_SENT.format(user.getEmail());
+    }
+
+    @Transactional(readOnly = true)
+    public String verifyResetOtp(com.banquethub.modules.auth.dto.VerifyResetOtpRequest request) {
+        User user = validateActiveResetOtp(request.getEmail(), request.getCode());
+        return SecurityMessage.RESET_OTP_VERIFIED.getText();
     }
 
     @Transactional
     public String resetPassword(com.banquethub.modules.auth.dto.ResetPasswordRequest request) {
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
-        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email này."));
+        User user = validateActiveResetOtp(request.getEmail(), request.getCode());
 
-        if (!user.isActive()) {
-            throw new BadCredentialsException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        validateStrictRegistrationPassword(request.getNewPassword());
+        String rawPassword = request.getNewPassword();
+
+        if (request.getConfirmPassword() != null && !rawPassword.equals(request.getConfirmPassword())) {
+            throw new BusinessValidationException(SecurityMessage.CONFIRM_PASSWORD_MISMATCH.getText());
         }
 
-        if (user.getVerificationCode() == null || !user.getVerificationCode().equals(request.getCode().trim())) {
-            throw new BadCredentialsException("Mã xác thực OTP không chính xác.");
-        }
-
-        if (user.getVerificationExpiresAt() != null && java.time.OffsetDateTime.now(VN_ZONE).isAfter(user.getVerificationExpiresAt())) {
-            throw new BadCredentialsException("Mã xác thực OTP đã hết hạn. Vui lòng yêu cầu gửi lại mã mới.");
-        }
-
-        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword().trim()));
+        user.setPasswordHash(passwordEncoder.encode(rawPassword));
         user.setVerificationCode(null);
         user.setVerificationExpiresAt(null);
         user.setEmailVerified(true);
         userRepository.save(user);
 
-        return "Đặt lại mật khẩu thành công! Quý khách có thể đăng nhập ngay với mật khẩu mới.";
+        return SecurityMessage.RESET_PASSWORD_SUCCESS.getText();
+    }
+
+    private User validateActiveResetOtp(String rawEmail, String rawCode) {
+        String normalizedEmail = rawEmail.trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(SecurityMessage.EMAIL_NOT_REGISTERED.getText()));
+
+        if (!user.isActive()) {
+            throw new BadCredentialsException(SecurityMessage.ACCOUNT_LOCKED_RESET.getText());
+        }
+
+        String trimmedCode = rawCode != null ? rawCode.trim() : "";
+        String storedCode = user.getVerificationCode();
+        if (storedCode == null || !java.security.MessageDigest.isEqual(
+                storedCode.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                trimmedCode.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        )) {
+            throw new BadCredentialsException(SecurityMessage.OTP_INCORRECT.getText());
+        }
+
+        if (user.getVerificationExpiresAt() != null
+                && java.time.OffsetDateTime.now(VN_ZONE).isAfter(user.getVerificationExpiresAt())) {
+            throw new BadCredentialsException(SecurityMessage.OTP_EXPIRED.getText());
+        }
+
+        return user;
+    }
+
+    private void validateStrictRegistrationPassword(String rawPassword) {
+        if (rawPassword == null
+                || rawPassword.trim().length() < 6
+                || rawPassword.length() > 100
+                || !rawPassword.equals(rawPassword.trim())) {
+            throw new BusinessValidationException("Mật khẩu phải từ 6 đến 100 ký tự và không chứa khoảng trắng ở đầu hoặc cuối.");
+        }
     }
 }

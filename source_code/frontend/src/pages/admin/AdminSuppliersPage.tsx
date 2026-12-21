@@ -207,7 +207,7 @@ export const AdminSuppliersPage: React.FC = () => {
 
       {/* 4 Executive KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-stone-500">
               Tổng nhà cung cấp
@@ -215,12 +215,9 @@ export const AdminSuppliersPage: React.FC = () => {
             <p className="text-2xl font-bold text-stone-900">{suppliers.length}</p>
             <span className="text-[11px] text-stone-400">Đối tác trong danh bạ</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center border border-stone-200">
-            <Truck className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-emerald-700">
               Đang hợp tác
@@ -228,12 +225,9 @@ export const AdminSuppliersPage: React.FC = () => {
             <p className="text-2xl font-bold text-emerald-700">{activeCount}</p>
             <span className="text-[11px] text-stone-400">Sẵn sàng nhận đơn</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-stone-500">
               Tạm dừng hợp tác
@@ -241,21 +235,15 @@ export const AdminSuppliersPage: React.FC = () => {
             <p className="text-2xl font-bold text-stone-600">{inactiveCount}</p>
             <span className="text-[11px] text-stone-400">Khóa tạo phiếu nhập</span>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center border border-stone-200">
-            <Ban className="h-5 w-5" />
-          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-4.5 border border-stone-200/80 shadow-xs">
           <div className="space-y-1">
             <span className="text-xs font-medium text-amber-800">
               Tổng tiền đã nhập
             </span>
             <p className="text-xl font-bold tabular-nums text-amber-800">{formatVnd(totalPurchasedSum)}</p>
             <span className="text-[11px] text-stone-400">Lũy kế toàn bộ phiếu</span>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200">
-            <Receipt className="h-5 w-5" />
           </div>
         </div>
       </div>

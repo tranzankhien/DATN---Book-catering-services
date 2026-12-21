@@ -1,4 +1,5 @@
 # Ignore docs, agent configs, and plan files
+/backups/
 /docs/
 /report-weekly/
 /.agents/
@@ -8,6 +9,7 @@
 !/.gitignore
 !/source_code/
 !/source_code/**
+/source_code/docs/report/mẫu báo cáo tham khảo/
 
 # Local environment files
 **/.env
@@ -29,8 +31,11 @@
 !**/application.example.properties
 !**/application.example.yml
 !**/application.example.yaml
+!/source_code/backend/src/main/resources/application.yml
 !/source_code/backend/src/main/resources/application.properties
 !/source_code/backend/src/test/resources/application.properties
+!/source_code/backend/src/test/resources/config/
+!/source_code/backend/src/test/resources/config/application.properties
 
 # Credentials, private keys and local certificates
 **/*secret*
@@ -41,3 +46,11 @@
 **/*.pfx
 **/*.jks
 **/uploads/
+!/source_code/backend/uploads/
+/source_code/backend/uploads/*
+!/source_code/backend/uploads/.gitkeep
+!/source_code/backend/uploads/dishes/
+!/source_code/backend/uploads/dishes/**
+!/source_code/backend/uploads/evidence/
+/source_code/backend/uploads/evidence/*
+!/source_code/backend/uploads/evidence/spoilage-*.jpg

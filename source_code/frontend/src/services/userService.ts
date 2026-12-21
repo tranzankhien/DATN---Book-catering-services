@@ -114,6 +114,12 @@ export interface ChangePasswordPayload {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
+  otpCode?: string;
+}
+
+export interface ChangePasswordOtpResponse {
+  email: string;
+  expiresInMinutes: number;
 }
 
 export interface AdminResetPasswordResponse {
@@ -242,6 +248,14 @@ export const userService = {
 
   async updateProfile(payload: UpdateProfilePayload): Promise<UserDto> {
     const res = await apiClient.put<ApiResponse<UserDto>>('/users/profile', payload);
+    return res.data.data;
+  },
+
+  async requestChangePasswordOtp(currentPassword: string): Promise<ChangePasswordOtpResponse> {
+    const res = await apiClient.post<ApiResponse<ChangePasswordOtpResponse>>(
+      '/users/change-password/request-otp',
+      { currentPassword }
+    );
     return res.data.data;
   },
 

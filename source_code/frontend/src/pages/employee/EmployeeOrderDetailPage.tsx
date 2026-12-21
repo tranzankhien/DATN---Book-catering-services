@@ -118,6 +118,11 @@ export const EmployeeOrderDetailPage: React.FC = () => {
             <span className="font-bold text-stone-900 text-sm mt-0.5 block tabular-nums">
               {formatDateTimeVn(order.eventDateTime)}
             </span>
+            {order.setupDateTime && (
+              <span className="block text-[11px] text-amber-800 font-medium mt-0.5 tabular-nums">
+                Giờ vào setup: {formatDateTimeVn(order.setupDateTime)}
+              </span>
+            )}
           </div>
 
           <div className="rounded-xl bg-stone-50 p-3 border border-stone-100">
@@ -205,19 +210,35 @@ export const EmployeeOrderDetailPage: React.FC = () => {
                 <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                   order.reservation.status === 'ACTIVE'
                     ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                    : order.reservation.status === 'RELEASED'
+                    : order.reservation.status === 'WEEKLY_COMMITTED'
+                    ? 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+                    : order.reservation.status === 'RELEASED' || order.reservation.status === 'EXPIRED'
                     ? 'bg-stone-100 text-stone-600'
                     : 'bg-emerald-100 text-emerald-800'
                 }`}>
-                  {order.reservation.status === 'ACTIVE' ? 'Đang giữ kho' : order.reservation.status === 'RELEASED' ? 'Đã giải phóng' : 'Đã xuất kho'}
+                  {order.reservation.status === 'ACTIVE'
+                    ? 'Đang giữ kho'
+                    : order.reservation.status === 'WEEKLY_COMMITTED'
+                    ? 'Chờ xuất kho tuần tiệc'
+                    : order.reservation.status === 'RELEASED'
+                    ? 'Đã giải phóng'
+                    : order.reservation.status === 'EXPIRED'
+                    ? 'Đã hết hạn'
+                    : 'Đã xuất kho'}
                 </span>
               )}
-              <Link
-                to={`/employee/stock-exports?orderId=${order.id}&orderCode=${encodeURIComponent(order.orderCode)}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
-              >
-                Tạo phiếu yêu cầu xuất kho
-              </Link>
+              {(!order.reservation ||
+                (order.reservation.status !== 'CONSUMED' &&
+                  order.reservation.status !== 'FULFILLED' &&
+                  order.reservation.status !== 'RELEASED' &&
+                  order.reservation.status !== 'EXPIRED')) && (
+                <Link
+                  to={`/employee/stock-exports?orderId=${order.id}&orderCode=${encodeURIComponent(order.orderCode)}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+                >
+                  Tạo phiếu yêu cầu xuất kho
+                </Link>
+              )}
             </div>
           </div>
 

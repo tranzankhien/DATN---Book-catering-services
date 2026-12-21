@@ -7,6 +7,7 @@ import com.banquethub.modules.catalog.entity.Ingredient;
 import com.banquethub.modules.catalog.repository.IngredientRepository;
 import com.banquethub.modules.inventory.dto.CompleteStockExportDto;
 import com.banquethub.modules.inventory.dto.CreateStockExportRequestDto;
+import com.banquethub.modules.inventory.dto.EligibleOrderForExportDto;
 import com.banquethub.modules.inventory.dto.EmployeeConfirmStockExportDto;
 import com.banquethub.modules.inventory.dto.IssueStockExportBatchDto;
 import com.banquethub.modules.inventory.dto.StockExportRequestResponse;
@@ -30,6 +31,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -70,6 +72,130 @@ public class StockExportRequestService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    private void validateOrderEligibleForExport(Order order, StockReservation reservation) {
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessValidationException("Đơn đặt tiệc đã hủy, không thể lập hoặc xuất phiếu xuất kho.");
+        }
+        if (order.getOrderStatus() != OrderStatus.PAID && order.getOrderStatus() != OrderStatus.PREPARING) {
+            throw new BusinessValidationException("Chỉ có thể lập và xuất phiếu xuất kho cho đơn đặt tiệc đã thanh toán (PAID hoặc PREPARING).");
+        }
+        if (cancellationRequestRepository.existsByOrderIdAndStatusIn(order.getId(),
+                List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
+            throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa lập hoặc xuất phiếu xuất kho.");
+        }
+        if (reservation != null && (reservation.getStatus() == ReservationStatus.CONSUMED
+                || reservation.getStatus() == ReservationStatus.FULFILLED)) {
+            throw new BusinessValidationException("Đơn đặt tiệc đã hoàn tất trừ kho nguyên liệu (" + reservation.getStatus() + "), không thể lập hoặc xuất thêm phiếu xuất kho gắn đơn.");
+        }
+    }
+
+    private StockExportRequest lockRequestWithOrderContext(Long requestId, boolean validateOrder) {
+        if (!requestRepository.existsById(requestId)) {
+            throw new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId);
+        }
+        Long orderId = requestRepository.findOrderIdById(requestId).orElse(null);
+        Order lockedOrder = null;
+        if (orderId != null) {
+            lockedOrder = orderRepository.findByIdForUpdate(orderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt tiệc ID: " + orderId));
+        }
+        requestRepository.findByIdForUpdate(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId));
+        StockExportRequest req = requestRepository.findDetailById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId));
+        if (lockedOrder != null) {
+            StockReservation reservation = stockReservationRepository.findByOrderIdForUpdate(lockedOrder.getId()).orElse(null);
+            if (validateOrder) {
+                validateOrderEligibleForExport(lockedOrder, reservation);
+            }
+        }
+        return req;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EligibleOrderForExportDto> listEligibleOrdersForExport() {
+        String orderSql =
+                "SELECT o.id, o.order_code, o.customer_name, o.table_count, o.event_location, " +
+                "       o.event_date_time, o.setup_date_time, " +
+                "       EXISTS ( " +
+                "           SELECT 1 FROM stock_export_requests ser " +
+                "           WHERE ser.order_id = o.id AND ser.status IN ('PENDING', 'IN_PROGRESS') " +
+                "       ) AS has_active_export " +
+                "FROM orders o " +
+                "LEFT JOIN stock_reservations sr ON sr.order_id = o.id " +
+                "WHERE o.order_status IN ('PAID', 'PREPARING') " +
+                "  AND (sr.id IS NULL OR sr.status = 'WEEKLY_COMMITTED') " +
+                "  AND NOT EXISTS ( " +
+                "      SELECT 1 FROM order_cancellation_requests ocr " +
+                "      WHERE ocr.order_id = o.id AND ocr.status IN ('PENDING_REVIEW', 'APPROVED_REFUND_PENDING') " +
+                "  ) " +
+                "ORDER BY o.event_date_time ASC, o.id ASC";
+
+        Map<Long, EligibleOrderForExportDto> orderMap = new LinkedHashMap<>();
+        jdbcTemplate.query(orderSql, rs -> {
+            EligibleOrderForExportDto dto = new EligibleOrderForExportDto();
+            long oid = rs.getLong("id");
+            dto.setOrderId(oid);
+            dto.setOrderCode(rs.getString("order_code"));
+            dto.setCustomerName(rs.getString("customer_name"));
+            dto.setTableCount(rs.getInt("table_count"));
+            dto.setEventLocation(rs.getString("event_location"));
+            java.sql.Timestamp eventTs = rs.getTimestamp("event_date_time");
+            if (eventTs != null) {
+                dto.setEventDateTime(eventTs.toInstant().atZone(VN_ZONE).toOffsetDateTime());
+            }
+            java.sql.Timestamp setupTs = rs.getTimestamp("setup_date_time");
+            if (setupTs != null) {
+                dto.setSetupDateTime(setupTs.toInstant().atZone(VN_ZONE).toOffsetDateTime());
+            }
+            dto.setHasActiveExportRequest(rs.getBoolean("has_active_export"));
+            orderMap.put(oid, dto);
+        });
+
+        if (orderMap.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String itemSql =
+                "SELECT sr.order_id, sri.ingredient_id, i.code, i.name, i.unit, " +
+                "       sri.reserved_quantity, " +
+                "       COALESCE(oic.qty, 0) AS consumed_qty, " +
+                "       GREATEST(sri.reserved_quantity - COALESCE(oic.qty, 0), 0) AS remaining_qty " +
+                "FROM stock_reservations sr " +
+                "JOIN stock_reservation_items sri ON sri.reservation_id = sr.id " +
+                "JOIN ingredients i ON i.id = sri.ingredient_id " +
+                "LEFT JOIN ( " +
+                "    SELECT order_id, ingredient_id, COALESCE(SUM(quantity_used), 0) AS qty " +
+                "    FROM order_ingredient_consumptions " +
+                "    WHERE restocked = FALSE " +
+                "    GROUP BY order_id, ingredient_id " +
+                ") oic ON oic.order_id = sr.order_id AND oic.ingredient_id = sri.ingredient_id " +
+                "WHERE sr.order_id = ANY(?) AND i.active = TRUE " +
+                "ORDER BY i.name ASC";
+
+        Long[] idArr = orderMap.keySet().toArray(new Long[0]);
+        jdbcTemplate.query(con -> {
+            var ps = con.prepareStatement(itemSql);
+            ps.setArray(1, con.createArrayOf("bigint", idArr));
+            return ps;
+        }, rs -> {
+            EligibleOrderForExportDto parent = orderMap.get(rs.getLong("order_id"));
+            if (parent != null) {
+                EligibleOrderForExportDto.RemainingIngredientItem item = new EligibleOrderForExportDto.RemainingIngredientItem();
+                item.setIngredientId(rs.getLong("ingredient_id"));
+                item.setIngredientCode(rs.getString("code"));
+                item.setIngredientName(rs.getString("name"));
+                item.setUnit(rs.getString("unit"));
+                item.setReservedQuantity(rs.getBigDecimal("reserved_quantity"));
+                item.setConsumedQuantity(rs.getBigDecimal("consumed_qty"));
+                item.setRemainingQuantity(rs.getBigDecimal("remaining_qty"));
+                parent.getItems().add(item);
+            }
+        });
+
+        return new ArrayList<>(orderMap.values());
+    }
+
     @Transactional(readOnly = true)
     public List<StockExportRequestResponse> listRequests(StockExportRequestStatus status, String keyword) {
         List<StockExportRequest> list = requestRepository.findAllWithItems(status);
@@ -101,15 +227,10 @@ public class StockExportRequestService {
         req.setCode(String.format("PXK-%06d", requestRepository.getNextCodeSeq()));
 
         if (dto.getOrderId() != null) {
-            Order order = orderRepository.findById(dto.getOrderId())
+            Order order = orderRepository.findByIdForUpdate(dto.getOrderId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt tiệc ID: " + dto.getOrderId()));
-            if (order.getOrderStatus() == OrderStatus.CANCELLED) {
-                throw new BusinessValidationException("Đơn đặt tiệc đã hủy, không thể lập phiếu xuất kho.");
-            }
-            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(order.getId(),
-                    List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
-                throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa lập phiếu xuất kho.");
-            }
+            StockReservation reservation = stockReservationRepository.findByOrderIdForUpdate(order.getId()).orElse(null);
+            validateOrderEligibleForExport(order, reservation);
             req.setOrder(order);
             req.setOrderCodeSnapshot(order.getOrderCode());
         }
@@ -151,24 +272,10 @@ public class StockExportRequestService {
 
     @Transactional
     public StockExportRequestResponse issueBatch(Long requestId, IssueStockExportBatchDto dto, CustomUserDetails adminActor) {
-        StockExportRequest req = requestRepository.findDetailById(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId));
+        StockExportRequest req = lockRequestWithOrderContext(requestId, true);
 
         if (req.getStatus() != StockExportRequestStatus.PENDING && req.getStatus() != StockExportRequestStatus.IN_PROGRESS) {
             throw new BusinessValidationException("Chỉ có thể xuất kho thêm đợt mới khi phiếu đang ở trạng thái Chờ xuất hoặc Đang xuất nhiều đợt.");
-        }
-        if (req.getOrder() != null) {
-            // LK-01..LK-06: Khóa orders trước rồi kiểm tra hủy & giữ kho
-            Order lockedOrder = orderRepository.findByIdForUpdate(req.getOrder().getId())
-                    .orElse(req.getOrder());
-            if (lockedOrder.getOrderStatus() == OrderStatus.CANCELLED) {
-                throw new BusinessValidationException("Đơn đặt tiệc đã bị hủy, không thể xuất kho.");
-            }
-            if (cancellationRequestRepository.existsByOrderIdAndStatusIn(lockedOrder.getId(),
-                    List.of(CancellationRequestStatus.PENDING_REVIEW, CancellationRequestStatus.APPROVED_REFUND_PENDING))) {
-                throw new BusinessValidationException("Đơn đặt tiệc đang có yêu cầu hủy chờ duyệt, tạm khóa xuất kho.");
-            }
-            stockReservationRepository.findByOrderIdForUpdate(lockedOrder.getId());
         }
 
         User adminUser = resolveUser(adminActor);
@@ -191,6 +298,14 @@ public class StockExportRequestService {
         List<Long> sortedIngIds = seenBatchIng.stream().sorted().toList();
         Map<Long, Ingredient> lockedIngredients = ingredientRepository.findAllByIdInForUpdate(sortedIngIds).stream()
                 .collect(Collectors.toMap(Ingredient::getId, Function.identity()));
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        LocalDate currentWeekStart = StockReservation.computeWeekStart(now);
+        long excludeOrderId = req.getOrder() != null ? req.getOrder().getId() : -1L;
+        Map<Long, BigDecimal> protectedOtherOrdersMap = new HashMap<>();
+        if (!sortedIngIds.isEmpty()) {
+            stockReservationRepository.getPhysicalProtectedReservedQuantitiesByIds(sortedIngIds, currentWeekStart, now, excludeOrderId)
+                    .forEach(row -> protectedOtherOrdersMap.put(((Number) row[0]).longValue(), (BigDecimal) row[1]));
+        }
 
         int nextBatchNo = (req.getExportBatchCount() != null ? req.getExportBatchCount() : 0) + 1;
         StockExportBatch batch = new StockExportBatch();
@@ -208,6 +323,15 @@ public class StockExportRequestService {
                 throw new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + bItemDto.getIngredientId());
             }
             BigDecimal qtyToIssue = bItemDto.getQuantity().setScale(3, RoundingMode.HALF_UP);
+            BigDecimal remaining = reqItem.getRequestedQuantity().subtract(reqItem.getIssuedQuantity());
+            if (qtyToIssue.compareTo(remaining) > 0) {
+                throw new BusinessValidationException(String.format(
+                        "Số lượng xuất '%s' (%s %s) vượt quá số lượng còn lại theo yêu cầu (%s %s).",
+                        ing.getName(),
+                        qtyToIssue.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                        remaining.max(BigDecimal.ZERO).stripTrailingZeros().toPlainString(), ing.getUnit()
+                ));
+            }
             BigDecimal oldStock = ing.getCurrentStock();
 
             if (oldStock.compareTo(qtyToIssue) < 0) {
@@ -220,6 +344,15 @@ public class StockExportRequestService {
             }
 
             BigDecimal newStock = oldStock.subtract(qtyToIssue).setScale(3, RoundingMode.HALF_UP);
+            BigDecimal protectedForOthers = protectedOtherOrdersMap.getOrDefault(ing.getId(), BigDecimal.ZERO);
+            if (newStock.compareTo(protectedForOthers) < 0) {
+                throw new BusinessValidationException(String.format(
+                        "Không thể xuất '%s' đợt %d vì tồn kho còn lại (%s %s) thấp hơn lượng nguyên liệu đang giữ cho các đơn tiệc khác trong tuần (%s %s).",
+                        ing.getName(), nextBatchNo,
+                        newStock.stripTrailingZeros().toPlainString(), ing.getUnit(),
+                        protectedForOthers.stripTrailingZeros().toPlainString(), ing.getUnit()
+                ));
+            }
             ing.setCurrentStock(newStock);
             ingredientRepository.save(ing);
 
@@ -281,8 +414,7 @@ public class StockExportRequestService {
 
     @Transactional
     public StockExportRequestResponse completeIssuance(Long requestId, CompleteStockExportDto dto, CustomUserDetails adminActor) {
-        StockExportRequest req = requestRepository.findDetailById(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId));
+        StockExportRequest req = lockRequestWithOrderContext(requestId, true);
 
         if (req.getStatus() != StockExportRequestStatus.IN_PROGRESS && req.getStatus() != StockExportRequestStatus.PENDING) {
             throw new BusinessValidationException("Phiếu yêu cầu xuất kho đã được chốt hoặc từ chối trước đó.");
@@ -307,8 +439,7 @@ public class StockExportRequestService {
 
     @Transactional
     public StockExportRequestResponse rejectRequest(Long requestId, String reason, CustomUserDetails adminActor) {
-        StockExportRequest req = requestRepository.findDetailById(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu yêu cầu xuất kho ID: " + requestId));
+        StockExportRequest req = lockRequestWithOrderContext(requestId, false);
 
         if (req.getStatus() != StockExportRequestStatus.PENDING || (req.getExportBatchCount() != null && req.getExportBatchCount() > 0)) {
             throw new BusinessValidationException("Chỉ có thể từ chối phiếu xuất kho khi chưa thực hiện xuất đợt nào.");
@@ -383,14 +514,29 @@ public class StockExportRequestService {
         req.setCompletedByName(adminName);
         req.setCompletedAt(OffsetDateTime.now(VN_ZONE));
 
-        if (req.getOrder() != null) {
+        if (!hasShortage && req.getOrder() != null) {
             stockReservationRepository.findByOrderIdForUpdate(req.getOrder().getId()).ifPresent(res -> {
-                if (res.getStatus() == ReservationStatus.WEEKLY_COMMITTED) {
+                if (res.getStatus() == ReservationStatus.WEEKLY_COMMITTED && isReservationFullyIssued(req.getOrder().getId(), res)) {
                     res.fulfill();
                     stockReservationRepository.save(res);
                 }
             });
         }
+    }
+
+    private boolean isReservationFullyIssued(Long orderId, StockReservation res) {
+        Map<Long, BigDecimal> consumedMap = new HashMap<>();
+        jdbcTemplate.query(
+                "SELECT ingredient_id, COALESCE(SUM(quantity_used), 0) FROM order_ingredient_consumptions WHERE order_id = ? AND restocked = FALSE GROUP BY ingredient_id",
+                rs -> {
+                    consumedMap.put(rs.getLong(1), rs.getBigDecimal(2));
+                },
+                orderId
+        );
+        return res.getItems().stream().allMatch(item ->
+                consumedMap.getOrDefault(item.getIngredient().getId(), BigDecimal.ZERO)
+                        .compareTo(item.getReservedQuantity()) >= 0
+        );
     }
 
     private User resolveUser(CustomUserDetails actor) {

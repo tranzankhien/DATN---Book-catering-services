@@ -71,7 +71,7 @@ public final class TableScalingUtils {
     public static void validateGuestCount(int tableCount, Integer rawGuestsPerTable, int guestCount) {
         if (rawGuestsPerTable == null) {
             int minGuests = tableCount * 4;
-            int maxGuests = tableCount * 15;
+            int maxGuests = tableCount * 12;
             if (guestCount < minGuests || guestCount > maxGuests) {
                 throw new BusinessValidationException(String.format(
                         "Số lượng khách (%d khách) không phù hợp với quy mô %d bàn tiệc. Quy chuẩn nhà hàng từ %d đến %d khách.",

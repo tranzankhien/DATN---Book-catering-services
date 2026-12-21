@@ -6,6 +6,61 @@ export const USER_STORAGE_KEY = 'banquethub_user_profile';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+function resolveBackendOrigin(apiBaseUrl: string): string {
+  if (!/^https?:\/\//i.test(apiBaseUrl)) {
+    return '';
+  }
+  try {
+    const parsed = new URL(apiBaseUrl);
+    if (
+      typeof window !== 'undefined' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
+      return '';
+    }
+    return parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
+const backendOrigin = resolveBackendOrigin(baseURL);
+
+function normalizeBackendUploadPaths<T>(payload: T): T {
+  if (!backendOrigin || payload === null || payload === undefined) {
+    return payload;
+  }
+  if (typeof payload === 'string') {
+    return (payload.startsWith('/uploads/') ? `${backendOrigin}${payload}` : payload) as unknown as T;
+  }
+  if (typeof payload !== 'object') {
+    return payload;
+  }
+  if (typeof Blob !== 'undefined' && payload instanceof Blob) {
+    return payload;
+  }
+  if (payload instanceof ArrayBuffer) {
+    return payload;
+  }
+  if (Array.isArray(payload)) {
+    return payload.map((item) => normalizeBackendUploadPaths(item)) as unknown as T;
+  }
+  const record = payload as Record<string, unknown>;
+  let mutated = false;
+  const copy: Record<string, unknown> = {};
+  for (const key of Object.keys(record)) {
+    const original = record[key];
+    const next = normalizeBackendUploadPaths(original);
+    copy[key] = next;
+    if (next !== original) {
+      mutated = true;
+    }
+  }
+  return (mutated ? copy : payload) as T;
+}
+
 export const apiClient = axios.create({
   baseURL,
   headers: {
@@ -23,7 +78,12 @@ apiClient.interceptors.request.use((config) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (backendOrigin && response.data) {
+      response.data = normalizeBackendUploadPaths(response.data);
+    }
+    return response;
+  },
   (error: AxiosError) => {
     const status = error.response?.status;
     const requestUrl = error.config?.url || '';

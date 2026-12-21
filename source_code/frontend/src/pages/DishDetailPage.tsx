@@ -19,6 +19,7 @@ import type { DishDetailDto } from '../services/types';
 import { formatDateTimeVn, formatQuantity, formatVnd } from '../hooks/useFormatters';
 import { DishStatusBadge, ErrorState, LoadingState } from '../components/StatusStates';
 import { DEFAULT_DISH_IMAGE, handleImageError } from '../lib/imageConstants';
+import { FavoriteDishButton } from '../components/dishes/FavoriteDishButton';
 
 export const DishDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -229,6 +230,8 @@ export const DishDetailPage: React.FC = () => {
                   <Utensils className="h-4 w-4" />
                   <span>Đưa vào bàn tiệc tự phối</span>
                 </button>
+
+                <FavoriteDishButton dishId={dish.id} dishName={dish.name} variant="button" />
 
                 <a
                   href="#recipe-section"

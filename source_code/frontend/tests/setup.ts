@@ -15,6 +15,17 @@ if (typeof window !== 'undefined') {
   if (!window.scrollTo) {
     window.scrollTo = vi.fn();
   }
+  if (!window.scrollBy) {
+    window.scrollBy = vi.fn();
+  }
+  if (typeof Element !== 'undefined') {
+    if (!Element.prototype.scrollTo) {
+      Element.prototype.scrollTo = vi.fn();
+    }
+    if (!Element.prototype.scrollIntoView) {
+      Element.prototype.scrollIntoView = vi.fn();
+    }
+  }
   if (!window.matchMedia) {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: false,

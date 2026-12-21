@@ -1,0 +1,1243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4800" height="3398" viewBox="0 0 4800 3398">
+<defs><marker id="fkArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,2 L11,6 L1,10" fill="none" stroke="#000" stroke-width="1.6"/></marker></defs>
+<rect width="4800" height="3398" fill="#ffffff"/>
+<text x="2400.0" y="56" font-family="Helvetica, Arial, sans-serif" font-size="46" font-weight="bold" text-anchor="middle" fill="#000000">LƯỢC ĐỒ CƠ SỞ DỮ LIỆU</text>
+<text x="2400.0" y="102" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" fill="#000000">PostgreSQL 17  ·  41 bảng nghiệp vụ  ·  477 cột  ·  59 khóa ngoại</text>
+<polyline points="75,755.0 59,755.0 59,211.0 75,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="75,969.0 52,969.0 52,545.0 75,545.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="645,999.0 663,999.0 663,211.0 755,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="755,1089.0 739,1089.0 739,635.0 755,635.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1325,1359.0 1343,1359.0 1343,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1325,1449.0 1351,1449.0 1351,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="755,1903.0 732,1903.0 732,1029.0 755,1029.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="755,1933.0 725,1933.0 725,211.0 755,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,271.0 1417,271.0 1417,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2005,361.0 2023,361.0 2023,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,815.0 1409,815.0 1409,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2005,1175.0 2031,1175.0 2031,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="75,1607.0 45,1607.0 45,1243.0 75,1243.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="75,1637.0 38,1637.0 38,545.0 75,545.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,271.0 2777,271.0 2777,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,481.0 2769,481.0 2769,1243.0 645,1243.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,1325.0 2779,1325.0 2779,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,1355.0 2761,1355.0 2761,545.0 645,545.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2005,1389.0 2039,1389.0 2039,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,1663.0 1419,1663.0 1419,1359.0 1435,1359.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,1693.0 1401,1693.0 1401,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,1689.0 2772,1689.0 2772,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,1779.0 2753,1779.0 2753,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,1089.0 3457,1089.0 3457,211.0 3365,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,2023.0 2765,2023.0 2765,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2795,2053.0 2745,2053.0 2745,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,2057.0 3449,2057.0 3449,211.0 3365,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,2601.0 3441,2601.0 3441,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,271.0 4137,271.0 4137,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,725.0 4139,725.0 4139,211.0 4155,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,2087.0 4132,2087.0 4132,211.0 4155,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,2117.0 4125,2117.0 4125,1059.0 4155,1059.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,1543.0 4118,1543.0 4118,211.0 4155,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,1573.0 4111,1573.0 4111,1059.0 4155,1059.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="4155,3025.0 4104,3025.0 4104,1513.0 4155,1513.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,3205.0 3433,3205.0 3433,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="755,2297.0 718,2297.0 718,1029.0 755,1029.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="755,2327.0 711,2327.0 711,635.0 755,635.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1325,2477.0 1359,2477.0 1359,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,815.0 3459,815.0 3459,211.0 3475,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,845.0 3425,845.0 3425,1389.0 2685,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="3475,875.0 3417,875.0 3417,211.0 3365,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="645,1881.0 671,1881.0 671,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="75,2245.0 31,2245.0 31,1851.0 75,1851.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="75,2275.0 24,2275.0 24,545.0 75,545.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2685,271.0 2703,271.0 2703,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,331.0 2099,331.0 2099,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,601.0 2092,601.0 2092,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,661.0 2085,661.0 2085,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,811.0 2078,811.0 2078,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,1115.0 2071,1115.0 2071,211.0 2115,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,1145.0 2097,1145.0 2097,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2005,1937.0 2047,1937.0 2047,211.0 2115,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2005,2057.0 2055,2057.0 2055,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,2271.0 1412,2271.0 1412,1907.0 1435,1907.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="1435,2301.0 1393,2301.0 1393,211.0 1325,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2685,2387.0 2711,2387.0 2711,211.0 2795,211.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,2417.0 2064,2417.0 2064,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<polyline points="2115,2447.0 2099,2447.0 2099,1389.0 2115,1389.0" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#fkArrow)"/>
+<rect x="75" y="150" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="196" x2="645" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">dish_categories</text>
+<text x="87" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="127" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="633" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="127" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="633" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="127" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">description ?</text>
+<text x="633" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="127" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">display_order</text>
+<text x="633" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="127" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">active</text>
+<text x="633" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="127" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="127" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="633" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="484" width="570" height="356" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="530" x2="645" y2="530" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">dishes</text>
+<text x="87" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="127" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="633" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="127" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="633" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(180)</text>
+<text x="127" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">description ?</text>
+<text x="633" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="127" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">image_url ?</text>
+<text x="633" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="127" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">price</text>
+<text x="633" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="127" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="633" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="87" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">category_id</text>
+<text x="633" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="127" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="127" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="633" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="878" width="570" height="266" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="924" x2="645" y2="924" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="902.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">recipe_items</text>
+<text x="87" y="940.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="940.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="940.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="87" y="970.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="970.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">dish_id</text>
+<text x="633" y="970.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="87" y="1000.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="1000.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="633" y="1000.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="127" y="1030.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity</text>
+<text x="633" y="1030.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="127" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="633" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="127" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="127" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="633" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="1182" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="1228" x2="645" y2="1228" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="1206.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">menus</text>
+<text x="87" y="1244.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="1244.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="1244.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="127" y="1274.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="633" y="1274.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="127" y="1304.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="633" y="1304.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(200)</text>
+<text x="127" y="1334.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">description ?</text>
+<text x="633" y="1334.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="127" y="1364.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">image_url ?</text>
+<text x="633" y="1364.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="127" y="1394.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="633" y="1394.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="127" y="1424.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="1424.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="127" y="1454.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="633" y="1454.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="1516" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="1562" x2="645" y2="1562" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">menu_items</text>
+<text x="87" y="1578.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="1578.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="1578.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="87" y="1608.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="1608.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">menu_id</text>
+<text x="633" y="1608.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="87" y="1638.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="1638.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">dish_id</text>
+<text x="633" y="1638.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="127" y="1668.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_per_table</text>
+<text x="633" y="1668.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="127" y="1698.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">display_order</text>
+<text x="633" y="1698.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="127" y="1728.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="1728.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="1790" width="570" height="326" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="1836" x2="645" y2="1836" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="1814.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">customer_saved_menus</text>
+<text x="87" y="1852.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="1852.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="1852.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="87" y="1882.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="1882.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">user_id</text>
+<text x="633" y="1882.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="127" y="1912.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="633" y="1912.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="127" y="1942.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="633" y="1942.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="127" y="1972.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">default_table_count</text>
+<text x="633" y="1972.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="127" y="2002.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">default_guest_count</text>
+<text x="633" y="2002.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="127" y="2032.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">source</text>
+<text x="633" y="2032.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="127" y="2062.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="2062.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="127" y="2092.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="633" y="2092.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="75" y="2154" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="75" y1="2200" x2="645" y2="2200" stroke="#000000" stroke-width="2"/>
+<text x="360.0" y="2178.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">customer_saved_menu_items</text>
+<text x="87" y="2216.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="127" y="2216.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="633" y="2216.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="87" y="2246.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="2246.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">saved_menu_id</text>
+<text x="633" y="2246.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="87" y="2276.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="127" y="2276.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">dish_id</text>
+<text x="633" y="2276.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="127" y="2306.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_per_table</text>
+<text x="633" y="2306.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="127" y="2336.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">display_order</text>
+<text x="633" y="2336.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="127" y="2366.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="633" y="2366.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="755" y="150" width="570" height="386" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="755" y1="196" x2="1325" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">ingredients</text>
+<text x="767" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="807" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1313" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="807" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="1313" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="807" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="1313" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="807" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit</text>
+<text x="1313" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="807" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">min_stock_threshold</text>
+<text x="1313" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="807" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">current_stock</text>
+<text x="1313" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="807" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">avg_unit_cost</text>
+<text x="1313" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">active</text>
+<text x="1313" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="807" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1313" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="1313" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">version</text>
+<text x="1313" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<rect x="755" y="574" width="570" height="356" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="755" y1="620" x2="1325" y2="620" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">suppliers</text>
+<text x="767" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="807" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1313" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="807" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="1313" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="807" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="1313" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(180)</text>
+<text x="807" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">phone</text>
+<text x="1313" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(25)</text>
+<text x="807" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">email ?</text>
+<text x="1313" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="807" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">address ?</text>
+<text x="1313" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(300)</text>
+<text x="807" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="1313" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="807" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">active</text>
+<text x="1313" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="807" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1313" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="1313" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="755" y="968" width="570" height="806" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="755" y1="1014" x2="1325" y2="1014" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="992.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_receipts</text>
+<text x="767" y="1030.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="807" y="1030.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1313" y="1030.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="807" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="1313" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="767" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">supplier_id</text>
+<text x="1313" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">receipt_date</text>
+<text x="1313" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="807" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="1313" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="807" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_amount</text>
+<text x="1313" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount_paid</text>
+<text x="1313" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_status</text>
+<text x="1313" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="807" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">last_paid_at ?</text>
+<text x="1313" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_note ?</text>
+<text x="1313" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="807" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="1313" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="767" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="1313" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by_name ?</text>
+<text x="1313" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="807" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">confirmed_at ?</text>
+<text x="1313" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="767" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">confirmed_by ?</text>
+<text x="1313" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">confirmed_by_name ?</text>
+<text x="1313" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="807" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">version</text>
+<text x="1313" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1313" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="1313" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancel_reason_category ?</text>
+<text x="1313" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(40)</text>
+<text x="807" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancel_reason_detail ?</text>
+<text x="1313" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="807" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancel_evidence_image_url ?</text>
+<text x="1313" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="807" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancelled_at ?</text>
+<text x="1313" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancelled_by ?</text>
+<text x="1313" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancelled_by_name ?</text>
+<text x="1313" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<rect x="755" y="1812" width="570" height="356" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="755" y1="1858" x2="1325" y2="1858" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="1836.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_receipt_items</text>
+<text x="767" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="807" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1313" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="767" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">receipt_id</text>
+<text x="1313" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="767" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="1313" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="1964.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">line_no</text>
+<text x="1313" y="1964.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="807" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit</text>
+<text x="1313" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="807" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity</text>
+<text x="1313" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="807" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_price</text>
+<text x="1313" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">line_total</text>
+<text x="1313" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1313" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="807" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="1313" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="755" y="2206" width="570" height="326" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="755" y1="2252" x2="1325" y2="2252" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="2230.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">supplier_payments</text>
+<text x="767" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="807" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1313" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="767" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">stock_receipt_id</text>
+<text x="1313" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="767" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">supplier_id</text>
+<text x="1313" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount</text>
+<text x="1313" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="807" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_date</text>
+<text x="1313" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="807" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_method</text>
+<text x="1313" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="807" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="1313" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="767" y="2478.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="807" y="2478.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="1313" y="2478.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="807" y="2508.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1313" y="2508.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="1435" y="150" width="570" height="536" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="196" x2="2005" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_adjustments</text>
+<text x="1447" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1487" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="1993" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="1447" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="1993" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_change</text>
+<text x="1993" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reason</text>
+<text x="1993" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="1447" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="1993" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by_name ?</text>
+<text x="1993" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="1487" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1993" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="1487" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">adjustment_category</text>
+<text x="1993" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="1487" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">evidence_image_url ?</text>
+<text x="1993" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="1487" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_cost_snapshot ?</text>
+<text x="1993" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18, 4)</text>
+<text x="1487" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">approval_status</text>
+<text x="1993" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="1487" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reviewed_by ?</text>
+<text x="1993" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reviewed_by_name ?</text>
+<text x="1993" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="1487" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reviewed_at ?</text>
+<text x="1993" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="1487" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">review_note ?</text>
+<text x="1993" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<rect x="1435" y="724" width="570" height="536" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="770" x2="2005" y2="770" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="748.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_movements</text>
+<text x="1447" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1447" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="1993" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">movement_type</text>
+<text x="1993" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="1487" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_change</text>
+<text x="1993" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">stock_before</text>
+<text x="1993" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">stock_after</text>
+<text x="1993" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="966.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_cost</text>
+<text x="1993" y="966.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18, 4)</text>
+<text x="1487" y="996.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">avg_cost_before</text>
+<text x="1993" y="996.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18, 4)</text>
+<text x="1487" y="1026.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">avg_cost_after</text>
+<text x="1993" y="1026.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18, 4)</text>
+<text x="1487" y="1056.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reference_type</text>
+<text x="1993" y="1056.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="1487" y="1086.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reference_id ?</text>
+<text x="1993" y="1086.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="1116.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reference_code ?</text>
+<text x="1993" y="1116.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="1487" y="1146.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="1993" y="1146.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="1447" y="1176.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="1176.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">performed_by ?</text>
+<text x="1993" y="1176.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="1206.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">performed_by_name</text>
+<text x="1993" y="1206.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="1487" y="1236.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1993" y="1236.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="1435" y="1298" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="1344" x2="2005" y2="1344" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="1322.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_reservations</text>
+<text x="1447" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1447" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="1993" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="1993" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="1487" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">expires_at</text>
+<text x="1993" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="1487" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1993" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="1487" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">released_at ?</text>
+<text x="1993" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="1435" y="1572" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="1618" x2="2005" y2="1618" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="1596.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_reservation_items</text>
+<text x="1447" y="1634.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="1634.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="1634.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1447" y="1664.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="1664.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reservation_id</text>
+<text x="1993" y="1664.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1447" y="1694.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="1694.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="1993" y="1694.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="1724.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reserved_quantity</text>
+<text x="1993" y="1724.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit</text>
+<text x="1993" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="1487" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="1993" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="1435" y="1846" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="1892" x2="2005" y2="1892" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="1870.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_export_batches</text>
+<text x="1447" y="1908.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="1908.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="1908.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1447" y="1938.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="1938.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">request_id</text>
+<text x="1993" y="1938.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="1968.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">batch_no</text>
+<text x="1993" y="1968.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="1487" y="1998.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">handed_over_to</text>
+<text x="1993" y="1998.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="1487" y="2028.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="1993" y="2028.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="1447" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">issued_by ?</text>
+<text x="1993" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">issued_by_name</text>
+<text x="1993" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="1487" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">issued_at</text>
+<text x="1993" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="1435" y="2180" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="1435" y1="2226" x2="2005" y2="2226" stroke="#000000" stroke-width="2"/>
+<text x="1720.0" y="2204.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_export_batch_items</text>
+<text x="1447" y="2242.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="1487" y="2242.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="1993" y="2242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="1447" y="2272.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="2272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">batch_id</text>
+<text x="1993" y="2272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1447" y="2302.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="1487" y="2302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="1993" y="2302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="1487" y="2332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit</text>
+<text x="1993" y="2332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="1487" y="2362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity</text>
+<text x="1993" y="2362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="1487" y="2392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_cost_snapshot</text>
+<text x="1993" y="2392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18, 4)</text>
+<rect x="2115" y="150" width="570" height="836" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2115" y1="196" x2="2685" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="2400.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_export_requests</text>
+<text x="2127" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2167" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="2673" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2167" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="2673" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2127" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id ?</text>
+<text x="2673" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_code_snapshot ?</text>
+<text x="2673" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(40)</text>
+<text x="2127" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recipient_user_id ?</text>
+<text x="2673" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recipient_name</text>
+<text x="2673" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2167" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recipient_role ?</text>
+<text x="2673" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(100)</text>
+<text x="2167" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">purpose</text>
+<text x="2673" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2167" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">needed_at</text>
+<text x="2673" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="2673" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">export_batch_count</text>
+<text x="2673" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="2167" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">admin_fulfillment_note ?</text>
+<text x="2673" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="2167" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">shortage_reason ?</text>
+<text x="2673" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="2127" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">requested_by ?</text>
+<text x="2673" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">requested_by_name</text>
+<text x="2673" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2127" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">completed_by ?</text>
+<text x="2673" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">completed_by_name ?</text>
+<text x="2673" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2167" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">completed_at ?</text>
+<text x="2673" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_confirmed_status ?</text>
+<text x="2673" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="782.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_confirm_note ?</text>
+<text x="2673" y="782.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="2127" y="812.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="812.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_confirmed_by ?</text>
+<text x="2673" y="812.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="842.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_confirmed_by_name ?</text>
+<text x="2673" y="842.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2167" y="872.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_confirmed_at ?</text>
+<text x="2673" y="872.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="902.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">rejected_reason ?</text>
+<text x="2673" y="902.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2167" y="932.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="2673" y="932.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="962.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="2673" y="962.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="2115" y="1024" width="570" height="266" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2115" y1="1070" x2="2685" y2="1070" stroke="#000000" stroke-width="2"/>
+<text x="2400.0" y="1048.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">stock_export_request_items</text>
+<text x="2127" y="1086.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2167" y="1086.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="2673" y="1086.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2127" y="1116.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="1116.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">request_id</text>
+<text x="2673" y="1116.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2127" y="1146.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="1146.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="2673" y="1146.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="1176.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit</text>
+<text x="2673" y="1176.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="1206.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">requested_quantity</text>
+<text x="2673" y="1206.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="2167" y="1236.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">issued_quantity</text>
+<text x="2673" y="1236.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12, 3)</text>
+<text x="2167" y="1266.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="2673" y="1266.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(300)</text>
+<rect x="2115" y="1328" width="570" height="446" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2115" y1="1374" x2="2685" y2="1374" stroke="#000000" stroke-width="2"/>
+<text x="2400.0" y="1352.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">users</text>
+<text x="2127" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2167" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="2673" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2167" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">full_name</text>
+<text x="2673" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="2167" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">email</text>
+<text x="2673" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2167" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">password_hash</text>
+<text x="2673" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="2167" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">phone ?</text>
+<text x="2673" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(25)</text>
+<text x="2167" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">role</text>
+<text x="2673" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">active</text>
+<text x="2673" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2167" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="2673" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="2673" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">last_login_at ?</text>
+<text x="2673" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">email_verified</text>
+<text x="2673" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2167" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">verification_code ?</text>
+<text x="2673" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="2167" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">verification_expires_at ?</text>
+<text x="2673" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMP</text>
+<rect x="2115" y="1812" width="570" height="446" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2115" y1="1858" x2="2685" y2="1858" stroke="#000000" stroke-width="2"/>
+<text x="2400.0" y="1836.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">catering_booking_settings</text>
+<text x="2127" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2167" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="2673" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">daily_limit_enabled</text>
+<text x="2673" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2167" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">max_orders_per_day</text>
+<text x="2673" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="2167" y="1964.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">slot_limit_enabled</text>
+<text x="2673" y="1964.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2167" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">max_orders_per_slot</text>
+<text x="2673" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="2167" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">counted_statuses</text>
+<text x="2673" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(200)</text>
+<text x="2167" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">service_hours_enabled</text>
+<text x="2673" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2167" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">service_start_time</text>
+<text x="2673" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIME</text>
+<text x="2167" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">service_end_time</text>
+<text x="2673" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIME</text>
+<text x="2167" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">service_slots_json</text>
+<text x="2673" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="2167" y="2174.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">min_lead_time_hours</text>
+<text x="2673" y="2174.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="2167" y="2204.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_by ?</text>
+<text x="2673" y="2204.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="2167" y="2234.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="2673" y="2234.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="2115" y="2296" width="570" height="566" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2115" y1="2342" x2="2685" y2="2342" stroke="#000000" stroke-width="2"/>
+<text x="2400.0" y="2320.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">order_cancellation_requests</text>
+<text x="2127" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2167" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="2673" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2127" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="2673" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2127" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">requested_by</text>
+<text x="2673" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2127" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2167" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">handled_by ?</text>
+<text x="2673" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2167" y="2478.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">source</text>
+<text x="2673" y="2478.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="2167" y="2508.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="2673" y="2508.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="2538.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reason</text>
+<text x="2673" y="2538.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2167" y="2568.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">decision_note ?</text>
+<text x="2673" y="2568.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2167" y="2598.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">stock_resolution</text>
+<text x="2673" y="2598.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="2628.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refund_amount</text>
+<text x="2673" y="2628.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2167" y="2658.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refund_method ?</text>
+<text x="2673" y="2658.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2167" y="2688.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refund_request_id ?</text>
+<text x="2673" y="2688.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(64)</text>
+<text x="2167" y="2718.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refund_reference ?</text>
+<text x="2673" y="2718.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(100)</text>
+<text x="2167" y="2748.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refund_requested_at ?</text>
+<text x="2673" y="2748.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="2778.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">refunded_at ?</text>
+<text x="2673" y="2778.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="2808.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="2673" y="2808.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2167" y="2838.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="2673" y="2838.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="2795" y="150" width="570" height="1046" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2795" y1="196" x2="3365" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="3080.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">orders</text>
+<text x="2807" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2847" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="3353" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2847" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_code</text>
+<text x="3353" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="2807" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">user_id ?</text>
+<text x="3353" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">customer_name</text>
+<text x="3353" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="2847" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">customer_phone</text>
+<text x="3353" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(25)</text>
+<text x="2847" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">customer_email</text>
+<text x="3353" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="2847" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">event_date_time</text>
+<text x="3353" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">table_count</text>
+<text x="3353" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="2847" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="3353" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="2807" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">menu_id ?</text>
+<text x="3353" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">menu_name_snapshot ?</text>
+<text x="3353" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(200)</text>
+<text x="2847" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_amount</text>
+<text x="3353" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2847" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_status</text>
+<text x="3353" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2847" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_status</text>
+<text x="3353" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2847" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_expires_at</text>
+<text x="3353" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">idempotency_key ?</text>
+<text x="3353" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(100)</text>
+<text x="2847" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="3353" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="3353" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">event_location ?</text>
+<text x="3353" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="2847" y="782.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">guest_count ?</text>
+<text x="3353" y="782.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="2847" y="812.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payload_hash ?</text>
+<text x="3353" y="812.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(64)</text>
+<text x="2847" y="842.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">is_custom_items</text>
+<text x="3353" y="842.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="2847" y="872.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">event_latitude ?</text>
+<text x="3353" y="872.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(9,6)</text>
+<text x="2847" y="902.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">event_longitude ?</text>
+<text x="3353" y="902.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(9,6)</text>
+<text x="2847" y="932.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">paid_at ?</text>
+<text x="3353" y="932.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="962.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">contact_name ?</text>
+<text x="3353" y="962.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="2847" y="992.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">contact_phone ?</text>
+<text x="3353" y="992.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(25)</text>
+<text x="2847" y="1022.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">voucher_code ?</text>
+<text x="3353" y="1022.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="2847" y="1052.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">discount_amount</text>
+<text x="3353" y="1052.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2847" y="1082.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">subtotal_amount ?</text>
+<text x="3353" y="1082.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2847" y="1112.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancellation_reason ?</text>
+<text x="3353" y="1112.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2847" y="1142.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancelled_at ?</text>
+<text x="3353" y="1142.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="1172.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancelled_by ?</text>
+<text x="3353" y="1172.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<rect x="2795" y="1234" width="570" height="326" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2795" y1="1280" x2="3365" y2="1280" stroke="#000000" stroke-width="2"/>
+<text x="3080.0" y="1258.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">order_items</text>
+<text x="2807" y="1296.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2847" y="1296.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="3353" y="1296.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2807" y="1326.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="1326.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="3353" y="1326.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2807" y="1356.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="1356.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">dish_id</text>
+<text x="3353" y="1356.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="1386.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">dish_name_snapshot</text>
+<text x="3353" y="1386.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(180)</text>
+<text x="2847" y="1416.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_price_snapshot</text>
+<text x="3353" y="1416.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2847" y="1446.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_per_table</text>
+<text x="3353" y="1446.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="2847" y="1476.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_quantity</text>
+<text x="3353" y="1476.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="2847" y="1506.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">line_total</text>
+<text x="3353" y="1506.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="2847" y="1536.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="3353" y="1536.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="2795" y="1598" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2795" y1="1644" x2="3365" y2="1644" stroke="#000000" stroke-width="2"/>
+<text x="3080.0" y="1622.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">order_status_histories</text>
+<text x="2807" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2847" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="3353" y="1660.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2807" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="3353" y="1690.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">from_status ?</text>
+<text x="3353" y="1720.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2847" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">to_status</text>
+<text x="3353" y="1750.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="2807" y="1780.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="1780.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">changed_by ?</text>
+<text x="3353" y="1780.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="1810.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">changed_by_name</text>
+<text x="3353" y="1810.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="2847" y="1840.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">reason ?</text>
+<text x="3353" y="1840.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="2847" y="1870.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="3353" y="1870.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="2795" y="1932" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="2795" y1="1978" x2="3365" y2="1978" stroke="#000000" stroke-width="2"/>
+<text x="3080.0" y="1956.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">order_ingredient_consumptions</text>
+<text x="2807" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="2847" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="3353" y="1994.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="2807" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="3353" y="2024.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2807" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="2847" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">ingredient_id</text>
+<text x="3353" y="2054.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="2847" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">quantity_used</text>
+<text x="3353" y="2084.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(12,3)</text>
+<text x="2847" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">unit_cost_snapshot</text>
+<text x="3353" y="2114.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(18,4)</text>
+<text x="2847" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_cost</text>
+<text x="3353" y="2144.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(24,4)</text>
+<text x="2847" y="2174.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recorded_at</text>
+<text x="3353" y="2174.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2847" y="2204.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">restocked</text>
+<text x="3353" y="2204.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<rect x="3475" y="150" width="570" height="536" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="196" x2="4045" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">vouchers</text>
+<text x="3487" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3527" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">code</text>
+<text x="4033" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="3527" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="4033" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="3527" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">description ?</text>
+<text x="4033" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="3527" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">discount_type</text>
+<text x="4033" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">discount_value</text>
+<text x="4033" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="3527" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">max_discount_amount ?</text>
+<text x="4033" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="3527" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">min_order_amount</text>
+<text x="4033" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="3527" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">start_date ?</text>
+<text x="4033" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">end_date ?</text>
+<text x="4033" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">usage_limit ?</text>
+<text x="4033" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="3527" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">used_count</text>
+<text x="4033" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="3527" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">limit_per_user</text>
+<text x="4033" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="3527" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">is_active</text>
+<text x="4033" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BOOLEAN</text>
+<text x="3527" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4033" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="3475" y="724" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="770" x2="4045" y2="770" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="748.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">voucher_usages</text>
+<text x="3487" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3487" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">voucher_id</text>
+<text x="4033" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3487" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">user_id ?</text>
+<text x="4033" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3487" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="4033" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">discount_amount</text>
+<text x="4033" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="3527" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">used_at</text>
+<text x="4033" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="3475" y="998" width="570" height="656" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="1044" x2="4045" y2="1044" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="1022.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payment_transactions</text>
+<text x="3487" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3487" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="4033" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">provider</text>
+<text x="4033" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">transaction_reference</text>
+<text x="4033" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(64)</text>
+<text x="3527" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">provider_transaction_no ?</text>
+<text x="4033" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="3527" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount</text>
+<text x="4033" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15,2)</text>
+<text x="3527" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">currency</text>
+<text x="4033" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(3)</text>
+<text x="3527" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="4033" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="3527" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">response_code ?</text>
+<text x="4033" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(2)</text>
+<text x="3527" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">transaction_status ?</text>
+<text x="4033" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(2)</text>
+<text x="3527" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">bank_code ?</text>
+<text x="4033" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">pay_date ?</text>
+<text x="4033" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(14)</text>
+<text x="3527" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_url</text>
+<text x="4033" y="1420.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="3527" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">failure_reason ?</text>
+<text x="4033" y="1450.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="3527" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="1480.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4033" y="1510.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">paid_at ?</text>
+<text x="4033" y="1540.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">expires_at</text>
+<text x="4033" y="1570.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">last_queried_at ?</text>
+<text x="4033" y="1600.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">query_count</text>
+<text x="4033" y="1630.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<rect x="3475" y="1692" width="570" height="236" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="1738" x2="4045" y2="1738" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="1716.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payment_notification_logs</text>
+<text x="3487" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3527" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">transaction_reference ?</text>
+<text x="4033" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(64)</text>
+<text x="3527" y="1814.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">source</text>
+<text x="4033" y="1814.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="1844.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">result_code</text>
+<text x="4033" y="1844.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">detail ?</text>
+<text x="4033" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="3527" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="3475" y="1966" width="570" height="506" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="2012" x2="4045" y2="2012" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="1990.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">email_outbox</text>
+<text x="3487" y="2028.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="2028.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="2028.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3487" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">order_id</text>
+<text x="4033" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">event_type</text>
+<text x="4033" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(40)</text>
+<text x="3527" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recipient</text>
+<text x="4033" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(254)</text>
+<text x="3527" y="2148.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">subject</text>
+<text x="4033" y="2148.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="3527" y="2178.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">html_body</text>
+<text x="4033" y="2178.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="3527" y="2208.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="4033" y="2208.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="2238.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">attempts</text>
+<text x="4033" y="2238.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="3527" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">last_error ?</text>
+<text x="4033" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(500)</text>
+<text x="3527" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">sent_at ?</text>
+<text x="4033" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">next_attempt_at</text>
+<text x="4033" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">lease_until ?</text>
+<text x="4033" y="2388.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">claim_token ?</text>
+<text x="4033" y="2418.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(36)</text>
+<text x="3527" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">cancellation_request_id ?</text>
+<text x="4033" y="2448.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<rect x="3475" y="2510" width="570" height="326" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="2556" x2="4045" y2="2556" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="2534.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">ai_recommendation_usage</text>
+<text x="3487" y="2572.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="2572.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="2572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3487" y="2602.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="2602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">user_id</text>
+<text x="4033" y="2602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="2632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">model</text>
+<text x="4033" y="2632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(100)</text>
+<text x="3527" y="2662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">source</text>
+<text x="4033" y="2662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="3527" y="2692.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="4033" y="2692.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="3527" y="2722.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">prompt_tokens ?</text>
+<text x="4033" y="2722.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="3527" y="2752.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">output_tokens ?</text>
+<text x="4033" y="2752.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INTEGER</text>
+<text x="3527" y="2782.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">response_time_ms</text>
+<text x="4033" y="2782.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="2812.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="2812.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMP</text>
+<rect x="3475" y="2874" width="570" height="416" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="3475" y1="2920" x2="4045" y2="2920" stroke="#000000" stroke-width="2"/>
+<text x="3760.0" y="2898.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">operating_expenses</text>
+<text x="3487" y="2936.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="3527" y="2936.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4033" y="2936.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="3527" y="2966.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">expense_code</text>
+<text x="4033" y="2966.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="3527" y="2996.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="4033" y="2996.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(200)</text>
+<text x="3527" y="3026.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">category</text>
+<text x="4033" y="3026.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(50)</text>
+<text x="3527" y="3056.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount</text>
+<text x="4033" y="3056.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="3527" y="3086.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">incurred_date</text>
+<text x="4033" y="3086.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="3527" y="3116.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_status</text>
+<text x="4033" y="3116.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="3527" y="3146.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">paid_at ?</text>
+<text x="4033" y="3146.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="3176.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4033" y="3176.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(1000)</text>
+<text x="3487" y="3206.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="3527" y="3206.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="4033" y="3206.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="3527" y="3236.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4033" y="3236.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="3527" y="3266.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4033" y="3266.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="4155" y="150" width="570" height="446" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="196" x2="4725" y2="196" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">employees</text>
+<text x="4167" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4207" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_code</text>
+<text x="4713" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="4167" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">user_id ?</text>
+<text x="4713" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">full_name</text>
+<text x="4713" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">phone ?</text>
+<text x="4713" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(25)</text>
+<text x="4207" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">email ?</text>
+<text x="4713" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="4207" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">position</text>
+<text x="4713" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(80)</text>
+<text x="4207" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">hire_date</text>
+<text x="4713" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="4207" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">base_salary</text>
+<text x="4713" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="4713" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="4207" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="4207" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4713" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4713" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="4155" y="634" width="570" height="326" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="680" x2="4725" y2="680" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="658.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">attendances</text>
+<text x="4167" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4167" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_id</text>
+<text x="4713" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">work_date</text>
+<text x="4713" y="756.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="4207" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">attendance_status</text>
+<text x="4713" y="786.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="4207" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">work_units</text>
+<text x="4713" y="816.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(3, 1)</text>
+<text x="4207" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="846.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="4207" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="4713" y="876.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4713" y="906.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4713" y="936.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="4155" y="998" width="570" height="416" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="1044" x2="4725" y2="1044" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="1022.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payroll_periods</text>
+<text x="4167" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="1060.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4207" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">year</text>
+<text x="4713" y="1090.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="4207" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">month</text>
+<text x="4713" y="1120.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">INT</text>
+<text x="4207" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">standard_workdays</text>
+<text x="4713" y="1150.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(5, 2)</text>
+<text x="4207" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">status</text>
+<text x="4713" y="1180.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="4207" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="1210.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="4207" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="4713" y="1240.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">finalized_by ?</text>
+<text x="4713" y="1270.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">finalized_at ?</text>
+<text x="4713" y="1300.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">closed_at ?</text>
+<text x="4713" y="1330.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4713" y="1360.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4713" y="1390.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="4155" y="1452" width="570" height="506" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="1498" x2="4725" y2="1498" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="1476.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payrolls</text>
+<text x="4167" y="1514.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="1514.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="1514.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4167" y="1544.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="1544.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_id</text>
+<text x="4713" y="1544.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4167" y="1574.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="1574.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payroll_period_id</text>
+<text x="4713" y="1574.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="1604.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_code_snapshot</text>
+<text x="4713" y="1604.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="4207" y="1634.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_name_snapshot</text>
+<text x="4713" y="1634.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="1664.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">base_salary_snapshot</text>
+<text x="4713" y="1664.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="1694.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">standard_workdays_snapshot</text>
+<text x="4713" y="1694.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(5, 2)</text>
+<text x="4207" y="1724.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">actual_workdays_snapshot</text>
+<text x="4713" y="1724.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(5, 2)</text>
+<text x="4207" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">calculated_salary</text>
+<text x="4713" y="1754.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_allowances</text>
+<text x="4713" y="1784.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="1814.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">total_deductions</text>
+<text x="4713" y="1814.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="1844.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">net_salary</text>
+<text x="4713" y="1844.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_status</text>
+<text x="4713" y="1874.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="4207" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">finalized_at</text>
+<text x="4713" y="1904.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4713" y="1934.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<rect x="4155" y="1996" width="570" height="386" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="2042" x2="4725" y2="2042" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="2020.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payroll_adjustments</text>
+<text x="4167" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="2058.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4167" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_id</text>
+<text x="4713" y="2088.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4167" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payroll_period_id</text>
+<text x="4713" y="2118.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="2148.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">adjustment_type</text>
+<text x="4713" y="2148.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(20)</text>
+<text x="4207" y="2178.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">name</text>
+<text x="4713" y="2178.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="4207" y="2208.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount</text>
+<text x="4713" y="2208.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="2238.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="2238.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="4207" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_by ?</text>
+<text x="4713" y="2268.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at</text>
+<text x="4713" y="2298.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_at</text>
+<text x="4713" y="2328.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="4207" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">updated_by ?</text>
+<text x="4713" y="2358.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<rect x="4155" y="2420" width="570" height="476" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="2466" x2="4725" y2="2466" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="2444.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">payroll_adjustment_audits</text>
+<text x="4167" y="2482.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="2482.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="2482.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4207" y="2512.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">adjustment_id</text>
+<text x="4713" y="2512.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="2542.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">employee_id</text>
+<text x="4713" y="2542.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="2572.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payroll_period_id</text>
+<text x="4713" y="2572.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="2602.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">action</text>
+<text x="4713" y="2602.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="4207" y="2632.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">adjustment_type</text>
+<text x="4713" y="2632.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="4207" y="2662.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">old_amount ?</text>
+<text x="4713" y="2662.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="2692.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">new_amount ?</text>
+<text x="4713" y="2692.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="2722.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">old_name ?</text>
+<text x="4713" y="2722.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="4207" y="2752.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">new_name ?</text>
+<text x="4713" y="2752.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="4207" y="2782.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="2782.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(255)</text>
+<text x="4207" y="2812.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">actor_name ?</text>
+<text x="4713" y="2812.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(150)</text>
+<text x="4207" y="2842.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">created_at ?</text>
+<text x="4713" y="2842.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMP</text>
+<text x="4207" y="2872.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">audit_detail ?</text>
+<text x="4713" y="2872.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<rect x="4155" y="2934" width="570" height="296" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<line x1="4155" y1="2980" x2="4725" y2="2980" stroke="#000000" stroke-width="2"/>
+<text x="4440.0" y="2958.0" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000000">salary_payments</text>
+<text x="4167" y="2996.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">PK</text>
+<text x="4207" y="2996.0" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" dominant-baseline="middle" fill="#000000">id</text>
+<text x="4713" y="2996.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGSERIAL</text>
+<text x="4167" y="3026.0" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" dominant-baseline="middle" fill="#000000">FK</text>
+<text x="4207" y="3026.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payroll_id</text>
+<text x="4713" y="3026.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">BIGINT</text>
+<text x="4207" y="3056.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">amount</text>
+<text x="4713" y="3056.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">NUMERIC(15, 2)</text>
+<text x="4207" y="3086.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_date</text>
+<text x="4713" y="3086.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">DATE</text>
+<text x="4207" y="3116.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">payment_method</text>
+<text x="4713" y="3116.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(30)</text>
+<text x="4207" y="3146.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">note ?</text>
+<text x="4713" y="3146.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TEXT</text>
+<text x="4207" y="3176.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recorded_by ?</text>
+<text x="4713" y="3176.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">VARCHAR(120)</text>
+<text x="4207" y="3206.0" font-family="Helvetica, Arial, sans-serif" font-size="20"  dominant-baseline="middle" fill="#000000">recorded_at</text>
+<text x="4713" y="3206.0" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle" fill="#222222">TIMESTAMPTZ</text>
+<text x="2400.0" y="3370" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="middle" fill="#000000">PK: khóa chính   ·   FK: khóa ngoại   ·   ?: cột cho phép NULL   ·   Mũi tên đi từ khóa ngoại đến cột được tham chiếu</text>
+</svg>

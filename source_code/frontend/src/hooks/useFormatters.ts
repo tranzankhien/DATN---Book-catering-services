@@ -41,6 +41,15 @@ export function formatDateTimeVn(isoString?: string | null): string {
   }
 }
 
+export function getTodayVnDate(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 export function getRoleLabel(role?: Role): string {
   switch (role) {
     case 'ROLE_ADMIN':

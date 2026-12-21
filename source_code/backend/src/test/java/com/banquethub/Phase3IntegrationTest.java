@@ -533,7 +533,28 @@ class Phase3IntegrationTest {
         if (futureDate.getHour() < 8) futureDate = futureDate.withHour(10);
         else if (futureDate.getHour() > 20) futureDate = futureDate.plusDays(1).withHour(10);
         if (futureDate.toLocalDate().isAfter(weekEnd)) {
-            futureDate = weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
+            Ingredient ing = ingredientRepository.findByCodeIgnoreCase("ING-TOM-SU").orElseThrow();
+            Order orderFixture = new Order();
+            orderFixture.setOrderCode("ORD-P3-TC09-" + UUID.randomUUID().toString().substring(0, 6));
+            orderFixture.setCustomerName("Khách Đặt Quá Tải");
+            orderFixture.setCustomerPhone("0988776655");
+            orderFixture.setCustomerEmail("overload@test.com");
+            orderFixture.setEventDateTime(now.plusMinutes(30));
+            orderFixture.setTableCount(400);
+            orderFixture.setGuestCount(4000);
+            orderFixture.setGuestsPerTable(10);
+            orderFixture.setEventLocation("Sảnh Tiệc Hoàng Gia");
+            orderFixture.setTotalAmount(BigDecimal.valueOf(1000000));
+            orderFixture.setOrderStatus(OrderStatus.PENDING_PAYMENT);
+            orderFixture.setPaymentExpiresAt(now.plusMinutes(15));
+            orderFixture = orderRepository.save(orderFixture);
+
+            Order finalOrderFixture = orderFixture;
+            org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                            reservationService.checkAndReserveStock(finalOrderFixture, java.util.Map.of(ing.getId(), new BigDecimal("320.000"))))
+                    .isInstanceOf(com.banquethub.common.exception.BusinessValidationException.class)
+                    .hasMessageContaining("nguyên liệu khả dụng");
+            return;
         }
 
         // 400 tables demands 400 * 0.8 = 320kg, which exceeds available stock in inventory
@@ -710,9 +731,66 @@ class Phase3IntegrationTest {
         OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
         if (cand.getHour() < 8) cand = cand.withHour(10);
         else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
-        OffsetDateTime futureDate = !cand.toLocalDate().isAfter(weekEnd)
-                ? cand
-                : weekEnd.atTime(20, 0).atZone(VN_ZONE).toOffsetDateTime();
+        if (cand.toLocalDate().isAfter(weekEnd)) {
+            Order o1 = new Order();
+            o1.setOrderCode("ORD-P3-RACE1-" + UUID.randomUUID().toString().substring(0, 6));
+            o1.setCustomerName("Người Tranh Tồn 1");
+            o1.setCustomerPhone("0911111111");
+            o1.setCustomerEmail("race1@test.com");
+            o1.setEventDateTime(now.plusMinutes(30));
+            o1.setTableCount(tablesPerOrder);
+            o1.setGuestCount(tablesPerOrder * 10);
+            o1.setGuestsPerTable(10);
+            o1.setEventLocation("Sảnh Tiệc Hoàng Gia");
+            o1.setTotalAmount(BigDecimal.valueOf(1000000));
+            o1.setOrderStatus(OrderStatus.PENDING_PAYMENT);
+            o1.setPaymentExpiresAt(now.plusMinutes(15));
+            Order savedO1 = orderRepository.save(o1);
+
+            Order o2 = new Order();
+            o2.setOrderCode("ORD-P3-RACE2-" + UUID.randomUUID().toString().substring(0, 6));
+            o2.setCustomerName("Người Tranh Tồn 2");
+            o2.setCustomerPhone("0922222222");
+            o2.setCustomerEmail("race2@test.com");
+            o2.setEventDateTime(now.plusMinutes(30));
+            o2.setTableCount(tablesPerOrder);
+            o2.setGuestCount(tablesPerOrder * 10);
+            o2.setGuestsPerTable(10);
+            o2.setEventLocation("Sảnh Tiệc Hoàng Gia");
+            o2.setTotalAmount(BigDecimal.valueOf(1000000));
+            o2.setOrderStatus(OrderStatus.PENDING_PAYMENT);
+            o2.setPaymentExpiresAt(now.plusMinutes(15));
+            Order savedO2 = orderRepository.save(o2);
+
+            ExecutorService executor = Executors.newFixedThreadPool(2);
+            List<Callable<Integer>> directTasks = List.of(
+                    () -> {
+                        try {
+                            reservationService.checkAndReserveStock(savedO1, java.util.Map.of(tomSu.getId(), new BigDecimal("6.400")));
+                            return 201;
+                        } catch (com.banquethub.common.exception.BusinessValidationException ex) {
+                            return 400;
+                        }
+                    },
+                    () -> {
+                        try {
+                            reservationService.checkAndReserveStock(savedO2, java.util.Map.of(tomSu.getId(), new BigDecimal("6.400")));
+                            return 201;
+                        } catch (com.banquethub.common.exception.BusinessValidationException ex) {
+                            return 400;
+                        }
+                    }
+            );
+            List<Future<Integer>> directFutures = executor.invokeAll(directTasks);
+            List<Integer> directCodes = new ArrayList<>();
+            for (Future<Integer> f : directFutures) {
+                directCodes.add(f.get());
+            }
+            executor.shutdown();
+            assertThat(directCodes).containsExactlyInAnyOrder(201, 400);
+            return;
+        }
+        OffsetDateTime futureDate = cand;
 
         String payload1 = String.format("""
                 {

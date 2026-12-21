@@ -50,11 +50,15 @@ class Phase7TableScalingAndPricingIntegrationTest {
 
     @AfterEach
     void cleanup() {
+        String defaultSlotsJson = "[{\"code\":\"MORNING\",\"name\":\"Ca Sáng\",\"startTime\":\"07:30\",\"endTime\":\"10:30\",\"enabled\":true}," +
+                "{\"code\":\"LUNCH\",\"name\":\"Ca Trưa\",\"startTime\":\"10:30\",\"endTime\":\"14:30\",\"enabled\":true}," +
+                "{\"code\":\"AFTERNOON\",\"name\":\"Ca Chiều\",\"startTime\":\"14:30\",\"endTime\":\"17:30\",\"enabled\":true}," +
+                "{\"code\":\"DINNER\",\"name\":\"Ca Tối\",\"startTime\":\"17:30\",\"endTime\":\"21:30\",\"enabled\":true}]";
         db.update("UPDATE catering_booking_settings SET daily_limit_enabled = TRUE, max_orders_per_day = 15, " +
                 "slot_limit_enabled = TRUE, max_orders_per_slot = 6, counted_statuses = 'PENDING_PAYMENT,PAID,PREPARING', " +
                 "service_hours_enabled = TRUE, service_start_time = '07:30:00', service_end_time = '21:30:00', " +
                 "min_lead_time_hours = 24, max_advance_booking_days = 90, " +
-                "table10_portion_increase_percent = 60.00, table10_price_increase_percent = 60.00 WHERE id = 1");
+                "table10_portion_increase_percent = 60.00, table10_price_increase_percent = 60.00, service_slots_json = ? WHERE id = 1", defaultSlotsJson);
 
         db.update("DELETE FROM dish_price_histories WHERE dish_id IN (SELECT id FROM dishes WHERE code LIKE 'P7-%')");
         db.update("DELETE FROM order_ingredient_consumptions WHERE order_id IN (SELECT id FROM orders WHERE customer_email LIKE 'p7-%@example.test')");

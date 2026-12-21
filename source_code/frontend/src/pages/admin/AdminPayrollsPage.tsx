@@ -301,10 +301,7 @@ export const AdminPayrollsPage: React.FC = () => {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xl">
-            <DollarSign className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Tổng quỹ lương thực lĩnh</p>
             <p className="text-2xl font-extrabold text-stone-900 mt-0.5 tabular-nums">
@@ -319,10 +316,7 @@ export const AdminPayrollsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xl">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Đã giải ngân chi trả</p>
             <p className="text-2xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
@@ -337,10 +331,7 @@ export const AdminPayrollsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xl">
-            <Clock className="h-6 w-6" />
-          </div>
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Chưa thanh toán (Công nợ)</p>
             <p className="text-2xl font-extrabold text-rose-700 mt-0.5 tabular-nums">
@@ -737,10 +728,10 @@ export const AdminPayrollsPage: React.FC = () => {
                   <p className="font-semibold text-stone-800">Trạng thái thanh toán:</p>
                   {viewingPayslip.paymentStatus === 'PAID' ? (
                     <p className="text-emerald-700 font-bold tabular-nums">
-                      ✓ Đã thanh toán ngày {viewingPayslip.paymentDate} ({viewingPayslip.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'})
+                      Đã thanh toán ngày {viewingPayslip.paymentDate} ({viewingPayslip.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'})
                     </p>
                   ) : (
-                    <p className="text-rose-600 font-bold">⏳ Chưa thanh toán (Chờ chi trả)</p>
+                    <p className="text-rose-600 font-bold">Chưa thanh toán (Chờ chi trả)</p>
                   )}
                 </div>
               </div>

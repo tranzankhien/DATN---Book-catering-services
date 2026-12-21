@@ -67,8 +67,7 @@ public class MenuService {
     @Transactional(readOnly = true)
     public List<MenuResponse> getActiveMenus() {
         return menuRepository.findByStatusOrderByCreatedAtDesc(MenuStatus.ACTIVE).stream()
-                .filter(menu -> menu.getMenuItems().stream()
-                        .allMatch(item -> item.getDish() != null && item.getDish().getStatus() == DishStatus.ACTIVE))
+                .filter(menu -> menu.getMenuItems().stream().allMatch(this::isMenuItemPubliclyAvailable))
                 .map(this::toResponse)
                 .toList();
     }
@@ -80,8 +79,7 @@ public class MenuService {
         if (menu.getStatus() != MenuStatus.ACTIVE) {
             throw new ResourceNotFoundException("Thực đơn này hiện đang tạm ẩn hoặc ngừng phục vụ.");
         }
-        boolean hasInactiveDish = menu.getMenuItems().stream()
-                .anyMatch(item -> item.getDish() == null || item.getDish().getStatus() != DishStatus.ACTIVE);
+        boolean hasInactiveDish = menu.getMenuItems().stream().anyMatch(item -> !isMenuItemPubliclyAvailable(item));
         if (hasInactiveDish) {
             throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
         }
@@ -95,12 +93,19 @@ public class MenuService {
         if (menu.getStatus() != MenuStatus.ACTIVE) {
             throw new ResourceNotFoundException("Thực đơn này hiện đang tạm ẩn hoặc ngừng phục vụ.");
         }
-        boolean hasInactiveDish = menu.getMenuItems().stream()
-                .anyMatch(item -> item.getDish() == null || item.getDish().getStatus() != DishStatus.ACTIVE);
+        boolean hasInactiveDish = menu.getMenuItems().stream().anyMatch(item -> !isMenuItemPubliclyAvailable(item));
         if (hasInactiveDish) {
             throw new ResourceNotFoundException("Thực đơn này hiện có món đang tạm dừng phục vụ, quý khách vui lòng chọn thực đơn khác.");
         }
         return toResponse(menu);
+    }
+
+    private boolean isMenuItemPubliclyAvailable(MenuItem item) {
+        return item != null
+                && item.getDish() != null
+                && item.getDish().getStatus() == DishStatus.ACTIVE
+                && item.getDish().getCategory() != null
+                && item.getDish().getCategory().isActive();
     }
 
     @Transactional(readOnly = true)
@@ -193,6 +198,10 @@ public class MenuService {
                     throw new BusinessValidationException("Không thể kích hoạt thực đơn vì món '" +
                             (item.getDish() != null ? item.getDish().getName() : "Không xác định") +
                             "' hiện đang ngừng phục vụ.");
+                }
+                if (item.getDish().getCategory() == null || !item.getDish().getCategory().isActive()) {
+                    throw new BusinessValidationException("Không thể kích hoạt thực đơn vì món '" +
+                            item.getDish().getName() + "' thuộc danh mục đã ẩn.");
                 }
             }
         }

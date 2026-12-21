@@ -74,22 +74,33 @@ class Phase4IntegrationTest {
         long dish = db.queryForObject("INSERT INTO dishes(code,name,price,category_id) VALUES (?,?,250000,?) RETURNING id", Long.class, code, code, category);
         db.update("INSERT INTO recipe_items(dish_id,ingredient_id,quantity) VALUES (?,?,1)", dish, ingredient);
         String token = token("user@banquethub.vn", "User@123");
+        String eventDtStr = sameWeekEventDate();
         JsonNode order = body(mvc.perform(post("/api/v1/orders").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of(
                         "customerName", "Phase Four", "customerPhone", "0912345678", "customerEmail", "payment-test@example.test",
-                        "eventDateTime", sameWeekEventDate(), "tableCount", 5, "guestCount", 50,
+                        "eventDateTime", eventDtStr, "tableCount", 5, "guestCount", 50,
                         "eventLocation", "Test Hall", "items", List.of(Map.of("dishId", dish, "quantityPerTable", 1))))))).path("data");
-        return new Fixture(order.path("id").asLong(), ingredient, dish, token, order.path("totalAmount").decimalValue());
+        long orderId = order.path("id").asLong();
+        OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var curWeekStart = com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(now);
+        var curWeekEnd = com.banquethub.modules.reservations.entity.StockReservation.computeWeekEnd(curWeekStart);
+        if (com.banquethub.modules.reservations.entity.StockReservation.computeWeekStart(OffsetDateTime.parse(eventDtStr)).isAfter(curWeekStart)) {
+            OffsetDateTime sameWeekEvent = now.plusMinutes(30);
+            OffsetDateTime weekEndDt = curWeekEnd.atTime(23, 59, 0).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime();
+            if (sameWeekEvent.isAfter(weekEndDt)) sameWeekEvent = weekEndDt;
+            db.update("UPDATE orders SET event_date_time = ?, setup_date_time = ? WHERE id = ?",
+                    java.sql.Timestamp.from(sameWeekEvent.toInstant()), java.sql.Timestamp.from(sameWeekEvent.minusHours(2).toInstant()), orderId);
+            db.update("UPDATE stock_reservations SET event_week_start = ?, event_week_end = ? WHERE order_id = ?", curWeekStart, curWeekEnd, orderId);
+        }
+        return new Fixture(orderId, ingredient, dish, token, order.path("totalAmount").decimalValue());
     }
 
     private String sameWeekEventDate() {
         OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
-        java.time.LocalDate weekEnd = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
         OffsetDateTime cand = now.plusHours(26).withMinute(0).withSecond(0).withNano(0);
         if (cand.getHour() < 8) cand = cand.withHour(10);
         else if (cand.getHour() > 20) cand = cand.plusDays(1).withHour(10);
-        if (!cand.toLocalDate().isAfter(weekEnd)) return cand.toString();
-        return weekEnd.atTime(20, 0).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime().toString();
+        return cand.toString();
     }
     @Test void selectedMapPointIsPersistedAndReturned() throws Exception {
         Fixture f = fixture();
@@ -339,7 +350,7 @@ class Phase4IntegrationTest {
     @Test void paymentCannotOutliveEventAndSchedulerExpiresAttempt() throws Exception {
         Fixture f = fixture();
         OffsetDateTime event = OffsetDateTime.now().plusMinutes(5).withNano(0);
-        db.update("UPDATE orders SET event_date_time=? WHERE id=?", event, f.order);
+        db.update("UPDATE orders SET event_date_time=?, setup_date_time=? WHERE id=?", event, event.minusHours(2), f.order);
         JsonNode attempt = create(f);
         assertThat(OffsetDateTime.parse(attempt.path("expiresAt").asText()).toInstant()).isEqualTo(event.toInstant());
         db.update("UPDATE orders SET payment_expires_at=now()-interval '10 seconds' WHERE id=?", f.order);
