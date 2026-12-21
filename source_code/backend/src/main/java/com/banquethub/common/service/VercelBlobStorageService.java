@@ -9,9 +9,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 @Service
@@ -59,14 +61,17 @@ public class VercelBlobStorageService {
         }
 
         String safeContentType = StringUtils.hasText(contentType) ? contentType : "application/octet-stream";
+        String encodedPathname = URLEncoder.encode(cleanPath, StandardCharsets.UTF_8);
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(apiUrl + "/" + cleanPath))
+                .uri(URI.create(apiUrl + "/?pathname=" + encodedPathname))
                 .timeout(Duration.ofSeconds(timeoutSeconds))
                 .header("Authorization", "Bearer " + token)
                 .header("x-api-version", apiVersion)
                 .header("Content-Type", safeContentType)
                 .header("x-content-type", safeContentType)
+                .header("x-vercel-blob-access", "public")
                 .header("x-add-random-suffix", "0")
+                .header("x-allow-overwrite", "1")
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(content))
                 .build();
 

@@ -14,6 +14,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,6 +32,8 @@ class MediaUploadBlobTest {
     void uploadUsesVercelBlobWhenConfiguredAndFallsBackLocallyWhenBlank() throws IOException {
         AtomicReference<String> capturedMethod = new AtomicReference<>();
         AtomicReference<String> capturedPath = new AtomicReference<>();
+        AtomicReference<String> capturedQuery = new AtomicReference<>();
+        AtomicReference<String> capturedAccess = new AtomicReference<>();
         AtomicReference<String> capturedAuth = new AtomicReference<>();
         AtomicReference<String> capturedApiVer = new AtomicReference<>();
         AtomicReference<String> capturedContentType = new AtomicReference<>();
@@ -41,13 +44,20 @@ class MediaUploadBlobTest {
         server.createContext("/", exchange -> {
             capturedMethod.set(exchange.getRequestMethod());
             capturedPath.set(exchange.getRequestURI().getPath());
+            String rawQuery = exchange.getRequestURI().getRawQuery();
+            capturedQuery.set(rawQuery);
+            capturedAccess.set(exchange.getRequestHeaders().getFirst("x-vercel-blob-access"));
             capturedAuth.set(exchange.getRequestHeaders().getFirst("Authorization"));
             capturedApiVer.set(exchange.getRequestHeaders().getFirst("x-api-version"));
             capturedContentType.set(exchange.getRequestHeaders().getFirst("Content-Type"));
             capturedRandomSuffix.set(exchange.getRequestHeaders().getFirst("x-add-random-suffix"));
             capturedBody.set(exchange.getRequestBody().readAllBytes());
 
-            String json = "{\"url\":\"https://store123.public.blob.vercel-storage.com" + capturedPath.get() + "\"}";
+            String pathname = "";
+            if (rawQuery != null && rawQuery.startsWith("pathname=")) {
+                pathname = URLDecoder.decode(rawQuery.substring("pathname=".length()), StandardCharsets.UTF_8);
+            }
+            String json = "{\"url\":\"https://store123.public.blob.vercel-storage.com/" + pathname + "\"}";
             byte[] respBytes = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, respBytes.length);
@@ -82,7 +92,10 @@ class MediaUploadBlobTest {
             assertThat(returnedUrl).isEqualTo("https://store123.public.blob.vercel-storage.com/evidence/" + returnedFileName);
 
             assertThat(capturedMethod.get()).isEqualTo("PUT");
-            assertThat(capturedPath.get()).isEqualTo("/evidence/" + returnedFileName);
+            assertThat(capturedPath.get()).isEqualTo("/");
+            assertThat(URLDecoder.decode(capturedQuery.get(), StandardCharsets.UTF_8))
+                    .isEqualTo("pathname=evidence/" + returnedFileName);
+            assertThat(capturedAccess.get()).isEqualTo("public");
             assertThat(capturedAuth.get()).isEqualTo("Bearer vercel_blob_rw_test_token");
             assertThat(capturedApiVer.get()).isEqualTo("13");
             assertThat(capturedContentType.get()).isEqualTo("image/png");
