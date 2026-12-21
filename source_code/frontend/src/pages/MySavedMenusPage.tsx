@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BookmarkCheck,
@@ -327,8 +328,9 @@ export const MySavedMenusPage: React.FC = () => {
       )}
 
       {/* Edit Metadata Modal */}
-      {editingMenu && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4">
+      {editingMenu &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/65 backdrop-blur-[2px] p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <h3 className="text-base font-bold text-stone-900">Cập nhật thông tin thực đơn</h3>
@@ -390,7 +392,8 @@ export const MySavedMenusPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

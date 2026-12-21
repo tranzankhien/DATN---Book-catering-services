@@ -1,6 +1,7 @@
 import { EventLocationField, type MapPoint } from '../components/EventLocationField';
 import { TimeWheelPicker } from '../components/TimeWheelPicker';
 import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   Calendar,
@@ -1861,29 +1862,36 @@ export const CheckoutPage: React.FC = () => {
       </form>
 
       {/* Voucher Selector Modal */}
-      {voucherModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
-                  <Ticket className="h-4 w-4 text-amber-700" />
-                  <span>Chọn mã ưu đãi BanquetHub</span>
-                </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  Đơn tiệc hiện tại: <strong className="text-stone-800">{formatVnd(subtotalAmount)}</strong>
-                </p>
+      {voucherModalOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/60 backdrop-blur-[2px] p-4"
+            onClick={() => setVoucherModalOpen(false)}
+          >
+            <div
+              className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between shrink-0">
+                <div>
+                  <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <Ticket className="h-4 w-4 text-amber-700" />
+                    <span>Chọn mã ưu đãi BanquetHub</span>
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Đơn tiệc hiện tại: <strong className="text-stone-800">{formatVnd(subtotalAmount)}</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVoucherModalOpen(false)}
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setVoucherModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="p-4 overflow-y-auto space-y-3 flex-1">
+              <div className="p-4 overflow-y-auto overscroll-contain space-y-3 flex-1">
               {loadingAvailableVouchers ? (
                 <div className="py-12 flex flex-col items-center justify-center text-stone-500">
                   <Loader2 className="h-6 w-6 animate-spin text-amber-700 mb-2" />
@@ -1942,10 +1950,11 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 ))
               )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

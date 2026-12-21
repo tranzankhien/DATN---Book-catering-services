@@ -534,7 +534,7 @@ export const ChatbotWidget: React.FC = () => {
   return (
     <>
       {/* Floating Action Button (FAB) */}
-      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
+      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
         {!isOpen && !pillDismissed && (
           <div className="hidden sm:flex items-center gap-1.5 bg-white/95 pl-4 pr-2 py-2 rounded-full shadow-lg border border-amber-200/90 hover:border-amber-400 hover:shadow-xl transition-[color,background-color,border-color,box-shadow] duration-300 animate-in fade-in slide-in-from-right-4">
             <button
@@ -593,7 +593,7 @@ export const ChatbotWidget: React.FC = () => {
       {/* Chat & AI Menu Advisor Dialog */}
       {isOpen && (
         <div
-          className={`fixed bottom-24 right-4 sm:right-6 bg-white rounded-3xl shadow-2xl border border-stone-200/90 flex flex-col overflow-hidden z-50 transition-[width,height,color,background-color,border-color,box-shadow] duration-300 animate-in fade-in slide-in-from-bottom-6 ${
+          className={`fixed bottom-24 right-4 sm:right-6 bg-white rounded-3xl shadow-2xl border border-stone-200/90 flex flex-col overflow-hidden z-[45] transition-[width,height,color,background-color,border-color,box-shadow] duration-300 animate-in fade-in slide-in-from-bottom-6 ${
             isExpanded
               ? 'w-[calc(100vw-2rem)] sm:w-[580px] h-[82vh] max-h-[760px]'
               : 'w-[calc(100vw-2rem)] sm:w-[445px] h-[620px] max-h-[82vh]'

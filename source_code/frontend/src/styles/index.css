@@ -10,7 +10,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: smooth;
     font-variant-numeric: tabular-nums;
   }
 
@@ -85,7 +84,7 @@
 
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -97,7 +96,7 @@
 
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
   }
 }
 
@@ -314,4 +313,30 @@
 /* Legacy fallback support */
 .animate-card-cascade {
   animation: heroSpotlightSlideDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Global modal overlay isolation: full-viewport dimmed blur + strict scroll containment */
+html:has(body > .fixed.inset-0) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html:has(body > .fixed.inset-0) body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html:has(body > .fixed.inset-0) [data-scroll-container="admin-main"] {
+  overflow: hidden !important;
+}
+
+body > .fixed.inset-0 {
+  overscroll-behavior: contain;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+body > .fixed.inset-0 .overflow-y-auto,
+.fixed .overflow-y-auto {
+  overscroll-behavior: contain;
 }

@@ -600,7 +600,7 @@ export const AdminStockReceiptDetailPage: React.FC = () => {
 
       {/* Cancel Confirmed Receipt Modal */}
       {showCancelModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <form
             onSubmit={handleConfirmCancelReceipt}
             className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-lg p-5 space-y-4"

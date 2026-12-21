@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Users,
   UserPlus,
@@ -796,8 +797,9 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* MODAL 1: TẠO TÀI KHOẢN MỚI */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showCreateModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -958,12 +960,15 @@ export const AdminUsersPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 2: CHỈNH SỬA TÀI KHOẢN */}
-      {showEditModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showEditModal &&
+        selectedUser &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -1072,12 +1077,15 @@ export const AdminUsersPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 3: XEM CHI TIẾT TÀI KHOẢN & LỊCH SỬ HOẠT ĐỘNG */}
-      {showDetailModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showDetailModal &&
+        selectedUser &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50 sticky top-0 bg-white z-10">
               <div className="flex items-center gap-2">
@@ -1228,12 +1236,15 @@ export const AdminUsersPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 4: KHÓA / MỞ KHÓA TÀI KHOẢN */}
-      {showLockModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showLockModal &&
+        selectedUser &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="p-6 text-center space-y-3">
               <div
@@ -1387,12 +1398,15 @@ export const AdminUsersPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 5: ĐẶT LẠI MẬT KHẨU */}
-      {showResetModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showResetModal &&
+        selectedUser &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/50">
               <div className="flex items-center gap-2">
@@ -1471,12 +1485,15 @@ export const AdminUsersPage: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 6: XÁC NHẬN XÓA TÀI KHOẢN */}
-      {showDeleteModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4">
+      {showDeleteModal &&
+        selectedUser &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-up-1">
             <div className="p-6 text-center space-y-3">
               <div className="mx-auto h-12 w-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
@@ -1513,7 +1530,8 @@ export const AdminUsersPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

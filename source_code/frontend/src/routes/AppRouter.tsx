@@ -1,5 +1,5 @@
-import React, { Suspense, Component, useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { Suspense, Component, useEffect, useLayoutEffect, type ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -13,6 +13,158 @@ const AiMenuRedirectToChat: React.FC = () => {
     setTimeout(() => openChatbotWidget({ openAdvisorPanel: true }), 50);
   }, []);
   return <Navigate to="/" replace />;
+};
+
+const RouteScrollAndModalGuard: React.FC = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      try {
+        window.history.scrollRestoration = 'manual';
+      } catch {
+        // ignore in non-browser test environments
+      }
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined' || hash) return;
+
+    const resetScrollTop = () => {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      const adminMain = document.querySelector<HTMLElement>('[data-scroll-container="admin-main"]');
+      if (adminMain) {
+        adminMain.scrollTop = 0;
+      }
+    };
+
+    resetScrollTop();
+
+    let userInteracted = false;
+    const markInteracted = () => {
+      userInteracted = true;
+    };
+    window.addEventListener('wheel', markInteracted, { passive: true, once: true });
+    window.addEventListener('touchstart', markInteracted, { passive: true, once: true });
+    window.addEventListener('keydown', markInteracted, { passive: true, once: true });
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (!userInteracted) {
+        resetScrollTop();
+      }
+    });
+
+    const observer = new MutationObserver(() => {
+      if (!userInteracted) {
+        const adminMain = document.querySelector<HTMLElement>('[data-scroll-container="admin-main"]');
+        if (
+          window.scrollY > 0 ||
+          document.documentElement.scrollTop > 0 ||
+          document.body.scrollTop > 0 ||
+          (adminMain && adminMain.scrollTop > 0)
+        ) {
+          resetScrollTop();
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const stopTimer = window.setTimeout(() => {
+      observer.disconnect();
+    }, 450);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(stopTimer);
+      observer.disconnect();
+      window.removeEventListener('wheel', markInteracted);
+      window.removeEventListener('touchstart', markInteracted);
+      window.removeEventListener('keydown', markInteracted);
+    };
+  }, [pathname, hash]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const findScrollableInOverlay = (target: EventTarget | null, modalOverlay: Element): HTMLElement | null => {
+      let node = target instanceof HTMLElement ? target : null;
+      while (node && node !== document.body && node !== document.documentElement) {
+        const inModalOrPortal =
+          modalOverlay.contains(node) || Boolean(node.closest('body > :not(#root)'));
+        if (!inModalOrPortal) {
+          return null;
+        }
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1) {
+          return node;
+        }
+        if (node === modalOverlay) break;
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      const overlays = document.body.querySelectorAll(':scope > .fixed.inset-0');
+      if (overlays.length === 0) return;
+      const activeOverlay = overlays[overlays.length - 1];
+      const scrollable = findScrollableInOverlay(e.target, activeOverlay);
+      if (!scrollable) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = scrollable.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom =
+        scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+
+    let touchStartY = 0;
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        touchStartY = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const overlays = document.body.querySelectorAll(':scope > .fixed.inset-0');
+      if (overlays.length === 0) return;
+      const activeOverlay = overlays[overlays.length - 1];
+      const scrollable = findScrollableInOverlay(e.target, activeOverlay);
+      if (!scrollable) {
+        e.preventDefault();
+        return;
+      }
+      const currentY = e.touches.length > 0 ? e.touches[0].clientY : touchStartY;
+      const deltaY = touchStartY - currentY;
+      const atTop = scrollable.scrollTop <= 0 && deltaY < 0;
+      const atBottom =
+        scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1 && deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('wheel', handleWheel, { passive: false });
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    return () => {
+      document.removeEventListener('wheel', handleWheel);
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+    };
+  }, []);
+
+  return null;
 };
 
 const lazyNamed = <T extends Record<string, React.ComponentType<any>>>(
@@ -112,6 +264,7 @@ const EmployeeSpoilageReportsPage = lazyNamed(
 export const AppRouter: React.FC = () => {
   return (
     <BrowserRouter>
+      <RouteScrollAndModalGuard />
       <RouteErrorBoundary>
         <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16"><LoadingState label="Đang tải giao diện..." /></div>}>
           <Routes>

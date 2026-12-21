@@ -563,7 +563,7 @@ export const AdminVouchersPage: React.FC = () => {
       {/* Create / Edit Modal Portal */}
       {showModal &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-[2px] animate-fade-in">
             <div className="w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
               {/* Modal Header */}
               <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-stone-50">
@@ -811,7 +811,7 @@ export const AdminVouchersPage: React.FC = () => {
       {/* Delete Confirmation Modal */}
       {deleteConfirmId !== null &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 animate-fade-in">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-[2px] animate-fade-in">
             <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-stone-200 space-y-4 text-center">
               <div className="h-12 w-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
                 <Trash2 className="h-6 w-6" />

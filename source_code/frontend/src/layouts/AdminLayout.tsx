@@ -1159,7 +1159,7 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Viewport content */}
-        <main className="flex-1 p-6 sm:p-8 overflow-y-auto">
+        <main data-scroll-container="admin-main" className="flex-1 p-6 sm:p-8 overflow-y-auto">
           <Outlet />
         </main>
       </div>
