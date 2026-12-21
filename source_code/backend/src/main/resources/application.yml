@@ -73,6 +73,9 @@ app:
     worker-enabled: ${EMAIL_WORKER_ENABLED:false}
     from: ${MAIL_FROM:noreply@banquethub.local}
     website-url: ${APP_WEBSITE_URL:${APP_FRONTEND_URL:http://localhost:5173}}
+    relay-url: ${MAIL_RELAY_URL:}
+    relay-secret: ${MAIL_RELAY_SECRET:}
+    relay-timeout-seconds: ${MAIL_RELAY_TIMEOUT_SECONDS:20}
     max-attempts: ${EMAIL_MAX_ATTEMPTS:5}
     poll-delay-ms: ${EMAIL_POLL_DELAY_MS:5000}
   user-lock:
