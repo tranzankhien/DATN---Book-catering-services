@@ -14,7 +14,9 @@ export interface SuggestedDishItem {
   code?: string;
   imageUrl?: string;
   categoryName?: string;
+  description?: string;
   price: number;
+  priceTable10?: number;
   quantityPerTable?: number;
   lineTotal?: number;
 }
@@ -48,6 +50,7 @@ export interface AiChatResponse {
   suggestedQuestions: string[];
   suggestedMenu?: SuggestedMenu | null;
   suggestedMenus?: SuggestedMenu[];
+  suggestedDishes?: SuggestedDishItem[];
 }
 
 export interface OpenChatbotEventDetail {

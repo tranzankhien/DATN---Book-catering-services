@@ -11,28 +11,47 @@ import com.banquethub.modules.inventory.repository.StockExportRequestRepository;
 import com.banquethub.modules.reservations.entity.ReservationStatus;
 import com.banquethub.modules.reservations.repository.StockReservationRepository;
 import com.banquethub.modules.users.entity.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 public class OrderFulfillmentService {
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter VN_DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final OrderRepository orders;
     private final EmailOutboxService emails;
     private final OrderCancellationRequestRepository cancellationRequests;
     private final StockReservationRepository stockReservations;
     private final StockExportRequestRepository stockExportRequests;
+    private final Clock clock;
 
+    @Autowired
     public OrderFulfillmentService(OrderRepository orders, EmailOutboxService emails,
                                    OrderCancellationRequestRepository cancellationRequests,
                                    StockReservationRepository stockReservations,
                                    StockExportRequestRepository stockExportRequests) {
+        this(orders, emails, cancellationRequests, stockReservations, stockExportRequests, Clock.system(VN_ZONE));
+    }
+
+    public OrderFulfillmentService(OrderRepository orders, EmailOutboxService emails,
+                                   OrderCancellationRequestRepository cancellationRequests,
+                                   StockReservationRepository stockReservations,
+                                   StockExportRequestRepository stockExportRequests,
+                                   Clock clock) {
         this.orders = orders;
         this.emails = emails;
         this.cancellationRequests = cancellationRequests;
         this.stockReservations = stockReservations;
         this.stockExportRequests = stockExportRequests;
+        this.clock = clock != null ? clock : Clock.system(VN_ZONE);
     }
 
     @Transactional
@@ -62,6 +81,16 @@ public class OrderFulfillmentService {
                     List.of(StockExportRequestStatus.PENDING, StockExportRequestStatus.IN_PROGRESS))) {
                 throw new BusinessValidationException(
                         "Đơn tiệc đang có phiếu yêu cầu xuất kho chưa hoàn tất. Vui lòng hoàn thành xuất kho trước khi chuyển sang Đang chuẩn bị."
+                );
+            }
+        }
+        if (target == OrderStatus.COMPLETED && order.getEventDateTime() != null) {
+            LocalDate todayVn = LocalDate.now(clock.withZone(VN_ZONE));
+            LocalDate serviceDateVn = order.getEventDateTime().atZoneSameInstant(VN_ZONE).toLocalDate();
+            if (todayVn.isBefore(serviceDateVn)) {
+                throw new BusinessValidationException(
+                        "Chưa thể xác nhận hoàn thành tiệc khi chưa đến ngày phục vụ ("
+                                + serviceDateVn.format(VN_DATE_FMT) + ")."
                 );
             }
         }

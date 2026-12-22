@@ -324,7 +324,7 @@ class Phase4WeeklyVirtualStockIntegrationTest {
         assertThat(db.queryForObject("SELECT total_cost FROM order_ingredient_consumptions WHERE order_id=? AND ingredient_id=?", BigDecimal.class, orderId, ingId)).isEqualByComparingTo("1000000.0000");
         assertThat(db.queryForObject("SELECT status FROM stock_reservations WHERE order_id=?", String.class, orderId)).isEqualTo("FULFILLED");
 
-        // Now PAID -> PREPARING -> COMPLETED succeeds
+        // Now PAID -> PREPARING succeeds; COMPLETED blocked until service date arrives
         mvc.perform(patch("/api/v1/admin/orders/" + orderId + "/status")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -332,6 +332,13 @@ class Phase4WeeklyVirtualStockIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.orderStatus").value("PREPARING"));
 
+        mvc.perform(patch("/api/v1/admin/orders/" + orderId + "/status")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isBadRequest());
+
+        db.update("UPDATE orders SET event_date_time = now() WHERE id = ?", orderId);
         mvc.perform(patch("/api/v1/admin/orders/" + orderId + "/status")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)

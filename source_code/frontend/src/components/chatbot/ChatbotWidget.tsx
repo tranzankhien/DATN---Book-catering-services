@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Send,
@@ -26,6 +27,7 @@ import {
   chatbotService,
   OPEN_CHATBOT_EVENT,
   OpenChatbotEventDetail,
+  SuggestedDishItem,
   SuggestedMenu,
 } from '../../services/chatbotService';
 import { savedMenuService } from '../../services/savedMenuService';
@@ -34,6 +36,8 @@ import type { BudgetType } from '../../services/types';
 import { extractAiMenuParameters } from '../../utils/aiMenuParser';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
+import { DEFAULT_DISH_IMAGE, handleImageError } from '../../lib/imageConstants';
+import { FavoriteDishButton } from '../dishes/FavoriteDishButton';
 
 interface MessageItem {
   id: string;
@@ -42,6 +46,7 @@ interface MessageItem {
   timestamp: string;
   suggestedMenu?: SuggestedMenu | null;
   suggestedMenus?: SuggestedMenu[];
+  suggestedDishes?: SuggestedDishItem[];
   suggestedQuestions?: string[];
   feedback?: 'like' | 'dislike' | null;
 }
@@ -66,11 +71,11 @@ const INITIAL_WELCOME_MESSAGE: MessageItem = {
   timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
   suggestedQuestions: [
     '💡 Gợi ý thực đơn cưới ~2 triệu/bàn',
+    '📸 Cho xem hình ảnh các món hải sản nổi bật',
     '🍖 Thực đơn thôi nôi 5 bàn ngon tiết kiệm',
     '⏰ Thời gian đặt trước & giờ phục vụ thế nào?',
     '📜 Có hoàn tiền khi hủy tiệc không?',
     '⏱️ Khóa giữ kho nguyên liệu 15 phút là gì?',
-    '💳 Hướng dẫn thanh toán QR SePay',
   ],
 };
 
@@ -105,6 +110,7 @@ export const ChatbotWidget: React.FC = () => {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [saveTitleInput, setSaveTitleInput] = useState<string>('');
   const [submittingSave, setSubmittingSave] = useState<boolean>(false);
+  const [previewDishPhoto, setPreviewDishPhoto] = useState<{ url: string; name: string } | null>(null);
 
   const [messages, setMessages] = useState<MessageItem[]>(() => {
     try {
@@ -274,6 +280,8 @@ export const ChatbotWidget: React.FC = () => {
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         suggestedMenu: res.suggestedMenu ?? (menusList ? menusList[0] : null),
         suggestedMenus: menusList,
+        suggestedDishes:
+          res.suggestedDishes && res.suggestedDishes.length > 0 ? res.suggestedDishes : undefined,
         suggestedQuestions:
           res.suggestedQuestions && res.suggestedQuestions.length > 0 ? res.suggestedQuestions : undefined,
       };
@@ -851,6 +859,88 @@ export const ChatbotWidget: React.FC = () => {
                     >
                       {renderFormattedContent(msg.content)}
 
+                      {/* Rich Dish Showcase Cards when customer asks about specific dishes / images */}
+                      {msg.suggestedDishes && msg.suggestedDishes.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          {msg.suggestedDishes.map((d, dIdx) => {
+                            const resolvedDishId = d.id ?? d.dishId;
+                            const resolvedDishName = d.name || d.dishName || `Món #${dIdx + 1}`;
+                            const photoSrc = d.imageUrl || DEFAULT_DISH_IMAGE;
+                            return (
+                              <div
+                                key={`dish_card_${resolvedDishId ?? dIdx}_${dIdx}`}
+                                className="rounded-xl border border-stone-200/90 bg-stone-50/75 p-2.5 shadow-2xs hover:border-amber-300 transition-colors space-y-2"
+                              >
+                                <div className="flex items-start gap-2.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewDishPhoto({ url: photoSrc, name: resolvedDishName })}
+                                    aria-label={`Phóng to ảnh món ${resolvedDishName}`}
+                                    title="Bấm để phóng to hình ảnh món ăn"
+                                    className="relative w-16 h-16 rounded-xl overflow-hidden border border-stone-200 bg-stone-200 shrink-0 group cursor-zoom-in"
+                                  >
+                                    <img
+                                      src={photoSrc}
+                                      alt={resolvedDishName}
+                                      onError={handleImageError}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                  </button>
+
+                                  <div className="min-w-0 flex-1 space-y-0.5">
+                                    {d.categoryName && (
+                                      <span className="inline-block rounded-md bg-amber-100/80 text-amber-900 px-1.5 py-0.5 text-[10px] font-bold">
+                                        {d.categoryName}
+                                      </span>
+                                    )}
+                                    <p className="text-xs font-bold text-stone-900 leading-snug truncate">
+                                      {resolvedDishName}
+                                    </p>
+                                    {d.description && (
+                                      <p className="text-[11px] text-stone-500 line-clamp-2 leading-snug">
+                                        {d.description}
+                                      </p>
+                                    )}
+                                    <div className="pt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] tabular-nums">
+                                      <span className="font-extrabold text-amber-900">
+                                        {d.price?.toLocaleString('vi-VN')} ₫/phần (Bàn 6)
+                                      </span>
+                                      {d.priceTable10 && (
+                                        <span className="text-[10px] font-medium text-stone-500">
+                                          • Bàn 10: {d.priceTable10.toLocaleString('vi-VN')} ₫
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {resolvedDishId && (
+                                  <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-stone-200/70">
+                                    <FavoriteDishButton
+                                      dishId={resolvedDishId}
+                                      dishName={resolvedDishName}
+                                      variant="button"
+                                      className="!h-7 !px-2.5 !rounded-lg !text-[11px]"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => handleViewDishDetail(resolvedDishId)}
+                                      aria-label={`Xem chi tiết món ${resolvedDishName}`}
+                                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-[11px] font-bold text-white shadow-2xs transition-colors cursor-pointer"
+                                    >
+                                      <span>Xem chi tiết</span>
+                                      <ExternalLink className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
                       {/* Interactive Multi-Option Menu Recommendation Card */}
                       {activeMenu && (
                         <div className="mt-3 bg-amber-50/75 -mx-1.5 px-3 py-3 rounded-xl border border-amber-200/90 shadow-2xs space-y-2.5">
@@ -914,19 +1004,37 @@ export const ChatbotWidget: React.FC = () => {
                             </p>
                           )}
 
-                          {/* Dish Rows with Direct "Chi tiết" Navigation Button */}
+                          {/* Dish Rows with Thumbnail, Favorite & Direct "Chi tiết" Navigation Button */}
                           <div className="space-y-1.5">
                             {activeMenu.dishes?.map((d, dIdx) => {
                               const resolvedDishId = d.id ?? d.dishId;
                               const resolvedDishName = d.name || d.dishName || `Món #${dIdx + 1}`;
                               const qty = d.quantityPerTable && d.quantityPerTable > 1 ? d.quantityPerTable : 1;
                               const rowPrice = d.lineTotal ?? d.price * qty;
+                              const photoSrc = d.imageUrl || DEFAULT_DISH_IMAGE;
 
                               return (
                                 <div
                                   key={`${resolvedDishId ?? dIdx}_${dIdx}`}
-                                  className="flex items-center justify-between gap-2 text-[11px] text-stone-700 bg-white/95 px-2.5 py-1.5 rounded-lg border border-stone-200/70 hover:border-amber-300 transition-colors"
+                                  className="flex items-center justify-between gap-2 text-[11px] text-stone-700 bg-white/95 px-2 py-1.5 rounded-lg border border-stone-200/70 hover:border-amber-300 transition-colors"
                                 >
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewDishPhoto({ url: photoSrc, name: resolvedDishName })}
+                                    aria-label={`Phóng to ảnh món ${resolvedDishName}`}
+                                    title="Bấm để phóng to hình ảnh món ăn"
+                                    className="w-10 h-10 rounded-lg overflow-hidden border border-stone-200 bg-stone-100 shrink-0 cursor-zoom-in"
+                                  >
+                                    <img
+                                      src={photoSrc}
+                                      alt={resolvedDishName}
+                                      onError={handleImageError}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </button>
+
                                   <div className="min-w-0 flex-1">
                                     <div className="font-semibold text-stone-900 truncate">
                                       {dIdx + 1}. {resolvedDishName}
@@ -946,16 +1054,24 @@ export const ChatbotWidget: React.FC = () => {
                                   </div>
 
                                   {resolvedDishId && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleViewDishDetail(resolvedDishId)}
-                                      aria-label={`Xem chi tiết món ${resolvedDishName}`}
-                                      title={`Mở trang chi tiết món ${resolvedDishName}`}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-[10px] font-bold text-amber-900 shrink-0 transition-colors cursor-pointer"
-                                    >
-                                      <span>Chi tiết</span>
-                                      <ExternalLink className="w-2.5 h-2.5" />
-                                    </button>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <FavoriteDishButton
+                                        dishId={resolvedDishId}
+                                        dishName={resolvedDishName}
+                                        variant="icon"
+                                        className="!h-7 !w-7 !rounded-lg"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => handleViewDishDetail(resolvedDishId)}
+                                        aria-label={`Xem chi tiết món ${resolvedDishName}`}
+                                        title={`Mở trang chi tiết món ${resolvedDishName}`}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-[10px] font-bold text-amber-900 shrink-0 transition-colors cursor-pointer"
+                                      >
+                                        <span>Chi tiết</span>
+                                        <ExternalLink className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
                                   )}
                                 </div>
                               );
@@ -1190,6 +1306,36 @@ export const ChatbotWidget: React.FC = () => {
           </div>
         </div>
       )}
+
+      {previewDishPhoto &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Ảnh phóng to món ${previewDishPhoto.name}`}
+            className="fixed inset-0 z-[140] bg-stone-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+            onClick={() => setPreviewDishPhoto(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewDishPhoto(null)}
+              aria-label="Đóng ảnh phóng to"
+              className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={previewDishPhoto.url}
+              alt={previewDishPhoto.name}
+              onError={handleImageError}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[82vh] max-w-[92vw] object-contain rounded-2xl shadow-2xl border border-white/15"
+            />
+            <p className="mt-3 text-sm font-bold text-white tracking-tight">{previewDishPhoto.name}</p>
+          </div>,
+          document.body
+        )}
     </>
   );
 };

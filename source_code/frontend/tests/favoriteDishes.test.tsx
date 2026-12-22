@@ -4,10 +4,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { FavoriteProvider } from '@/app/FavoriteContext';
 import { CatalogPage } from '@/pages/CatalogPage';
 import { DishDetailPage } from '@/pages/DishDetailPage';
+import { MenuDetailPage } from '@/pages/MenuDetailPage';
 import { MyFavoriteDishesPage } from '@/pages/MyFavoriteDishesPage';
+import { ChatbotWidget } from '@/components/chatbot/ChatbotWidget';
 import { catalogService } from '@/services/catalogService';
+import { chatbotService } from '@/services/chatbotService';
 import { favoriteService } from '@/services/favoriteService';
-import type { CategoryDto, DishDetailDto, DishSummaryDto, FavoriteDishDto } from '@/services/types';
+import { menuService } from '@/services/menuService';
+import type { CategoryDto, DishDetailDto, DishSummaryDto, FavoriteDishDto, MenuDto } from '@/services/types';
 
 const showToastMock = vi.fn();
 let mockAuthState = {
@@ -276,5 +280,221 @@ describe('Customer Favorite Dishes UI Flow', () => {
     const draft = JSON.parse(sessionStorage.getItem('banquethub_builder_draft') || '{}');
     expect(draft.guestsPerTable).toBe(10);
     expect(draft.items).toEqual([{ dishId: 101, quantityPerTable: 1 }]);
+  });
+
+  it('DishDetailPage opens fullscreen dish image lightbox on click and closes on Escape / close button', async () => {
+    const detailDto: DishDetailDto = {
+      ...sampleDishes[0],
+      imageUrl: 'https://store.public.blob.vercel-storage.com/dishes/DISH-001.jpg',
+      recipeItems: [],
+    };
+    vi.spyOn(catalogService, 'getPublicDishDetail').mockResolvedValue(detailDto);
+
+    render(
+      <FavoriteProvider>
+        <MemoryRouter initialEntries={['/dishes/101']}>
+          <Routes>
+            <Route path="/dishes/:id" element={<DishDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </FavoriteProvider>
+    );
+
+    const openImgBtn = await screen.findByRole('button', {
+      name: /Xem ảnh món Gỏi Ngó Sen Tôm Thịt toàn màn hình/i,
+    });
+    fireEvent.click(openImgBtn);
+
+    expect(
+      await screen.findByRole('dialog', { name: /Ảnh toàn màn hình món Gỏi Ngó Sen Tôm Thịt/i })
+    ).toBeInTheDocument();
+
+    // Escape closes fullscreen lightbox
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('dialog', { name: /Ảnh toàn màn hình món Gỏi Ngó Sen Tôm Thịt/i })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('ChatbotWidget renders visual dish cards with photo zoom, favorite toggle, and view detail button when asked about dishes', async () => {
+    sessionStorage.clear();
+    mockAuthState = {
+      user: { id: 3, fullName: 'Khách Hàng', email: 'user@banquethub.vn', role: 'ROLE_USER' },
+      isAuthenticated: true,
+      isLoading: false,
+    };
+
+    vi.spyOn(favoriteService, 'getFavoriteIds').mockResolvedValue([]);
+    const toggleSpy = vi
+      .spyOn(favoriteService, 'toggleFavorite')
+      .mockResolvedValue({ dishId: 22, favorited: true, message: 'OK' });
+
+    vi.spyOn(chatbotService, 'sendMessage').mockResolvedValue({
+      reply: 'Dạ em gửi Quý khách hình ảnh thực tế món Cá song hấp xì dầu ạ!',
+      suggestedQuestions: [],
+      suggestedDishes: [
+        {
+          id: 22,
+          code: 'DISH-022',
+          name: 'Cá song hấp xì dầu',
+          categoryName: 'Hải sản',
+          description: 'Cá song tươi nguyên con hấp xì dầu Hồng Kông.',
+          imageUrl: 'https://store.public.blob.vercel-storage.com/dishes/DISH-022.jpg',
+          price: 340000,
+          priceTable10: 545000,
+        },
+      ],
+    });
+
+    render(
+      <FavoriteProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <div>
+                  <span>TRANG CHỦ</span>
+                  <ChatbotWidget />
+                </div>
+              }
+            />
+            <Route
+              path="/dishes/:id"
+              element={
+                <div>
+                  <span>CHI TIẾT MÓN #22</span>
+                  <ChatbotWidget />
+                </div>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </FavoriteProvider>
+    );
+
+    // Open Chatbot
+    fireEvent.click(screen.getByRole('button', { name: /BanquetHub Tư vấn trực tuyến/i }));
+    const chatInput = await screen.findByPlaceholderText(/Hỏi về món ăn, ngân sách/i);
+    fireEvent.change(chatInput, { target: { value: 'Cho xem hình ảnh món cá song hấp xì dầu' } });
+    fireEvent.click(screen.getByTitle('Gửi tin nhắn'));
+
+    // Renders dish card with photo, price, favorite button, and detail button
+    expect(await screen.findByText('Cá song hấp xì dầu')).toBeInTheDocument();
+    const dishImgs = screen.getAllByAltText('Cá song hấp xì dầu') as HTMLImageElement[];
+    expect(dishImgs[0].src).toContain('DISH-022.jpg');
+
+    // Click photo -> opens zoom modal
+    fireEvent.click(screen.getByRole('button', { name: /Phóng to ảnh món Cá song hấp xì dầu/i }));
+    expect(
+      await screen.findByRole('dialog', { name: /Ảnh phóng to món Cá song hấp xì dầu/i })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Đóng ảnh phóng to/i }));
+
+    // Click Favorite button right inside Chatbot dish card
+    fireEvent.click(
+      screen.getByRole('button', { name: /Thêm Cá song hấp xì dầu vào danh sách yêu thích/i })
+    );
+    await waitFor(() => {
+      expect(toggleSpy).toHaveBeenCalledWith(22);
+    });
+
+    // Click Xem chi tiết -> navigates to /dishes/22
+    fireEvent.click(screen.getByRole('button', { name: /Xem chi tiết món Cá song hấp xì dầu/i }));
+    expect(await screen.findByText('CHI TIẾT MÓN #22')).toBeInTheDocument();
+  });
+
+  it('MenuDetailPage renders reference mosaic gallery, category-grouped cards, party info form, and omits removed marketing bullets', async () => {
+    const sampleMenu: MenuDto = {
+      id: 10,
+      code: 'MENU-CUOI-01',
+      name: 'Thực Đơn Cưới Hoàng Gia Trống Đồng',
+      description: 'Thực đơn cưới Bắc truyền thống sang trọng.',
+      imageUrl: 'https://store.public.blob.vercel-storage.com/dishes/DISH-001.jpg',
+      status: 'ACTIVE',
+      pricePerTable: 1850000,
+      pricePerTable10: 2960000,
+      itemsCount: 2,
+      items: [
+        {
+          id: 1,
+          dishId: 101,
+          dishCode: 'DISH-001',
+          dishName: 'Nộm ngũ sắc',
+          dishImageUrl: 'https://store.public.blob.vercel-storage.com/dishes/DISH-001.jpg',
+          categoryName: 'Khai vị',
+          dishPrice: 80000,
+          dishEffectivePriceTable10: 130000,
+          quantityPerTable: 1,
+          lineTotalPerTable: 80000,
+          lineTotalPerTable10: 130000,
+          displayOrder: 1,
+        },
+        {
+          id: 2,
+          dishId: 102,
+          dishCode: 'DISH-022',
+          dishName: 'Cá song hấp xì dầu',
+          dishImageUrl: 'https://store.public.blob.vercel-storage.com/dishes/DISH-022.jpg',
+          categoryName: 'Hải sản',
+          dishPrice: 340000,
+          dishEffectivePriceTable10: 545000,
+          quantityPerTable: 1,
+          lineTotalPerTable: 340000,
+          lineTotalPerTable10: 545000,
+          displayOrder: 2,
+        },
+      ],
+    } as MenuDto;
+
+    vi.spyOn(menuService, 'getMenuById').mockResolvedValue(sampleMenu);
+
+    let capturedCheckoutSearch = '';
+    const CheckoutCapture = () => {
+      capturedCheckoutSearch = window.location.search;
+      return <div>CHECKOUT_TARGET</div>;
+    };
+
+    render(
+      <FavoriteProvider>
+        <MemoryRouter initialEntries={['/menus/10']}>
+          <Routes>
+            <Route path="/menus/:id" element={<MenuDetailPage />} />
+            <Route
+              path="/checkout"
+              element={<CheckoutCapture />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </FavoriteProvider>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Thực Đơn Cưới Hoàng Gia Trống Đồng' })
+    ).toBeInTheDocument();
+
+    // Verify removed 3 lines do NOT appear anywhere
+    expect(screen.queryByText(/Định lượng chuẩn xác cho .* khách ăn no/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Chế biến nóng sốt ngay trước giờ khai tiệc/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Có thể tùy biến thêm \/ bớt món tự do/i)).not.toBeInTheDocument();
+
+    // Verify reference layout elements: VAT badge, category breakdown, 5-photo mosaic, category cards, and "Thông tin tiệc"
+    expect(screen.getByText('Xuất hóa đơn VAT')).toBeInTheDocument();
+    expect(screen.getAllByText('1 khai vị, 1 hải sản').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('heading', { name: 'Thực đơn' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Khai vị' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hải sản' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Thông tin tiệc' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Bộ sưu tập hình ảnh thực đơn')).toBeInTheDocument();
+
+    // Fill "Địa chỉ tổ chức tiệc" and click "Tiến hành đặt tiệc"
+    fireEvent.change(screen.getByLabelText('Địa chỉ tổ chức tiệc'), {
+      target: { value: 'Trống Đồng Palace Thái Hà' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Tiến hành đặt tiệc/i }));
+    expect(await screen.findByText('CHECKOUT_TARGET')).toBeInTheDocument();
+    void capturedCheckoutSearch;
   });
 });

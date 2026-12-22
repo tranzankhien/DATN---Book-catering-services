@@ -139,6 +139,9 @@ export const CheckoutPage: React.FC = () => {
   const tablesParam = searchParams.get('tables');
   const guestsParam = searchParams.get('guests');
   const guestsPerTableParam = searchParams.get('guestsPerTable');
+  const locationParam = searchParams.get('location');
+  const dateParam = searchParams.get('date');
+  const timeParam = searchParams.get('time');
 
   // Form Fields
   const [customerName, setCustomerName] = useState<string>('');
@@ -147,8 +150,12 @@ export const CheckoutPage: React.FC = () => {
   const [contactName, setContactName] = useState<string>('');
   const [contactPhone, setContactPhone] = useState<string>('');
   const [sameAsCustomer, setSameAsCustomer] = useState<boolean>(true);
-  const [eventDate, setEventDate] = useState<string>('');
-  const [eventTime, setEventTime] = useState<string>('18:00');
+  const [eventDate, setEventDate] = useState<string>(() =>
+    dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : ''
+  );
+  const [eventTime, setEventTime] = useState<string>(() =>
+    timeParam && /^\d{2}:\d{2}$/.test(timeParam) ? timeParam : '18:00'
+  );
   const [setupOffsetMinutes, setSetupOffsetMinutes] = useState<60 | 90 | 120 | 180 | 'CUSTOM'>(120);
   const [setupDate, setSetupDate] = useState<string>('');
   const [setupTime, setSetupTime] = useState<string>('16:00');
@@ -189,7 +196,9 @@ export const CheckoutPage: React.FC = () => {
     const gpt = guestsPerTableParam === '10' ? 10 : 6;
     return tablesParam ? Math.max(1, parseInt(tablesParam) || 1) * gpt : 6 * gpt;
   });
-  const [eventLocation, setEventLocation] = useState<string>('');
+  const [eventLocation, setEventLocation] = useState<string>(() =>
+    locationParam ? locationParam.slice(0, 255) : ''
+  );
   const [eventPoint, setEventPoint] = useState<MapPoint>();
   const [note, setNote] = useState<string>('');
   const [menuId, setMenuId] = useState<number | undefined>(
@@ -202,7 +211,9 @@ export const CheckoutPage: React.FC = () => {
 
   // Stable Idempotency Key across retries of the same booking form
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
-  const userChangedDateRef = useRef<boolean>(false);
+  const userChangedDateRef = useRef<boolean>(
+    Boolean(dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam))
+  );
 
   // Minimum booking date (today onwards - prevents booking in the past)
   const todayStr = useMemo(() => {

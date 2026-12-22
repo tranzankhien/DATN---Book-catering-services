@@ -87,9 +87,10 @@ public final class AiPromptGuard {
     );
 
     private static final Pattern BANQUETHUB_DOMAIN_KEYWORD_PATTERN = Pattern.compile(
-            "(?iu)(banquethub|thực\\s*đơn|menu|món|tiệc|yến\\s*tiệc|catering|bàn|mâm|khách|người"
+            "(?iu)(banquethub|thực\\s*đơn|menu|món|tiệc|yến\\s*tiệc|catering|bàn|mâm|khách|người|hình\\s*ảnh|xem\\s*ảnh"
                     + "|cưới|sinh\\s*nhật|thôi\\s*nôi|đầy\\s*tháng|liên\\s*hoan|tất\\s*niên|khai\\s*xuân|hội\\s*nghị|sự\\s*kiện|gia\\s*đình|giỗ|mừng\\s*thọ"
-                    + "|chay|hải\\s*sản|khai\\s*vị|tráng\\s*miệng|lẩu|canh|nướng|hấp|gà|bò|tôm|cá|heo"
+                    + "|chay|hải\\s*sản|khai\\s*vị|tráng\\s*miệng|lẩu|canh|nướng|hấp|quay|chiên|xào|gà|bò|tôm|cá|heo|lợn|vịt|chim|bồ\\s*câu|dê|cua|mực|sứa|bào\\s*ngư"
+                    + "|nộm|gỏi|súp|salad|nem|chả|xôi|cơm|miến|chè|hoa\\s*quả|trái\\s*cây|khoai|đậu"
                     + "|ngân\\s*sách|triệu|nghìn|ngàn|giá|báo\\s*giá|voucher|mã\\s*giảm|ưu\\s*đãi|khuyến\\s*mãi"
                     + "|đặt\\s*trước|giờ\\s*phục\\s*vụ|nhân\\s*viên\\s*phục\\s*vụ|đội\\s*phục\\s*vụ|phục\\s*vụ\\s*bàn|dọn\\s*dẹp|setup|15\\s*phút|giữ\\s*kho|giữ\\s*chỗ|thanh\\s*toán|sepay|napas|vietqr|chuyển\\s*khoản"
                     + "|hủy|hoàn\\s*tiền|hợp\\s*đồng|hotline|liên\\s*hệ|số\\s*điện\\s*thoại|tổng\\s*đài|địa\\s*chỉ|tư\\s*vấn|gợi\\s*ý"

@@ -346,6 +346,15 @@ class ConcreteOrderAndWorkflowScenariosTest {
                         .content("{\"status\":\"PREPARING\"}"))
                 .andExpect(status().isOk());
 
+        // Chưa đến ngày phục vụ -> không cho phép xác nhận COMPLETED sớm (400)
+        mockMvc.perform(patch("/api/v1/admin/orders/" + orderId + "/status")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isBadRequest());
+
+        // Khi đã đến ngày phục vụ -> xác nhận COMPLETED thành công
+        jdbcTemplate.update("UPDATE orders SET event_date_time = now() - interval '1 hour', setup_date_time = now() - interval '4 hours' WHERE id = ?", orderId);
         mockMvc.perform(patch("/api/v1/admin/orders/" + orderId + "/status")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)

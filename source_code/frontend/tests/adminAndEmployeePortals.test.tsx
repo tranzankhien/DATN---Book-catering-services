@@ -534,4 +534,54 @@ describe('Admin & Employee Portals, RBAC Guards, Reports & Stock Exports UI Test
       expect(screen.getByText(/Tạm dừng — Yêu cầu hủy/i)).toBeInTheDocument();
     });
   });
+
+  it('OrderProgress blocks Admin/Employee from confirming COMPLETED before banquet service date and allows it once service date arrives', async () => {
+    vi.spyOn(orderService, 'getOrderCancellationRequests').mockResolvedValue([]);
+    const updateStatusSpy = vi
+      .spyOn(orderService, 'updateStatus')
+      .mockImplementation(async (_role, id, status) => makeOrder({ id, orderStatus: status }));
+
+    const futureIso = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const futurePreparingOrder = makeOrder({
+      id: 15,
+      orderCode: 'ORD-20261220-0015',
+      orderStatus: 'PREPARING',
+      paymentStatus: 'PAID',
+      eventDateTime: futureIso,
+    });
+
+    const { unmount } = render(<OrderProgress order={futurePreparingOrder} role="admin" />);
+
+    const completeBtn = await screen.findByRole('button', { name: /Xác nhận hoàn thành tiệc/i });
+    expect(completeBtn).toBeDisabled();
+    expect(
+      screen.getByText(/Chưa đến ngày phục vụ tiệc.*chỉ có thể xác nhận hoàn thành từ ngày diễn ra sự kiện/i)
+    ).toBeInTheDocument();
+    fireEvent.click(completeBtn);
+    expect(updateStatusSpy).not.toHaveBeenCalled();
+    unmount();
+
+    // Once service date has arrived (today/past), confirming COMPLETED is enabled and calls API
+    const pastIso = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    const duePreparingOrder = makeOrder({
+      id: 14,
+      orderCode: 'ORD-20261215-0014',
+      orderStatus: 'PREPARING',
+      paymentStatus: 'PAID',
+      eventDateTime: pastIso,
+    });
+    const onUpdateMock = vi.fn();
+    render(<OrderProgress order={duePreparingOrder} role="admin" onUpdate={onUpdateMock} />);
+
+    const enabledCompleteBtn = await screen.findByRole('button', { name: /Xác nhận hoàn thành tiệc/i });
+    await waitFor(() => {
+      expect(enabledCompleteBtn).not.toBeDisabled();
+    });
+    fireEvent.click(enabledCompleteBtn);
+
+    await waitFor(() => {
+      expect(updateStatusSpy).toHaveBeenCalledWith('admin', 14, 'COMPLETED');
+      expect(onUpdateMock).toHaveBeenCalledWith(expect.objectContaining({ orderStatus: 'COMPLETED' }));
+    });
+  });
 });

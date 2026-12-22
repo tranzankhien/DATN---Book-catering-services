@@ -52,6 +52,39 @@ const stepConfig: { status: OrderStatus; label: string; desc: string; icon: type
   },
 ];
 
+const VN_DATE_KEY_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const VN_DATE_LABEL_FMT = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+function getServiceDateGate(eventDateTime?: string | null): {
+  isBeforeServiceDate: boolean;
+  serviceDateLabel: string;
+} {
+  if (!eventDateTime) {
+    return { isBeforeServiceDate: false, serviceDateLabel: '' };
+  }
+  const eventDt = new Date(eventDateTime);
+  if (Number.isNaN(eventDt.getTime())) {
+    return { isBeforeServiceDate: false, serviceDateLabel: '' };
+  }
+  const todayVnKey = VN_DATE_KEY_FMT.format(new Date());
+  const eventVnKey = VN_DATE_KEY_FMT.format(eventDt);
+  return {
+    isBeforeServiceDate: todayVnKey < eventVnKey,
+    serviceDateLabel: VN_DATE_LABEL_FMT.format(eventDt),
+  };
+}
+
 export function OrderProgress({
   order,
   role,
@@ -104,8 +137,11 @@ export function OrderProgress({
         : undefined
       : undefined;
 
+  const { isBeforeServiceDate, serviceDateLabel } = getServiceDateGate(order.eventDateTime);
+  const isBeforeCompletionDate = next === 'COMPLETED' && isBeforeServiceDate;
+
   async function advance() {
-    if (!role || !next || busy) return;
+    if (!role || !next || busy || hasOpenCancellation || isBeforeCompletionDate) return;
     setBusy(true);
     setError('');
     try {
@@ -151,8 +187,13 @@ export function OrderProgress({
         {role && next && (
           <button
             type="button"
-            disabled={busy || hasOpenCancellation}
+            disabled={busy || hasOpenCancellation || isBeforeCompletionDate}
             onClick={advance}
+            title={
+              isBeforeCompletionDate
+                ? `Chưa đến ngày phục vụ tiệc (${serviceDateLabel})`
+                : undefined
+            }
             className="inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-amber-800 transition-[color,background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? (
@@ -176,6 +217,15 @@ export function OrderProgress({
           </button>
         )}
       </div>
+
+      {isBeforeCompletionDate && !hasOpenCancellation && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-center gap-2">
+          <Clock4 className="h-4 w-4 text-amber-700 shrink-0" />
+          <span>
+            Chưa đến ngày phục vụ tiệc ({serviceDateLabel}) — chỉ có thể xác nhận hoàn thành từ ngày diễn ra sự kiện.
+          </span>
+        </div>
+      )}
 
       {hasOpenCancellation && (
         <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-center gap-2">

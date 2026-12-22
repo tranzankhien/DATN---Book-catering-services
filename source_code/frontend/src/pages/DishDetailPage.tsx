@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,6 +13,8 @@ import {
   ChefHat,
   Sparkles,
   AlertCircle,
+  Maximize2,
+  X,
 } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { extractErrorMessage } from '../services/apiClient';
@@ -32,6 +35,18 @@ export const DishDetailPage: React.FC = () => {
   const [portionsPerTable, setPortionsPerTable] = useState<number>(1);
   const [tableCount, setTableCount] = useState<number>(6);
   const [guestsPerTable, setGuestsPerTable] = useState<6 | 10>(6);
+  const [isImageFullscreen, setIsImageFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isImageFullscreen) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setIsImageFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isImageFullscreen]);
 
   const handleAddToMenuBuilder = () => {
     if (!dish) return;
@@ -153,17 +168,27 @@ export const DishDetailPage: React.FC = () => {
       {/* Main Showcase Card - Balanced Proportions & Full Width Utilization */}
       <div className="rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 lg:p-8 shadow-xs overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          {/* Left: Culinary Showcase Image (Refined, Not Oversized) */}
-          <div className="lg:col-span-5 xl:col-span-4 relative h-64 sm:h-72 lg:h-[280px] w-full rounded-2xl overflow-hidden shadow-xs border border-stone-200/80 bg-stone-100 group">
+          {/* Left: Culinary Showcase Image (Clickable for Fullscreen Lightbox) */}
+          <button
+            type="button"
+            onClick={() => setIsImageFullscreen(true)}
+            aria-label={`Xem ảnh món ${dish.name} toàn màn hình`}
+            title="Bấm chuột để xem ảnh món ăn toàn màn hình"
+            className="lg:col-span-5 xl:col-span-4 relative h-64 sm:h-72 lg:h-[280px] w-full rounded-2xl overflow-hidden shadow-xs border border-stone-200/80 bg-stone-100 group cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-amber-600"
+          >
             <img
               src={dish.imageUrl || DEFAULT_DISH_IMAGE}
               alt={dish.name}
               onError={handleImageError}
               decoding="async"
-              className="h-full w-full object-cover object-center block transition-transform duration-500 group-hover:scale-102"
+              className="h-full w-full object-cover object-center block transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/20 via-transparent to-transparent pointer-events-none" />
-          </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/35 via-transparent to-transparent pointer-events-none" />
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-stone-950/75 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-xs border border-white/15 opacity-90 group-hover:opacity-100 group-hover:bg-stone-950/90 transition-all">
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>Xem toàn màn hình</span>
+            </span>
+          </button>
 
           {/* Right: Dish Information & Actions */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-4">
@@ -271,7 +296,7 @@ export const DishDetailPage: React.FC = () => {
             </div>
             <div className="flex items-start justify-between gap-2">
               <span className="text-stone-400">Khẩu phần đề xuất:</span>
-              <span className="font-semibold text-stone-800 text-right">1 phần dùng cho 10 khách/bàn</span>
+              <span className="font-semibold text-stone-800 text-right">1 phần dùng cho {guestsPerTable} khách/bàn</span>
             </div>
           </div>
         </div>
@@ -515,6 +540,51 @@ export const DishDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Dish Image Lightbox Portal */}
+      {isImageFullscreen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Ảnh toàn màn hình món ${dish.name}`}
+            onClick={() => setIsImageFullscreen(false)}
+            className="fixed inset-0 z-[140] bg-stone-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setIsImageFullscreen(false)}
+              aria-label="Đóng xem ảnh toàn màn hình"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 h-11 w-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <img
+              src={dish.imageUrl || DEFAULT_DISH_IMAGE}
+              alt={dish.name}
+              onError={handleImageError}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[82vh] max-w-[92vw] w-auto h-auto object-contain rounded-2xl shadow-2xl border border-white/15 select-none"
+            />
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="mt-4 text-center space-y-1 max-w-xl px-4"
+            >
+              <div className="inline-flex items-center gap-2 text-xs text-amber-300 font-semibold">
+                <span>{dish.code}</span>
+                <span>•</span>
+                <span>{dish.categoryName}</span>
+                <span>•</span>
+                <span>{formatVnd(activeUnitPrice)} / phần</span>
+              </div>
+              <p className="text-base sm:text-lg font-bold text-white tracking-tight">{dish.name}</p>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

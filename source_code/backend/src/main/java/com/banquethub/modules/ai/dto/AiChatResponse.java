@@ -10,6 +10,7 @@ public class AiChatResponse {
     private List<String> suggestedQuestions = new ArrayList<>();
     private SuggestedMenuDto suggestedMenu;
     private List<SuggestedMenuDto> suggestedMenus = new ArrayList<>();
+    private List<SuggestedDishDto> suggestedDishes = new ArrayList<>();
 
     public AiChatResponse() {}
 
@@ -59,6 +60,14 @@ public class AiChatResponse {
 
     public void setSuggestedMenus(List<SuggestedMenuDto> suggestedMenus) {
         this.suggestedMenus = suggestedMenus;
+    }
+
+    public List<SuggestedDishDto> getSuggestedDishes() {
+        return suggestedDishes;
+    }
+
+    public void setSuggestedDishes(List<SuggestedDishDto> suggestedDishes) {
+        this.suggestedDishes = suggestedDishes != null ? suggestedDishes : new ArrayList<>();
     }
 
     public static class SuggestedMenuDto {
@@ -159,6 +168,8 @@ public class AiChatResponse {
         private String name;
         private String categoryName;
         private BigDecimal price;
+        private BigDecimal priceTable10;
+        private String description;
         private String imageUrl;
         private Integer quantityPerTable = 1;
         private BigDecimal lineTotal;
@@ -230,6 +241,22 @@ public class AiChatResponse {
 
         public void setPrice(BigDecimal price) {
             this.price = price;
+        }
+
+        public BigDecimal getPriceTable10() {
+            return priceTable10;
+        }
+
+        public void setPriceTable10(BigDecimal priceTable10) {
+            this.priceTable10 = priceTable10;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
         }
 
         public String getImageUrl() {

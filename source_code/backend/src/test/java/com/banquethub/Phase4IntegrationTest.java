@@ -279,6 +279,8 @@ class Phase4IntegrationTest {
         mvc.perform(patch("/api/v1/admin/orders/" + f.order + "/status").header("Authorization", "Bearer " + f.token).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PREPARING\"}")).andExpect(status().isForbidden());
         ipn(notification(f, create(f)));
         body(mvc.perform(patch("/api/v1/admin/orders/" + f.order + "/status").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PREPARING\"}")));
+        mvc.perform(patch("/api/v1/employee/orders/" + f.order + "/status").header("Authorization", "Bearer " + employee).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"COMPLETED\"}")).andExpect(status().isBadRequest());
+        db.update("UPDATE orders SET event_date_time = now() WHERE id = ?", f.order);
         body(mvc.perform(patch("/api/v1/employee/orders/" + f.order + "/status").header("Authorization", "Bearer " + employee).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"COMPLETED\"}")));
         assertThat(orderStatus(f)).isEqualTo("COMPLETED");
         mvc.perform(patch("/api/v1/admin/orders/" + f.order + "/status").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PREPARING\"}")).andExpect(status().is4xxClientError());
