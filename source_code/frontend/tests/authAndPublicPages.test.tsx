@@ -65,6 +65,10 @@ describe('Auth, Public Catalog, MenuBuilder & SavedMenus UI Tests', () => {
       </MemoryRouter>
     );
 
+    // Public LoginPage must not suggest or advertise the admin/internal login portal
+    expect(screen.queryByText(/Đăng nhập cổng nội bộ/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Dành cho Quản trị viên/i)).not.toBeInTheDocument();
+
     // Empty credentials rejected client-side without calling API
     const emailInput = screen.getByLabelText(/Địa chỉ email/i);
     const passwordInput = screen.getByLabelText(/^Mật khẩu$/i);
@@ -101,6 +105,9 @@ describe('Auth, Public Catalog, MenuBuilder & SavedMenus UI Tests', () => {
         </Routes>
       </MemoryRouter>
     );
+
+    // InternalLoginPage must not hint admin@banquethub.vn in placeholders or UI copy
+    expect(screen.queryByPlaceholderText(/admin@banquethub\.vn/i)).not.toBeInTheDocument();
 
     const form = document.querySelector('form')!;
     fireEvent.submit(form);

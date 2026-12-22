@@ -6,7 +6,6 @@ import {
   Mail,
   AlertCircle,
   Loader2,
-  ShieldCheck,
   Eye,
   EyeOff,
   Sparkles,
@@ -146,7 +145,7 @@ export const LoginPage: React.FC = () => {
                   Đăng nhập hệ thống
                 </h1>
                 <p className="text-xs text-stone-500">
-                  Truy cập tài khoản để tự xây dựng thực đơn hoặc quản trị vận hành
+                  Truy cập tài khoản để tự xây dựng thực đơn và quản lý đơn đặt tiệc của bạn
                 </p>
               </div>
 
@@ -245,13 +244,6 @@ export const LoginPage: React.FC = () => {
                   Chưa có tài khoản thành viên?{' '}
                   <Link to="/register" className="font-semibold text-amber-700 hover:underline">
                     Đăng ký tài khoản mới
-                  </Link>
-                </p>
-                <p className="pt-2 border-t border-stone-100 text-[11px] text-stone-400">
-                  Dành cho Quản trị viên &amp; Nhân sự vận hành:{' '}
-                  <Link to="/internal/login" className="font-semibold text-stone-600 hover:text-amber-700 hover:underline inline-flex items-center gap-1">
-                    <ShieldCheck className="h-3 w-3" />
-                    <span>Đăng nhập cổng nội bộ</span>
                   </Link>
                 </p>
               </div>
