@@ -373,6 +373,7 @@ public class UserService {
             user.setLockReason(null);
             user.setLockedAt(null);
             user.setLockedBy(null);
+            user.resetFailedLoginState();
 
             userLockScheduleRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(id, OPEN_SCHEDULE_STATUSES)
                     .ifPresent(open -> {
@@ -506,6 +507,7 @@ public class UserService {
         }
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.resetFailedLoginState();
         userRepository.save(user);
 
         return new AdminResetPasswordResponse(

@@ -23,6 +23,9 @@ public class AuthService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthService.class);
 
+    public static final int MAX_FAILED_LOGIN_ATTEMPTS = 5;
+    public static final int LOGIN_LOCK_MINUTES = 15;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
@@ -285,29 +288,58 @@ public class AuthService {
         return "Mã xác thực mới đã được gửi tới email của bạn. Vui lòng kiểm tra hộp thư đến (Inbox) hoặc Spam.";
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = BadCredentialsException.class)
     public AuthResponse loginCustomer(LoginRequest request) {
         request.setPortal("CUSTOMER");
         return login(request);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = BadCredentialsException.class)
     public AuthResponse loginInternal(LoginRequest request) {
         request.setPortal("INTERNAL");
         return login(request);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = BadCredentialsException.class)
     public AuthResponse login(LoginRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
-        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+        User found = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new BadCredentialsException("Email hoặc mật khẩu không chính xác"));
+        User user = found.getId() != null
+                ? userRepository.findByIdForUpdate(found.getId()).orElse(found)
+                : found;
 
         if (!user.isActive()) {
             throw new BadCredentialsException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
         }
 
+        java.time.OffsetDateTime now = java.time.OffsetDateTime.now(VN_ZONE);
+        if (user.getLoginLockedUntil() != null) {
+            if (now.isBefore(user.getLoginLockedUntil())) {
+                long remainingSeconds = java.time.Duration.between(now, user.getLoginLockedUntil()).getSeconds();
+                long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
+                throw new BadCredentialsException(String.format(
+                        "Tài khoản tạm khóa đăng nhập do nhập sai mật khẩu quá %d lần. Vui lòng kiểm tra email cảnh báo, đặt lại mật khẩu hoặc thử lại sau %d phút.",
+                        MAX_FAILED_LOGIN_ATTEMPTS, remainingMinutes
+                ));
+            }
+            user.resetFailedLoginState();
+        }
+
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            int attempts = user.getFailedLoginAttempts() + 1;
+            user.setFailedLoginAttempts(attempts);
+            if (attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+                java.time.OffsetDateTime lockedUntil = now.plusMinutes(LOGIN_LOCK_MINUTES);
+                user.setLoginLockedUntil(lockedUntil);
+                userRepository.save(user);
+                sendFailedLoginAlertEmail(user.getEmail(), user.getFullName(), attempts, lockedUntil);
+                throw new BadCredentialsException(String.format(
+                        "Bạn đã nhập sai mật khẩu %d lần liên tiếp. Tài khoản tạm khóa đăng nhập trong %d phút và hệ thống đã gửi email cảnh báo bảo mật tới %s.",
+                        MAX_FAILED_LOGIN_ATTEMPTS, LOGIN_LOCK_MINUTES, user.getEmail()
+                ));
+            }
+            userRepository.save(user);
             throw new BadCredentialsException("Email hoặc mật khẩu không chính xác");
         }
 
@@ -322,16 +354,18 @@ public class AuthService {
             );
         }
 
+        user.resetFailedLoginState();
+
         if (!user.isEmailVerified()) {
             String newCode = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
             user.setVerificationCode(newCode);
-            user.setVerificationExpiresAt(java.time.OffsetDateTime.now(VN_ZONE).plusMinutes(15));
+            user.setVerificationExpiresAt(now.plusMinutes(15));
             userRepository.save(user);
             sendVerificationEmail(user.getEmail(), user.getFullName(), newCode);
             return new AuthResponse(null, 0, UserResponse.fromEntity(user), true, null);
         }
 
-        user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
+        user.setLastLoginAt(now);
         userRepository.save(user);
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
@@ -441,9 +475,67 @@ public class AuthService {
         user.setVerificationCode(null);
         user.setVerificationExpiresAt(null);
         user.setEmailVerified(true);
+        user.resetFailedLoginState();
         userRepository.save(user);
 
         return SecurityMessage.RESET_PASSWORD_SUCCESS.getText();
+    }
+
+    private void sendFailedLoginAlertEmail(String toEmail, String fullName, int attempts, java.time.OffsetDateTime lockedUntil) {
+        log.warn("Cảnh báo bảo mật: Tài khoản [{}] đăng nhập sai {} lần liên tiếp, tạm khóa tới [{}]", toEmail, attempts, lockedUntil);
+        if (mailSender == null) {
+            log.warn("JavaMailSender chưa được cấu hình. Bỏ qua gửi email cảnh báo đăng nhập sai.");
+            return;
+        }
+
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                jakarta.mail.internet.MimeMessage message = mailSender.createMimeMessage();
+                org.springframework.mail.javamail.MimeMessageHelper helper =
+                        new org.springframework.mail.javamail.MimeMessageHelper(message, true, "UTF-8");
+
+                String from = (mailFrom != null && !mailFrom.isBlank()) ? mailFrom : "noreply@banquethub.vn";
+                helper.setFrom(from, "BanquetHub - Ẩm Thực Yến Tiệc");
+                helper.setTo(toEmail);
+
+                java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy");
+                String nowStr = java.time.OffsetDateTime.now(VN_ZONE).format(dtf);
+                String unlockStr = lockedUntil.atZoneSameInstant(VN_ZONE).format(dtf);
+
+                helper.setSubject("[BanquetHub] Cảnh báo bảo mật: Đăng nhập sai mật khẩu quá " + attempts + " lần");
+                helper.setPriority(1);
+                message.addHeader("X-Priority", "1");
+                message.addHeader("X-MSMail-Priority", "High");
+                message.addHeader("Importance", "High");
+
+                String safeName = (fullName != null && !fullName.isBlank())
+                        ? org.springframework.web.util.HtmlUtils.htmlEscape(fullName)
+                        : "Quý khách";
+                String html = String.format("""
+                    <!doctype html>
+                    <html lang="vi">
+                    <head><meta charset="utf-8" /></head>
+                    <body style="margin: 0; padding: 20px; font-family: sans-serif; background-color: #fafaf9; color: #1c1917;">
+                        <div style="max-width: 560px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 12px; border: 1px solid #fecaca;">
+                            <h2 style="color: #b91c1c; margin-top: 0;">Cảnh báo đăng nhập bất thường</h2>
+                            <p>Kính chào <strong>%s</strong>,</p>
+                            <p>Hệ thống BanquetHub vừa ghi nhận <strong>%d lần nhập sai mật khẩu liên tiếp</strong> vào tài khoản của bạn lúc <strong>%s</strong>.</p>
+                            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 14px;">
+                                Để bảo vệ tài khoản, chức năng đăng nhập đã được tạm khóa trong <strong>%d phút</strong> (mở lại lúc <strong>%s</strong>).
+                            </div>
+                            <p style="font-size: 13px; color: #57534e;">Nếu không phải bạn thực hiện, vui lòng sử dụng chức năng <strong>Quên mật khẩu</strong> để đặt lại mật khẩu mới ngay lập tức.</p>
+                        </div>
+                    </body>
+                    </html>
+                    """, safeName, attempts, nowStr, LOGIN_LOCK_MINUTES, unlockStr);
+
+                helper.setText(html, true);
+                mailSender.send(message);
+                log.info("Đã gửi email cảnh báo đăng nhập sai quá giới hạn tới [{}]", toEmail);
+            } catch (Exception ex) {
+                log.error("Lỗi khi gửi email cảnh báo đăng nhập sai tới [{}]: {}", toEmail, ex.getMessage(), ex);
+            }
+        });
     }
 
     private User validateActiveResetOtp(String rawEmail, String rawCode) {

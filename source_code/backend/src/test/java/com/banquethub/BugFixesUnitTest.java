@@ -227,4 +227,67 @@ class BugFixesUnitTest {
         assertThat(user.getPasswordHash()).isEqualTo("hashedPassword123");
         assertThat(user.getVerificationCode()).isNull();
     }
+
+    @Test
+    @DisplayName("5. Giới hạn đăng nhập sai 5 lần liên tiếp: tạm khóa 15 phút và gửi email cảnh báo")
+    void loginLockoutAfterFiveFailedAttemptsAndEmailAlert() throws Exception {
+        UserRepository userRepo = mock(UserRepository.class);
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        com.banquethub.common.security.JwtTokenProvider jwtProvider = mock(com.banquethub.common.security.JwtTokenProvider.class);
+        org.springframework.mail.javamail.JavaMailSender mailSender = mock(org.springframework.mail.javamail.JavaMailSender.class);
+        jakarta.mail.internet.MimeMessage mimeMessage = new jakarta.mail.internet.MimeMessage((jakarta.mail.Session) null);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+        AuthService authService = new AuthService(userRepo, encoder, jwtProvider, mailSender, "noreply@banquethub.vn");
+
+        User user = new User();
+        user.setFullName("Khách Kiểm Thử");
+        user.setEmail("locktest@banquethub.vn");
+        user.setPasswordHash("hashed");
+        user.setActive(true);
+        user.setEmailVerified(true);
+
+        when(userRepo.findByEmailIgnoreCase("locktest@banquethub.vn")).thenReturn(Optional.of(user));
+        when(encoder.matches("WrongPass", "hashed")).thenReturn(false);
+        when(encoder.matches("RightPass", "hashed")).thenReturn(true);
+        when(jwtProvider.generateToken(org.mockito.ArgumentMatchers.any())).thenReturn("jwt-token");
+
+        com.banquethub.modules.auth.dto.LoginRequest wrongReq = new com.banquethub.modules.auth.dto.LoginRequest();
+        wrongReq.setEmail("locktest@banquethub.vn");
+        wrongReq.setPassword("WrongPass");
+
+        for (int i = 1; i <= 4; i++) {
+            assertThatThrownBy(() -> authService.loginCustomer(wrongReq))
+                    .isInstanceOf(BadCredentialsException.class)
+                    .hasMessage("Email hoặc mật khẩu không chính xác");
+            assertThat(user.getFailedLoginAttempts()).isEqualTo(i);
+            assertThat(user.getLoginLockedUntil()).isNull();
+        }
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.never()).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+
+        // Lần sai thứ 5: chạm ngưỡng -> khóa tạm 15 phút và gửi email cảnh báo
+        assertThatThrownBy(() -> authService.loginCustomer(wrongReq))
+                .isInstanceOf(BadCredentialsException.class)
+                .hasMessageContaining("5 lần liên tiếp")
+                .hasMessageContaining("gửi email cảnh báo");
+        assertThat(user.getFailedLoginAttempts()).isEqualTo(5);
+        assertThat(user.getLoginLockedUntil()).isAfter(OffsetDateTime.now(VN_ZONE));
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.timeout(2000).times(1))
+                .send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+        assertThat(mimeMessage.getSubject()).contains("Cảnh báo bảo mật");
+
+        // Lần thứ 6 (kể cả nhập đúng mật khẩu trong thời gian tạm khóa) vẫn bị chặn và không gửi lặp email
+        com.banquethub.modules.auth.dto.LoginRequest rightReq = new com.banquethub.modules.auth.dto.LoginRequest();
+        rightReq.setEmail("locktest@banquethub.vn");
+        rightReq.setPassword("RightPass");
+        assertThatThrownBy(() -> authService.loginCustomer(rightReq))
+                .isInstanceOf(BadCredentialsException.class)
+                .hasMessageContaining("tạm khóa đăng nhập");
+
+        // Hết thời gian tạm khóa -> đăng nhập đúng thành công và reset bộ đếm về 0
+        user.setLoginLockedUntil(OffsetDateTime.now(VN_ZONE).minusSeconds(1));
+        authService.loginCustomer(rightReq);
+        assertThat(user.getFailedLoginAttempts()).isZero();
+        assertThat(user.getLoginLockedUntil()).isNull();
+    }
 }

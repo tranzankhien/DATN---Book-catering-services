@@ -64,6 +64,12 @@ public class User {
     @Column(name = "locked_by")
     private Long lockedBy;
 
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts = 0;
+
+    @Column(name = "login_locked_until")
+    private OffsetDateTime loginLockedUntil;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -197,6 +203,27 @@ public class User {
 
     public void setLockedBy(Long lockedBy) {
         this.lockedBy = lockedBy;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public OffsetDateTime getLoginLockedUntil() {
+        return loginLockedUntil;
+    }
+
+    public void setLoginLockedUntil(OffsetDateTime loginLockedUntil) {
+        this.loginLockedUntil = loginLockedUntil;
+    }
+
+    public void resetFailedLoginState() {
+        this.failedLoginAttempts = 0;
+        this.loginLockedUntil = null;
     }
 
     public OffsetDateTime getCreatedAt() {

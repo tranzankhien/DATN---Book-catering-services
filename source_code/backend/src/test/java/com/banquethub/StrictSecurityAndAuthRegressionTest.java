@@ -331,6 +331,74 @@ class StrictSecurityAndAuthRegressionTest {
         assertThat(jwtTokenProvider.validateToken(adminToken)).isTrue();
     }
 
+    @Test
+    @DisplayName("BRUTE-FORCE: Nhập sai mật khẩu 5 lần liên tiếp lưu bền vững bộ đếm, tạm khóa đăng nhập và mở khóa khi đặt lại mật khẩu")
+    void failedLoginLimitPersistsAcrossTransactionsAndClearsOnPasswordReset() throws Exception {
+        String adminToken = loginInternal("admin@banquethub.vn", "Admin@123");
+        String email = "bruteforce-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+
+        MvcResult created = mockMvc.perform(post("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Brute Force Tester",
+                                "email", email,
+                                "password", "Correct@123",
+                                "phone", "0912345680",
+                                "role", "ROLE_USER"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long uid = objectMapper.readTree(created.getResponse().getContentAsString()).path("data").path("id").asLong();
+        createdUserIds.add(uid);
+
+        String wrongPayload = objectMapper.writeValueAsString(Map.of("email", email, "password", "Wrong@999"));
+        for (int i = 1; i <= 4; i++) {
+            mockMvc.perform(post("/api/v1/auth/customer/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(wrongPayload))
+                    .andExpect(status().isUnauthorized());
+        }
+        Integer attemptsAfter4 = jdbcTemplate.queryForObject("SELECT failed_login_attempts FROM users WHERE id = ?", Integer.class, uid);
+        assertThat(attemptsAfter4).isEqualTo(4);
+
+        // Lần sai thứ 5 -> tạm khóa và thông báo đã gửi email cảnh báo
+        mockMvc.perform(post("/api/v1/auth/customer/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(wrongPayload))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("5 lần liên tiếp")));
+
+        // Đang bị tạm khóa -> nhập đúng mật khẩu cũng bị chặn
+        String rightPayload = objectMapper.writeValueAsString(Map.of("email", email, "password", "Correct@123"));
+        mockMvc.perform(post("/api/v1/auth/customer/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(rightPayload))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("tạm khóa đăng nhập")));
+
+        // Đặt lại mật khẩu qua OTP xóa ngay trạng thái tạm khóa
+        mockMvc.perform(post("/api/v1/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", email))))
+                .andExpect(status().isOk());
+        String otp = jdbcTemplate.queryForObject("SELECT verification_code FROM users WHERE id = ?", String.class, uid);
+        mockMvc.perform(post("/api/v1/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", email,
+                                "code", otp,
+                                "newPassword", "Recovered@123",
+                                "confirmPassword", "Recovered@123"
+                        ))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/auth/customer/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", "Recovered@123"))))
+                .andExpect(status().isOk());
+    }
+
     private String loginCustomerToken(String email, String password) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/auth/customer/login")
                         .contentType(MediaType.APPLICATION_JSON)

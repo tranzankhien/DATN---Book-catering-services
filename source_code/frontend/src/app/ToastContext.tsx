@@ -11,7 +11,7 @@ export interface ToastItem {
 }
 
 export interface ToastContextValue {
-  showToast: (message: string, type?: ToastType) => void;
+  showToast: (message: string, type?: ToastType, durationMs?: number) => void;
 }
 
 export const ToastContext = createContext<ToastContextValue | undefined>(undefined);
@@ -24,12 +24,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const showToast = useCallback(
-    (message: string, type: ToastType = 'info') => {
+    (message: string, type: ToastType = 'info', durationMs = 4200) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev, { id, type, message }]);
       window.setTimeout(() => {
         removeToast(id);
-      }, 4200);
+      }, durationMs);
     },
     [removeToast]
   );

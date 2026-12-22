@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogIn,
@@ -32,6 +32,25 @@ export const InternalLoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const errorTimerRef = useRef<number | null>(null);
+
+  const clearErrorTimer = () => {
+    if (errorTimerRef.current !== null) {
+      window.clearTimeout(errorTimerRef.current);
+      errorTimerRef.current = null;
+    }
+  };
+
+  const showTimedError = (msg: string) => {
+    clearErrorTimer();
+    setErrorMsg(msg);
+    errorTimerRef.current = window.setTimeout(() => {
+      setErrorMsg(null);
+      errorTimerRef.current = null;
+    }, 30000);
+  };
+
+  useEffect(() => clearErrorTimer, []);
 
   const searchParams = new URLSearchParams(location.search);
   const redirectParam = searchParams.get('redirect');
@@ -39,10 +58,11 @@ export const InternalLoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    clearErrorTimer();
     setErrorMsg(null);
 
     if (!email.trim() || !password) {
-      setErrorMsg('Vui lòng nhập đầy đủ email và mật khẩu nội bộ.');
+      showTimedError('Vui lòng nhập đầy đủ email và mật khẩu nội bộ.');
       return;
     }
 
@@ -73,8 +93,8 @@ export const InternalLoginPage: React.FC = () => {
       navigate('/', { replace: true });
     } catch (err) {
       const msg = extractErrorMessage(err, 'Tài khoản hoặc mật khẩu không hợp lệ.');
-      setErrorMsg(msg);
-      showToast(msg, 'error');
+      showTimedError(msg);
+      showToast(msg, 'error', msg.includes('tạm khóa') ? 30000 : undefined);
     } finally {
       setSubmitting(false);
     }

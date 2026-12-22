@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { LoginPage } from '@/pages/LoginPage';
@@ -84,6 +84,59 @@ describe('Auth, Public Catalog, MenuBuilder & SavedMenus UI Tests', () => {
     await waitFor(() => {
       expect(screen.getByText('Email hoặc mật khẩu không chính xác.')).toBeInTheDocument();
     });
+  });
+
+  it('LoginPage shows 5-attempt lockout warning for 30s and auto-hides after 30s', async () => {
+    vi.useFakeTimers();
+    try {
+      const headers = new AxiosHeaders();
+      const lockoutMsg =
+        'Bạn đã nhập sai mật khẩu 5 lần liên tiếp. Tài khoản tạm khóa đăng nhập trong 15 phút và hệ thống đã gửi email cảnh báo bảo mật tới user@banquethub.vn.';
+      loginCustomerMock.mockRejectedValueOnce(
+        new AxiosError('401', undefined, { headers }, undefined, {
+          status: 401,
+          statusText: 'Unauthorized',
+          headers,
+          config: { headers },
+          data: { message: lockoutMsg },
+        })
+      );
+
+      render(
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      fireEvent.change(screen.getByLabelText(/Địa chỉ email/i), {
+        target: { value: 'user@banquethub.vn' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), {
+        target: { value: 'WrongPass5' },
+      });
+      await act(async () => {
+        fireEvent.submit(screen.getByLabelText(/Địa chỉ email/i).closest('form')!);
+      });
+
+      expect(screen.getByText(lockoutMsg)).toBeInTheDocument();
+      expect(showToastMock).toHaveBeenCalledWith(lockoutMsg, 'error', 30000);
+
+      // Still visible at 29 seconds
+      act(() => {
+        vi.advanceTimersByTime(29000);
+      });
+      expect(screen.getByText(lockoutMsg)).toBeInTheDocument();
+
+      // Auto-hidden at 30 seconds
+      act(() => {
+        vi.advanceTimersByTime(1100);
+      });
+      expect(screen.queryByText(lockoutMsg)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('InternalLoginPage validates empty credentials and displays 403 portal mismatch error', async () => {
